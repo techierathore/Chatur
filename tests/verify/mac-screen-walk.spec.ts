@@ -7,7 +7,8 @@ import { test, expect, Page, ConsoleMessage, Request, Response } from '@playwrig
 import { mkdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
 
-const OUT = path.resolve(__dirname, '..', '.artifacts', 'mac-walk');
+// CHATUR_WALK_OUT keeps a re-run's shots apart from an earlier walk's.
+const OUT = process.env.CHATUR_WALK_OUT ? path.resolve(process.env.CHATUR_WALK_OUT) : path.resolve(__dirname, '..', '.artifacts', 'mac-walk');
 const EMAIL = 'mac-walk@example.invalid';
 // Any password: the stand-in accepts every one, and this one is never sent anywhere else.
 const PASSWORD = 'Stand-in-only-1!';

@@ -67,7 +67,7 @@
         {
             @if (Workbench.HasPendingChange(vFile.RelativePath))
             {
-                <div class="flex items-center gap-2 px-3 pt-2 text-sm text-alert-warning" data-testid="editor-read-only-note">
+                <div class="flex items-center gap-2 px-3 pt-2 text-sm text-alert-warning-foreground" data-testid="editor-read-only-note">
                     <LucideIcon Name="ban" Size="14" />
                     <span>Read-only while a change waits on this file — approve or reject it first.</span>
                 </div>

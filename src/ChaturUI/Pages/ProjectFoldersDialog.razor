@@ -23,7 +23,7 @@
                     {
                         <Item data-testid="@($"folder-row-{vFolder.FolderId}")">
                             <ItemContent>
-                                <ItemDescription Class="font-mono text-xs">@vFolder.Path</ItemDescription>
+                                <ItemDescription Class="min-w-0 font-mono text-xs" title="@vFolder.Path" data-testid="@($"folder-path-{vFolder.FolderId}")"><PathText Path="@vFolder.Path" /></ItemDescription>
                             </ItemContent>
                             <ItemActions>
                                 <Button Variant="ButtonVariant.Ghost"

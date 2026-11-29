@@ -172,11 +172,53 @@ public partial class MenuBar : IAsyncDisposable
     /// The Settings shortcut as this machine writes it: ⌘, on a Mac, Ctrl+, elsewhere. The key accepts both; the menu
     /// read "Ctrl+," on the Mac too (27 Nov 2026, the first Mac install).
     /// </summary>
-    private static string SettingsShortcut => OperatingSystem.IsMacCatalyst() || OperatingSystem.IsMacOS() ? "⌘," : "Ctrl+,";
+    private static string SettingsShortcut => PlatformText.Shortcut(",");
+
+    /// <summary>
+    /// Project ▸ Build, Run and Stop's shortcuts as this machine writes them (REQ-UI-073): ⌘B, ⌘R, ⇧⌘R on a Mac and
+    /// Ctrl+B, Ctrl+R, Ctrl+Shift+R elsewhere. They read ⌘ on every platform with nothing listening for them until
+    /// 29 Nov 2026; shortcuts.js now listens for all three.
+    /// </summary>
+    private static string BuildShortcut => PlatformText.Shortcut("B");
+
+    private static string RunShortcut => PlatformText.Shortcut("R");
+
+    private static string StopShortcut => PlatformText.Shortcut("R", true);
 
     /// <summary>Ctrl+, (⌘, on a Mac) does what Tools ▸ Settings does, the shortcut that item shows (REQ-UI-073).</summary>
     [JSInvokable]
     public void OnSettingsShortcut() => OpenSecondary("/settings/providers");
+
+    /// <summary>
+    /// Ctrl+B (⌘B on a Mac) does what Project ▸ Build does, and nothing while that item is greyed (REQ-UI-073,
+    /// REQ-UI-012). The run targets are read first, as opening the Project menu does.
+    /// </summary>
+    [JSInvokable]
+    public async Task OnBuildShortcut()
+    {
+        await EnsureTargetsLoadedAsync();
+        await BuildAsync();
+    }
+
+    /// <summary>Ctrl+R (⌘R on a Mac) does what Project ▸ Run does, and nothing while that item is greyed (REQ-UI-073, REQ-UI-013).</summary>
+    [JSInvokable]
+    public async Task OnRunShortcut()
+    {
+        await EnsureTargetsLoadedAsync();
+        await RunAsync();
+    }
+
+    /// <summary>Ctrl+Shift+R (⇧⌘R on a Mac) does what Project ▸ Stop does, and nothing while nothing runs (REQ-UI-073, REQ-UI-015).</summary>
+    [JSInvokable]
+    public async Task OnStopShortcut()
+    {
+        if (!objIsBusy)
+        {
+            return;
+        }
+
+        await StopAsync();
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool aFirstRender)

@@ -73,6 +73,21 @@ public sealed class TestDataGuardTests : IDisposable
         Assert.False(TestDataGuard.IsUnderTest(Env(("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-gpu"))));
     }
 
+    /// <summary>
+    /// When the web harness runs from its build folder (src/Chatur.WebHarness/bin/Debug/net10.0), then the repository
+    /// root it finds is the folder holding Chatur.sln, not src/ four levels up, so its fixture project lands under the
+    /// repository's tests/.artifacts and never inside the source tree.
+    /// </summary>
+    [Fact(DisplayName = "REQ-NFR-010 the web harness finds the repository root from its build folder")]
+    public void HarnessFindsRepositoryRoot()
+    {
+        var vHarnessBin = Path.Combine(objRoot, "repo", "src", "Chatur.WebHarness", "bin", "Debug", "net10.0");
+        Directory.CreateDirectory(vHarnessBin);
+
+        Assert.Equal(Path.Combine(objRoot, "repo"), TestDataGuard.FindRepositoryRoot(vHarnessBin));
+        Assert.Null(TestDataGuard.FindRepositoryRoot(OutsideAnyRepository));
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

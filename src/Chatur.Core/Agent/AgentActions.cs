@@ -143,7 +143,8 @@ public sealed class AgentActions : IAgentActions
     /// "Chatur pre-selects the agent that suits the project's state and says why"): the Analyst when
     /// the project has never had a session, the same role as the busiest open thread when a change is
     /// still waiting for approval (finishing what was started before moving on), and otherwise the
-    /// role of the most recent session (continuing the work already under way). Falls back to the
+    /// role of the most recent session (continuing the work already under way — said as "Continuing after …" only when
+    /// something was said or done in one of the owner's sessions, never for the empty one the Workbench opens on its own). Falls back to the
     /// Analyst when the project's seeded roles cannot be read at all, so the picker always has
     /// something selected rather than nothing (REQ-FN-024's acceptance needs a role, not a null).
     /// </remarks>
@@ -179,9 +180,26 @@ public sealed class AgentActions : IAgentActions
                 cancellationToken: aCt)).ConfigureAwait(false);
 
         var vLastRoleId = (int)vLastSession.RoleId;
-        return vHasProposedChange is not null
-            ? new AgentSuggestion(vLastRoleId, $"{vLastSession.RoleName} left a change waiting for approval; picking up where it stopped.")
-            : new AgentSuggestion(vLastRoleId, $"Continuing after {vLastSession.RoleName}'s last session on this project.");
+        if (vHasProposedChange is not null)
+        {
+            return new AgentSuggestion(vLastRoleId, $"{vLastSession.RoleName} left a change waiting for approval; picking up where it stopped.");
+        }
+
+        // A session is an earlier one only when something happened in it. The conversation the Workbench opens on its own
+        // (EnsureActiveSessionAsync, REQ-FN-008) is an empty session, and a brand-new account was told "Continuing after
+        // Analyst's last session" on that alone (29 Nov 2026 screen walk).
+        var vHasHistory = await vConnection.QuerySingleOrDefaultAsync<int?>(
+            new CommandDefinition(
+                @"SELECT 1 FROM SessionEvent e
+                  JOIN Session s ON s.SessionId = e.SessionId
+                  WHERE s.ProjectId = @aProjectId AND s.SessionId NOT IN (SELECT SessionId FROM ProcessRunStepWork)
+                  LIMIT 1;",
+                new { aProjectId },
+                cancellationToken: aCt)).ConfigureAwait(false);
+
+        return vHasHistory is not null
+            ? new AgentSuggestion(vLastRoleId, $"Continuing after {vLastSession.RoleName}'s last session on this project.")
+            : new AgentSuggestion(vLastRoleId, $"Nothing has been said on this project yet; {vLastSession.RoleName} begins.");
     }
 
     private sealed record LastSessionRow(long SessionId, long RoleId, string RoleName);

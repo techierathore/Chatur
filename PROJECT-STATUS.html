@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>Chatur — Status</h1>
-    <div class="sub">Last rendered: 2026-11-28</div>
+    <div class="sub">Last rendered: 2026-11-29</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,10 +121,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>Chatur — Status</h1>
-    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-11-29 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
-      <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">/TechieFlow:agents:verifier *verify all Chatur --phase all</div>
+      <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">/TechieFlow:agents:flow-master *build-phase Chatur</div>
     </div>
 
     <div class="toc-inline">
@@ -142,65 +142,70 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
     </div>
 <hr>
 <p>project: Chatur
-last_updated: 2026-11-28
-current_phase: Phase 1 of 4 (Workbench) · Verify — 10 to verify across phases 1, 3, 4, 8 to verify, 88 of 96 verified, 2 not applicable
-last_verified_build: not-run
-last_verified_date: never
+last_updated: 2026-11-29
+current_phase: Phase 1 of 4 (Workbench) · Build — 7 not built, 22 to fix, 59 of 96 verified, 2 not applicable
+last_verified_build: PASS
+last_verified_date: 2026-11-29
 ---</p>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>Phase 1 of 4 (Workbench) has Mac rows open again. On 27 Nov Chatur was built and installed on the Mac for the first time (<code>scripts/install-mac.sh</code>, signed, <code>/Applications/Chatur.app</code>). It starts to Sign in. Mac-only faults are fixed: PATH, the Mac test, a Release crash, rendering, the menu shortcut and the Xcode check. 720 unit tests pass on the Mac. The Mac owner's test is in the UsageGuide. A verify on the Mac is next.</p>
+<p>Phase 1 of 4 (Workbench): every phase was verified on the Mac on 29 Nov against the web harness. Unit tests pass. Phase 1: 59 of 96 Verified, 7 FAIL, 22 mockup differences. Phase 2: 16 of 23. Phase 3: 75 of 94. Phase 4: 69 of 83. Most failures are tests written for WSL or Windows, or text that wraps one row more on a Mac; the checklist Remarks say which.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
-<pre><code>/TechieFlow:agents:verifier *verify all Chatur --phase all</code></pre>
+<pre><code>/TechieFlow:agents:flow-master *build-phase Chatur</code></pre>
 <p>OpenCode:</p>
-<pre><code>/flow-verifier *verify all Chatur --phase all</code></pre>
-<p>Why: 2 rows of other phases are built and not verified — phase 3: 1 (REQ-UI-073); phase 4: 1 (REQ-UI-130); and in this phase: 8 rows are built and not verified: REQ-FN-001, REQ-FN-002, REQ-FN-011, REQ-FN-012, REQ-FN-022, REQ-FN-030 …; working docs/Chatur-Checklist.md.</p>
+<pre><code>/flow-master *build-phase Chatur</code></pre>
+<p>Why: 7 rows are not built yet: REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021, REQ-FN-040, REQ-FN-041 …; 22 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-UI-001, REQ-FN-001, REQ-UI-002, REQ-FN-002, REQ-FN-003, REQ-FN-004 …; after this build, 1 built rows of other phases wait for a verify — phase 4: 1 (REQ-NFR-012); working docs/Chatur-Checklist.md.</p>
 <h2 id="open-requirements">Open requirements<a class="anchor-link" href="#open-requirements">#</a></h2>
 <table>
 <thead><tr><th>Status</th><th>Count</th></tr></thead>
 <tbody>
 <tr><td>Not Started</td><td>0</td></tr>
 <tr><td>In Progress</td><td>0</td></tr>
-<tr><td>Implemented</td><td>1</td></tr>
-<tr><td>Needs re-verify</td><td>7</td></tr>
+<tr><td>Implemented</td><td>4</td></tr>
+<tr><td>Needs re-verify</td><td>26</td></tr>
 <tr><td>Blocked</td><td>0</td></tr>
+<tr><td>FAIL</td><td>7</td></tr>
 </tbody>
 </table>
 <ul>
+<li>[ ] REQ-FN-014 — Connect a source with a pasted key (FAIL)
+</li>
+<li>[ ] REQ-FN-017 — Secrets go to the machine's own store (FAIL)
+</li>
+<li>[ ] REQ-FN-021 — A limited model steps aside (FAIL)
+</li>
+<li>[ ] REQ-FN-040 — The five files (FAIL)
+</li>
+<li>[ ] REQ-FN-041 — Chatur signs its work (FAIL)
+</li>
+<li>[ ] REQ-FN-042 — What was not measured stays empty (FAIL)
+</li>
+<li>[ ] REQ-UI-019 — Check that a source answers (FAIL)
+</li>
 <li>[ ] REQ-FN-011 — Every tool, with the version found (Implemented)
 </li>
-<li>[ ] REQ-FN-001 — The password never leaves the machine as text (Needs re-verify)
+<li>[ ] REQ-FN-018 — A tier for each role (Implemented)
 </li>
-<li>[ ] REQ-FN-002 — The installation names its device (Needs re-verify)
+<li>[ ] REQ-FN-019 — A tier for each kind of work (Implemented)
 </li>
-<li>[ ] REQ-FN-012 — Homebrew tools are found on a Mac (Needs re-verify)
-</li>
-<li>[ ] REQ-FN-022 — Repeated failed fixes climb a tier (Needs re-verify)
-</li>
-<li>[ ] REQ-FN-030 — Only the verifier marks work verified (Needs re-verify)
-</li>
-<li>[ ] REQ-FN-048 — An automatic check-in goes to its own branch (Needs re-verify)
-</li>
-<li>[ ] REQ-NFR-006 — The nightly workflow builds the Mac and Windows apps (Needs re-verify)
+<li>(27 more open rows in docs/Chatur-Checklist.md)
 </li>
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>This Mac has no <code>tests/verify/test-settings.json</code>, so no agent can sign in to the installed app; the 24 Mac owner's test parts wait for the owner.
+<li>Desktop-head tests skip on this Mac (they need the Windows head), so REQ-FN-011, REQ-FN-012, REQ-FN-018, REQ-FN-019, REQ-UI-017, REQ-FN-106 and REQ-NFR-010 are not measured. The Mac head was not driven: another agent was using the installed app.
 </li>
-<li>This Mac has no key for the GitHub Packages feed: the Mac build uses TrBlazeUI 2.2.5 and TechieRag 1.3.0 (from <code>../TechieRag</code>) instead of 2.2.3 and 1.2.1.
+<li>Tests written for WSL fail on a Mac: 127.0.0.2 hangs instead of refusing (REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021), and wslpath is missing (REQ-UI-096, REQ-UI-097).
 </li>
-<li>TR-030: precompiled, a Mac Release build never renders; the Mac build runs on the interpreter.
+<li>REQ-FN-040, REQ-FN-041 and REQ-FN-042: the browser tests still expect the record shape used before 26 Nov.
 </li>
-<li>REQ-UI-130 needs a real OpenRouter or DeepSeek key for its browser test.
+<li>Mockup parity at 1280 px: text wraps one row more on the Mac than in the mockups, so 47 rows are Needs re-verify.
 </li>
-<li>Phase 1 hand steps once per release: REQ-FN-001, REQ-FN-002, REQ-FN-022, REQ-FN-030, REQ-FN-048; REQ-NFR-006 a published nightly.
+<li>REQ-NFR-012 (Mac install) has no automated check; the Mac owner's test is the evidence.
 </li>
-<li>REQ-FN-078 is proven against a stand-in for App Manager only (AM-002).
+<li>REQ-UI-130 needs a real OpenRouter or DeepSeek key.
 </li>
-<li>TF-052, TF-054, TR-RAG-010 stay open; they block nothing.
-</li>
-<li>Owner, before the next commit: remove the <code>[verify-seed]</code> check-ins of 15 Nov (TF-037).
+<li>TR-030: TrBlazeUI 2.2.8 still stalls a precompiled Mac app at its first icon; the Mac build stays on the interpreter.
 </li>
 </ul>
 <h2 id="verification-log">Verification log<a class="anchor-link" href="#verification-log">#</a></h2>
@@ -208,11 +213,11 @@ last_verified_date: never
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-11-23</td><td>build-phase</td><td>94/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-26</td><td>triage-and-fix</td><td>20 rows Verified across phases 1, 3, 4</td><td>docs/Chatur-P4-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-26</td><td>handoff-phase</td><td>94/94 Verified; ready for the owner's test</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-27</td><td>build-phase</td><td>94/94 Verified; 18 of 19 new and reopened rows Verified across phases 1, 2, 4</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-28</td><td>build-phase</td><td>88/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-11-29</td><td>*verify all Chatur --phase all</td><td>59/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
@@ -223,7 +228,7 @@ last_verified_date: never
 </li>
 <li>TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
 </li>
-<li>TrBlazeUI: 6 open · 24 closed — docs/Chatur-TrBlazeUI-Feedback.md
+<li>TrBlazeUI: 4 open · 26 closed — docs/Chatur-TrBlazeUI-Feedback.md
 </li>
 </ul>
 <h2 id="standards-compliance">Standards compliance<a class="anchor-link" href="#standards-compliance">#</a></h2>
@@ -233,8 +238,6 @@ last_verified_date: never
 </ul>
 <h2 id="deferred-future"><a id="deferred--future"></a>Deferred / future<a class="anchor-link" href="#deferred-future">#</a></h2>
 <ul>
-<li>Eleven faults the Mac screen walk found that are not Mac-only (harness sample project under <code>src/</code>, Settings ▸ Account placeholder, ⌘B/⌘R labels with no key behind them, light Amber contrast and others): <code>tests/.artifacts/mac-walk/results.json</code>; for <code>*triage-issues</code>.
-</li>
 <li>No BRD row: Settings ▸ Account content, hiding output, merging or creating a branch.
 </li>
 <li>Worktrees: the "Give the next run its own copy" box is not built.

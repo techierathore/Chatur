@@ -1,25 +1,60 @@
 @page "/settings/account"
 @layout Layouts.SecondaryLayout
+@inject IAccountActions Accounts
+@inject AppState State
 
 @* UI Design "Screen: Settings" — the account and machine panels named in the mockups' `nav-account`
-   entry. No dedicated BRD rows in phase 1 beyond what Sign in/Register already cover; this page
-   exists so the nav item has somewhere real to land. *@
+   entry. No dedicated BRD rows in phase 1 beyond what Sign in/Register already cover: this page shows
+   only what is already known — the signed-in account (AppState.CurrentUser) and this installation's
+   device id (IAccountActions.DeviceIdAsync, REQ-FN-002). *@
 <div class="flex flex-col gap-4">
     <div>
         <h1 class="text-lg font-semibold">Account</h1>
         <p class="text-sm text-muted-foreground">Who is signed in, and what this machine is.</p>
     </div>
     <Card data-testid="account-panel">
-        <CardContent>
-            <Empty Title="Not signed in" Description="Sign in to see your account here." Size="EmptySize.Small" />
-        </CardContent>
+        @if (State.CurrentUser is { } vUser)
+        {
+            <CardHeader>
+                <CardTitle>Signed in</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <dl class="flex flex-col gap-2 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-20 shrink-0 text-muted-foreground">Name</dt>
+                        <dd class="min-w-0 break-words" data-testid="account-name">@vUser.DisplayName</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-20 shrink-0 text-muted-foreground">Email</dt>
+                        <dd class="min-w-0 break-all" data-testid="account-email">@vUser.Email</dd>
+                    </div>
+                </dl>
+            </CardContent>
+        }
+        else
+        {
+            <CardContent>
+                <Empty Title="Not signed in" Description="Sign in to see your account here." Size="EmptySize.Small" />
+            </CardContent>
+        }
     </Card>
     <Card data-testid="machine-panel">
         <CardHeader>
             <CardTitle>This machine</CardTitle>
         </CardHeader>
         <CardContent>
-            <Empty Title="Device id not read yet" Description="Generated once on first run and kept afterwards." Size="EmptySize.Small" />
+            @if (objDeviceId is null)
+            {
+                <Empty Title="Reading the device id" Description="Generated once on first run and kept afterwards." Size="EmptySize.Small" />
+            }
+            else
+            {
+                <dl class="flex gap-4 text-sm">
+                    <dt class="w-20 shrink-0 text-muted-foreground">Device id</dt>
+                    <dd class="min-w-0 break-all font-mono" data-testid="device-id">@objDeviceId</dd>
+                </dl>
+                <p class="mt-2 text-xs text-muted-foreground">Generated once on first run and kept afterwards. App Manager knows this machine by it.</p>
+            }
         </CardContent>
     </Card>
 </div>

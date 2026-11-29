@@ -71,7 +71,13 @@ public static class TestDataGuard
         }
     }
 
-    private static string? FindRepositoryRoot(string aStart)
+    /// <summary>
+    /// The repository a running head was built in: the nearest folder at or above <paramref name="aStart"/> that holds
+    /// <c>Chatur.sln</c>, however deep the build output is (<c>bin/Debug/net10.0</c> or a runtime folder below it).
+    /// </summary>
+    /// <param name="aStart">Where the running app's files are, e.g. <see cref="AppContext.BaseDirectory"/>.</param>
+    /// <returns>The repository root, or null when the app was not started from inside the repository.</returns>
+    public static string? FindRepositoryRoot(string aStart)
     {
         for (var vDirectory = new DirectoryInfo(aStart); vDirectory is not null; vDirectory = vDirectory.Parent)
         {

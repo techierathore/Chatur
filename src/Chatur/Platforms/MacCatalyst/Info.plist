@@ -40,6 +40,18 @@
             </array>
         </dict>
     </dict>
+    <!-- The reason macOS shows when Chatur, or a build or run it starts, first opens a project in one of these places
+         (29 Nov 2026: on the Mac owner's test, Run stopped behind a bare "would like to access files on a network volume"). -->
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>Chatur opens, builds and runs the projects you choose, and some of them are on a network volume.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Chatur opens, builds and runs the projects you choose, and some of them are on an external disk.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Chatur opens, builds and runs the projects you choose in your Documents folder.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Chatur opens, builds and runs the projects you choose on your Desktop.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Chatur opens, builds and runs the projects you choose in your Downloads folder.</string>
     <key>XSAppIconAssets</key>
     <string>Assets.xcassets/appicon.appiconset</string>
 </dict>

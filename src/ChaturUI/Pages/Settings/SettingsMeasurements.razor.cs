@@ -91,7 +91,7 @@ public partial class SettingsMeasurements
 
     /// <summary>The count's colour: the Misses tile is always drawn in the warning colour, as the mockup does.</summary>
     private static string TileCountClass(MeasurementStream aStream) =>
-        aStream.Name == "misses.jsonl" ? "text-lg font-semibold text-alert-warning" : "text-lg font-semibold";
+        aStream.Name == "misses.jsonl" ? "text-lg font-semibold text-alert-warning-foreground" : "text-lg font-semibold";
 
     /// <summary>A <c>data-testid</c> for each stream's row, so a check can find the row by stream.</summary>
     private static IReadOnlyDictionary<string, object>? RowHooks(MeasurementStream aStream) =>

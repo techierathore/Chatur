@@ -8,7 +8,7 @@
 
 ## Summary
 
-30 entries, none blocking. 6 open: TR-025, TR-026, TR-027 (the stylesheet lacks `place-items-center`), TR-028 (`SelectSeparator` is listed but does not compile), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 24 closed; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
+30 entries, none blocking. 4 open: TR-025 (re-checked 2026-11-29 on 2.2.8: no longer reproduced), TR-028 (`SelectSeparator` compiles on 2.2.8; its render check is pending), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 26 closed; TR-026 and TR-027 re-checked and closed 2026-11-29 on 2.2.8; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
 
 All ten were answered on 2026-09-22 and all ten have now been re-checked in Chatur against
 2.0.9. Six were fixed in code; four needed no code, because the control already existed. Each
@@ -347,6 +347,7 @@ entry below carries the control that now does the job and the Chatur requirement
 ### TR-025 — At 390px the pulled-back submenu sits 3.5 px inside the window, not 8 px, when its items wrap
 
 - **Status:** open. Filed 2026-11-13.
+- **Re-checked 2026-11-29 (TrBlazeUI 2.2.8), still open — not reproduced, not proven fixed.** The six repro names plus one long name that wraps were opened through File ▸ Open a folder on the web harness; at 390×800 File ▸ Recent projects ▸ sat at x 194, right edge 323.1 (limit 382.5), test `TR-025 at 390px File ▸ Recent projects ▸ with a name that wraps stays 8 px inside the window` (tests/verify/screen-walk-fixes.spec.ts) PASS. But since 29 Nov the menu bar puts the menus on a second row below 640 px, so File sits at the left edge and the list has room on its right: the "room on neither side" placement this entry is about no longer happens in Chatur. The original test in workbench-menus.spec.ts was not run here (its fixture is built with git).
 - **Severity:** minor
 - **Blocks:** no — the list stays inside the window and every item can be clicked; only the 8 px margin TR-024's fix promises is short by 4.5 px.
 - **Repro:** TrBlazeUI 2.2.3, Chatur's main window at 390×800, File ▸ Recent projects ▸ with the recent names WbAFilesApp, workbench-b, Fixture, ReportRealApp, reportspec-proj, SetEstFixture (one wraps to two lines). Test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` in `tests/verify/workbench-menus.spec.ts`.
@@ -357,6 +358,8 @@ entry below carries the control that now does the job and the Chatur requirement
 - **Suggested fix:** place the list after its items have laid out at the capped width (or measure again after wrapping), so the 8 px margin holds whatever the names are.
 
 ### TR-026 — A Select's list can never be wider than its button, so long options wrap in a narrow picker
+
+> ✅ **Closed 2026-11-29** — re-checked here: 2026-11-29, TrBlazeUI 2.2.8: SettingsRouting.razor tier pickers back at w-40 with SelectContent MatchTriggerWidth="false" (the w-64 workaround removed). Headless on the web harness, test 'TR-026 Settings ▸ Routing tier pickers keep a w-40 button and their options sit on one line at 1280 and 390' (tests/verify/screen-walk-fixes.spec.ts): PASS — button 152 px, list 219 px wide at both 1280 and 390, each of the three tier options on one line and inside the window.
 
 - **Status:** open. Filed 2026-11-14.
 - **Severity:** minor
@@ -369,6 +372,8 @@ entry below carries the control that now does the job and the Chatur requirement
 - **Suggested fix:** pass `MatchTriggerWidth` through on the component's `SelectContent`, or make the trigger's width a `min-width` for the list rather than a fixed width.
 
 ### TR-027 — The shipped stylesheet has no `place-items-center`, so a grid tile's icon sits in its corner
+
+> ✅ **Closed 2026-11-29** — re-checked here: 2026-11-29, TrBlazeUI 2.2.8: staticwebassets/trblazeui.css carries .place-items-center{place-items:center} (and the other place-items/place-content/place-self utilities); 2.2.3's file has none. Chatur's Start tiles keep their flex items-center justify-center, which works the same; no app change needed.
 
 - **Status:** open. Filed 2026-11-18.
 - **Severity:** minor
@@ -383,6 +388,7 @@ entry below carries the control that now does the job and the Chatur requirement
 ### TR-028 — The reference lists `SelectSeparator`, but the markup compiler does not know it, and `AlertDialogAction` does not say its child must be a `Button`
 
 - **Status:** open. Filed 2026-11-20.
+- **Re-checked 2026-11-29 (TrBlazeUI 2.2.8), compile half fixed.** `<SelectSeparator data-testid="branch-separator" />` is back in the Add a working copy branch picker (Worktrees.razor, REQ-UI-068) and the solution builds with `TreatWarningsAsErrors` and no RZ10012, so the name now resolves under `TrBlazeUI.Components.Select`. Rendering is checked by the new test `REQ-UI-068 the Add a working copy branch picker draws a line between the branches and Make a new branch (TR-028)` in tests/verify/worktrees.spec.ts, not yet run: that spec builds its fixture repository with git, which this check did not run. Close after that test passes. The `AlertDialogAction` half (the reference's example) was not re-checked.
 - **Severity:** minor
 - **Blocks:** no. The separator was left out of the Add a working copy picker; the dialog buttons use `AsChild` with a `Button`.
 - **Repro:** TrBlazeUI 2.2.5. (1) `<SelectContent><SelectItem …/><SelectSeparator /></SelectContent>` in a page with `@using TrBlazeUI.Components.Select`: `RZ10012: Found markup element with unexpected name 'SelectSeparator'`, although the reference's Select section lists it among the sub-components. (2) `<AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction OnClick="…">Remove</AlertDialogAction>` with plain text renders unstyled text, not buttons: `AsChild` is true by default and expects a `Button` child.
@@ -406,7 +412,7 @@ entry below carries the control that now does the job and the Chatur requirement
 
 ### TR-030 — In a precompiled Mac app, rendering stops at the first `LucideIcon` and the window stays on its loading text
 
-- **Status:** open. Filed 2026-11-27.
+- **Status:** open. Filed 2026-11-27. **Re-checked 2026-11-29 on TrBlazeUI 2.2.8 (GitHub Packages, built 29 Nov 00:12): not fixed for Chatur.** 2.2.8 does carry the change (its `TrBlazeUI.Icons.Lucide.dll` is 449 KB, half of 2.2.3's 910 KB, and its reference says the icon tables are now embedded data read once). Built `-c Release -p:RuntimeIdentifier=maccatalyst-arm64 -p:UseInterpreter=false` (Mono AOT, `.aotdata` files in the bundle), started in the background with a test data folder: after 60 s the window still shows only "Loading Chatur" (`bin/aot-check/first-screen-2.png` at the time). With `Microsoft.AspNetCore.Components` at Debug the log again ends at `Rendering component 25 of type TrBlazeUI.Icons.Lucide.Components.LucideIcon`, no exception, no warning; `sample` shows the main thread idle under `UIApplicationMain`. The same project with the interpreter (the default in `src/Chatur/Chatur.csproj`) renders every screen, so Chatur stays on the interpreter. Note the reference's own release table still lists this fix under "Next release (not yet cut)".
 - **Severity:** major
 - **Blocks:** no. Chatur's Mac Release build runs on the interpreter (`UseInterpreter=true`, as Debug does), and then every screen renders.
 - **Repro:** TrBlazeUI 2.2.5 (nuget.org) on macOS 27.2, Xcode 27.2, .NET 10 SDK 10.0.301, Mac Catalyst workload 26.5, Apple silicon. A MAUI Blazor Hybrid app built `-c Release -p:RuntimeIdentifier=maccatalyst-arm64` (Mono AOT, the Release default), with trimming off (`MtouchLink=None`). Its first screen holds a `Button` with a `LucideIcon` inside.

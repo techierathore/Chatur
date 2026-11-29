@@ -11,7 +11,7 @@
 #     Apple ID). The work is done under this repository's bin folder and deleted again. The profile itself is kept
 #     where Xcode keeps profiles (~/Library/Developer/Xcode/UserData/Provisioning Profiles).
 #  3. Restores the packages. With a key for the owner's GitHub Packages feed in this Mac's NuGet settings it uses the
-#     versions the project names (TrBlazeUI 2.2.3, TechieRag 1.2.1). Without one it says so and uses TrBlazeUI 2.2.5
+#     versions the project names (TrBlazeUI 2.2.8, TechieRag 1.2.1). Without one it says so and uses TrBlazeUI 2.2.5
 #     from nuget.org and TechieRag packed from its own source beside this repository (../TechieRag), in a package
 #     folder of its own under bin, so the machine's shared package cache never holds a home-made TechieRag.
 #  4. Takes the App Manager address and installed-app key (pk_...) from this project's user secrets

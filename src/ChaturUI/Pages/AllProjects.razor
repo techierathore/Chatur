@@ -58,7 +58,7 @@
             </Card>
             <Card data-testid="tile-open">
                 <CardContent Class="flex flex-col gap-0.5 p-3">
-                    <b class="text-xl text-alert-warning" data-testid="tile-open-value">@objView.OpenRequirements</b>
+                    <b class="text-xl text-alert-warning-foreground" data-testid="tile-open-value">@objView.OpenRequirements</b>
                     <span class="text-xs text-muted-foreground">Open requirements</span>
                 </CardContent>
             </Card>
@@ -115,7 +115,7 @@
                             <Progress Value="@VerifiedPercent(vProject)" Class="h-1.5" />
                             <div class="flex items-center gap-3 text-xs">
                                 <span class="text-muted-foreground">@PhaseText(vProject)</span>
-                                <span><b class="text-alert-warning">@vProject.Open</b> open</span>
+                                <span><b class="text-alert-warning-foreground">@vProject.Open</b> open</span>
                                 <span><b class="text-alert-success">@vProject.Verified</b> verified</span>
                                 <span class="flex-1"></span>
                                 <Button Variant="ButtonVariant.Link" Size="ButtonSize.Small" OnClick="@(() => OpenProjectAsync(vProject.ProjectId))" data-testid="@($"open-{Slug(vProject.Name)}")">Open</Button>
@@ -150,7 +150,7 @@
                                 <TableCell Class="font-mono text-muted-foreground" title="@vProject.Path">@ShortPath(vProject.Path)</TableCell>
                                 <TableCell Class="whitespace-nowrap text-muted-foreground">@PhaseText(vProject)</TableCell>
                                 <TableCell>@vProject.Requirements</TableCell>
-                                <TableCell><b class="@(vProject.Open == 0 ? "font-normal text-muted-foreground" : "text-alert-warning")">@vProject.Open</b></TableCell>
+                                <TableCell><b class="@(vProject.Open == 0 ? "font-normal text-muted-foreground" : "text-alert-warning-foreground")">@vProject.Open</b></TableCell>
                                 <TableCell><span class="text-alert-success">@vProject.Verified</span></TableCell>
                                 <TableCell Class="whitespace-nowrap text-muted-foreground">@WhenText(vProject.LastWorkedUtc)</TableCell>
                                 <TableCell><Badge Variant="@StateVariant(vProject.State)" Class="whitespace-nowrap border-0" data-testid="@($"project-state-{Slug(vProject.Name)}")">@vProject.State</Badge></TableCell>

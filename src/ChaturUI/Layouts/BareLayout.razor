@@ -7,7 +7,9 @@
         <span class="text-sm font-semibold" data-testid="wordmark">Chatur</span>
         <div class="ml-auto flex items-center gap-2" data-testid="window-tools">
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" AriaLabel="Light or dark" OnClick="ToggleDarkModeAsync" data-testid="theme-toggle">
-                <LucideIcon Name="@(AppState.IsDark ? "moon" : "sun")" Size="16" />
+                @* The icon names the mode a press goes to, as ThemeToggle does in every other window: a moon in light mode,
+                   a sun in dark (it showed the current mode here until 29 Nov 2026). *@
+                <LucideIcon Name="@(AppState.IsDark ? "sun" : "moon")" Size="16" />
             </Button>
             <Button Class="rounded-full" Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="CyclePaletteAsync" data-testid="palette">
                 @ThemeDisplayName

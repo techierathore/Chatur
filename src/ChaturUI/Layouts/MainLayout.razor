@@ -36,7 +36,6 @@
     }
 
     @@media (max-width: 980px) {
-        [data-testid="wordmark"],
         [data-testid="account-name"] {
             display: none;
         }
@@ -49,14 +48,10 @@
     }
 
     /* Phone width: the menu bar must fit without the page scrolling sideways (the mockup's "never
-       clip the menu bar"), so the project name and the logo give way and the menus tighten. */
+       clip the menu bar"). Since 29 Nov 2026 the menus take a second row below 640 px (MenuBar.razor, chatur.css
+       "chatur-menus"), so the logo, "Chatur", "Project:" and the project's name keep the first row whole; they were
+       hidden or squeezed out at 390 px before. The menus tighten. */
     @@media (max-width: 600px) {
-        /* the switcher keeps its folder icon and still opens the project list */
-        [data-testid="project-switch-name"],
-        [data-testid="logo"] {
-            display: none;
-        }
-
         [data-testid="menu-file"], [data-testid="menu-edit"], [data-testid="menu-view"],
         [data-testid="menu-project"], [data-testid="menu-tools"], [data-testid="menu-help"] {
             padding-left: 2px;

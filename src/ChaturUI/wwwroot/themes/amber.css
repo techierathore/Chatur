@@ -2,7 +2,10 @@
    (.trblazeui/TrBlazeUI-AI-Reference.md §2 "Theme Setup"), derived from docs/mockups/chatur.css.
    Light under html[data-theme="amber"], dark under html.dark[data-theme="amber"] — ordinary
    selectors beat TrBlazeUI's own zero-specificity :where(:root)/:where(.dark) defaults with no
-   !important and no layer juggling (Coding Standards "A theme is a file of OKLCH values"). */
+   !important and no layer juggling (Coding Standards "A theme is a file of OKLCH values").
+   29 Nov 2026 (screen walk, WCAG AA 4.5:1 in light mode): the primary went from L 0.575 to 0.555 (white on it 4.46 ->
+   4.86, it as text on the page 4.26 -> 4.65), and the accent-coloured text on the accent tint from 0.575 to 0.52
+   (3.72 -> 4.67). Dark mode passed and is unchanged. */
 html[data-theme="amber"] {
   --background: oklch(0.975 0.008 65);
   --foreground: oklch(0.24 0.018 65);
@@ -10,42 +13,44 @@ html[data-theme="amber"] {
   --card-foreground: oklch(0.24 0.018 65);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.018 65);
-  --primary: oklch(0.575 0.135 55);
+  --primary: oklch(0.555 0.135 55);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.958 0.014 65);
   --secondary-foreground: oklch(0.24 0.018 65);
   --muted: oklch(0.958 0.014 65);
   --muted-foreground: oklch(0.51 0.018 65);
   --accent: oklch(0.935 0.05 65);
-  --accent-foreground: oklch(0.575 0.135 55);
+  --accent-foreground: oklch(0.52 0.135 55);
   --destructive: oklch(0.55 0.20 25);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.90 0.016 65);
   --input: oklch(0.90 0.016 65);
-  --ring: oklch(0.575 0.135 55);
+  --ring: oklch(0.555 0.135 55);
   --radius: 0.5rem;
 
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.24 0.018 65);
-  --sidebar-primary: oklch(0.575 0.135 55);
+  --sidebar-primary: oklch(0.555 0.135 55);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.958 0.014 65);
   --sidebar-accent-foreground: oklch(0.24 0.018 65);
   --sidebar-border: oklch(0.90 0.016 65);
 
   --alert-success: oklch(0.52 0.15 150);
-  --alert-info: oklch(0.575 0.135 55);
+  --alert-info: oklch(0.555 0.135 55);
   --alert-warning: oklch(0.58 0.13 75);
   --alert-danger: oklch(0.55 0.20 25);
   /* Semantic tints as the mockups draw a pill: the hue at 16-18% over whatever sits behind, text in the hue itself (docs/mockups/chatur.css .pill). */
   --alert-success-bg: color-mix(in oklch, var(--alert-success) 16%, transparent);
   --alert-success-foreground: var(--alert-success);
   --alert-warning-bg: color-mix(in oklch, var(--alert-warning) 18%, transparent);
-  --alert-warning-foreground: var(--alert-warning);
+  /* Warning text is darker than the warning hue itself: on its own tint over the page it read 3.3:1 and on white
+     4.37:1 (29 Nov 2026 screen walk); 0.49 reaches 4.5:1 on the tint over the page background. */
+  --alert-warning-foreground: oklch(0.49 0.13 75);
   --alert-danger-bg: color-mix(in oklch, var(--alert-danger) 16%, transparent);
   --alert-danger-foreground: var(--alert-danger);
 
-  --chart-1: oklch(0.575 0.135 55);
+  --chart-1: oklch(0.555 0.135 55);
   --chart-2: oklch(0.52 0.15 150);
   --chart-3: oklch(0.58 0.13 75);
   --chart-4: oklch(0.55 0.20 25);

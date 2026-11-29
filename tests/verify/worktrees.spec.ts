@@ -132,6 +132,27 @@ test.beforeEach(async ({ page }) => {
   }).toPass({ timeout: 120_000, intervals: [500] });
 });
 
+test('REQ-UI-068 the Add a working copy branch picker draws a line between the branches and Make a new branch (TR-028)', async ({ page }) => {
+  // Scenario: open Add a working copy on the fixture project (three free branches) and open the branch picker; then a
+  // separator sits after the last branch and before "Make a new branch", as mockups/worktrees.html draws it. TR-028:
+  // SelectSeparator compiles from TrBlazeUI 2.2.8, so the line the dialog went without is back. Nothing is added.
+  await openWorktrees(page);
+  await page.getByTestId('add-worktree').click();
+  await expect(page.getByTestId('add-worktree-dialog')).toBeVisible();
+  await page.getByTestId('new-wt-branch-button').click();
+  const vPop = page.getByTestId('new-wt-branch-pop');
+  await expect(vPop).toBeVisible();
+  const vSeparator = vPop.getByTestId('branch-separator');
+  await expect(vSeparator).toBeVisible();
+  const vLineBox = (await vSeparator.boundingBox())!;
+  const vLastBranchBox = (await vPop.locator('[data-testid^="branch-feat/"]').last().boundingBox())!;
+  const vNewBox = (await vPop.getByTestId('branch-new').boundingBox())!;
+  expect(vLineBox.y).toBeGreaterThan(vLastBranchBox.y);
+  expect(vLineBox.y).toBeLessThan(vNewBox.y);
+  await page.screenshot({ path: `${SHOTS}/worktrees-tr028-separator.png` });
+  await page.keyboard.press('Escape');
+});
+
 test('REQ-FN-079 a working copy added for a branch is listed with its path and its branch', async ({ page }) => {
   // Scenario: open Worktrees on the fixture project, add a copy of branch feat/copy-one in a new empty folder,
   // then the table has a row showing that folder path and branch, and git lists the copy on disk.

@@ -183,6 +183,11 @@
                             {
                                 <SelectItem Value="@vBranch" Text="@vBranch" TValue="string" data-testid="@($"branch-{vBranch}")">@vBranch</SelectItem>
                             }
+                            @* The line between the branches there are and making a new one, as the mockup draws it (TR-028: compiles from TrBlazeUI 2.2.8). *@
+                            @if (objChoices?.Branches.Count > 0)
+                            {
+                                <SelectSeparator data-testid="branch-separator" />
+                            }
                             <SelectItem Value="@NewBranchChoice" Text="Make a new branch" TValue="string" data-testid="branch-new">Make a new branch</SelectItem>
                         </SelectContent>
                     </Select>

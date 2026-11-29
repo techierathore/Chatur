@@ -382,17 +382,17 @@ The owner's own hand on check-in, push and branches.
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-11-28.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-Checklist.md`.
+**Snapshot as of 2026-11-29.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
-| Sign in | 5 | 3 | 2 | Partial |
-| Register | 4 | 4 | 0 | Done |
+| Sign in | 5 | 0 | 5 | In progress |
+| Register | 4 | 0 | 4 | In progress |
 | Start | 6 | 6 | 0 | Done |
 | Workbench | 32 | 32 | 0 | Done |
-| Prerequisites | 5 | 3 | 2 | Partial |
-| Settings | 33 | 31 | 2 | Partial |
-| Repository | 5 | 4 | 1 | Partial |
+| Prerequisites | 5 | 2 | 3 | Partial |
+| Settings | 33 | 14 | 19 | Partial |
+| Repository | 5 | 0 | 5 | In progress |
 | Non-functional | 6 | 5 | 1 | Partial |
 
 ## 8. Context diagram

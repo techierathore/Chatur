@@ -31,7 +31,7 @@
          install). Precompiled (AOT), the installed app stayed on "Loading Chatur": rendering stopped without an error
          at the first TrBlazeUI LucideIcon (docs/Chatur-TrBlazeUI-Feedback.md). With the interpreter the same build opens
          Sign in. Trimming is off as well, since Blazor finds components and services by reflection. -->
-    <UseInterpreter Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">true</UseInterpreter>
+    <UseInterpreter Condition="'$(UseInterpreter)' == '' And '$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">true</UseInterpreter>
     <MtouchLink Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">None</MtouchLink>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>

@@ -307,7 +307,7 @@
             </CardHeader>
             <CardContent Class="flex flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-3">
-                    <b class="@(objRun.Open.Total > 0 ? "text-2xl text-alert-warning" : "text-2xl")" data-testid="open-count">@objRun.Open.Total</b>
+                    <b class="@(objRun.Open.Total > 0 ? "text-2xl text-alert-warning-foreground" : "text-2xl")" data-testid="open-count">@objRun.Open.Total</b>
                     <span class="grow text-sm">requirements on @objRun.ProjectName are still open — @objRun.Open.NotStarted not started, @objRun.Open.InHand in hand, @objRun.Open.SentBack sent back.</span>
                 </div>
                 <div class="text-sm text-muted-foreground" data-testid="complete-rule">

@@ -112,11 +112,12 @@
                             <CellTemplate Context="agent">
                                 <Select TValue="string" Value="@agent.Tier.ToString()" DisplayTextSelector="@(t => $"Tier {t}")"
                                         ValueChanged="@(async (string? aValue) => await SetAgentTierAsync(agent, aValue))"
-                                        Class="flex h-7 w-64" data-testid="@($"{agent.Key}-tier")">
-                                    <SelectTrigger Class="h-7 w-64 py-0 rounded-full" data-testid="@($"{agent.Key}-tier-button")">
+                                        Class="flex h-7 w-40" data-testid="@($"{agent.Key}-tier")">
+                                    <SelectTrigger Class="h-7 w-40 py-0 rounded-full" data-testid="@($"{agent.Key}-tier-button")">
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent data-testid="@($"{agent.Key}-tier-pop")">
+                                    @* TR-026 (closed on TrBlazeUI 2.2.8): the list grows to its longest option, so the button is back at w-40. *@
+                                    <SelectContent MatchTriggerWidth="false" data-testid="@($"{agent.Key}-tier-pop")">
                                         @for (var vTierNumber = 1; vTierNumber <= 3; vTierNumber++)
                                         {
                                             var vAgentTier = vTierNumber;
@@ -147,11 +148,11 @@
                         <CellTemplate Context="work">
                             <Select TValue="string" Value="@work.Tier.ToString()" DisplayTextSelector="@(t => $"Tier {t}")"
                                     ValueChanged="@(async (string? aValue) => await SetWorkTierAsync(work, aValue))"
-                                    Class="flex h-7 w-64" data-testid="@($"{work.Kind}-tier")">
-                                <SelectTrigger Class="h-7 w-64 py-0 rounded-full" data-testid="@($"{work.Kind}-tier-button")">
+                                    Class="flex h-7 w-40" data-testid="@($"{work.Kind}-tier")">
+                                <SelectTrigger Class="h-7 w-40 py-0 rounded-full" data-testid="@($"{work.Kind}-tier-button")">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent data-testid="@($"{work.Kind}-tier-pop")">
+                                <SelectContent MatchTriggerWidth="false" data-testid="@($"{work.Kind}-tier-pop")">
                                     @for (var vTierNumber = 1; vTierNumber <= 3; vTierNumber++)
                                     {
                                         var vWorkTier = vTierNumber;

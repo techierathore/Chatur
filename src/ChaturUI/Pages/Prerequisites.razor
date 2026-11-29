@@ -146,10 +146,14 @@
         </CardContent>
     </Card>
 
-    <Alert Variant="AlertVariant.Default" data-testid="path-note">
-        <LucideIcon Name="triangle-alert" Size="16" />
-        <AlertDescription>
-            Started from Finder, Chatur reads the same PATH as your shell, so a tool installed with Homebrew is found here too.
-        </AlertDescription>
-    </Alert>
+    @* Finder and Homebrew are the Mac's: the note showed on Windows too until 29 Nov 2026. *@
+    @if (Chatur.Core.Platform.PlatformText.ShowsFinderPathNote)
+    {
+        <Alert Variant="AlertVariant.Default" data-testid="path-note">
+            <LucideIcon Name="triangle-alert" Size="16" />
+            <AlertDescription>
+                Started from Finder, Chatur reads the same PATH as your shell, so a tool installed with Homebrew is found here too.
+            </AlertDescription>
+        </Alert>
+    }
 </div>

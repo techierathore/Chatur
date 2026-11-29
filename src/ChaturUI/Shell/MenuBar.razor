@@ -1,6 +1,9 @@
 @* The main window's menu bar: File, Edit, View, Project, Tools, Help, with the signed-in user at
    the right (UI Design "Screen: Workbench", region `menubar`). Every item does its job (REQ-UI-073). *@
-<div class="flex h-9 flex-none items-center gap-1 border-b bg-card px-2" data-testid="menubar">
+@* At a phone's width (under 640 px) the bar takes two rows: the name, the project and the account on the first, the
+   menus on the second (chatur.css "chatur-menus"). On one row at 390 px the menus squeezed out "Chatur" and
+   "Project:" (29 Nov 2026 screen walk). *@
+<div class="flex min-h-9 flex-none flex-wrap items-center gap-1 border-b bg-card px-2 sm:h-9 sm:flex-nowrap" data-testid="menubar">
     <BrandMark />
     <span class="mx-2 text-sm font-semibold" data-testid="wordmark">Chatur</span>
 
@@ -9,16 +12,16 @@
        when it is long. Each row shows the path under the name, so two projects of the same name are told apart (the
        owner's two "Xpenser", 21 Nov 2026: picking the other one looked like nothing happened). Picking one updates
        AppState, which every other region and screen reads; no navigation happens. *@
-    <div class="inline-flex min-w-0">
+    <div class="chatur-switcher inline-flex min-w-0">
     <Popover @bind-Open="objSwitcherOpen">
         <PopoverTrigger AsChild>
-            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="h-7 min-w-0 gap-1" @onpointerdown="RefreshProjectListsInBackground" @onkeydown="OnSwitcherKeyDown"
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="h-7 min-w-0 max-w-full shrink justify-start gap-1" @onpointerdown="RefreshProjectListsInBackground" @onkeydown="OnSwitcherKeyDown"
                     title="@(AppStateService.SelectedProject is { } vOpen ? $"The project open now: {vOpen.Name} — {vOpen.Path}. Click to switch." : "No project is open. Click to open one.")"
                     data-testid="project-switch">
-                <LucideIcon Name="folder" Size="14" />
-                <span class="text-xs text-muted-foreground" data-testid="project-switch-label">Project:</span>
-                <span class="max-w-[14rem] truncate font-semibold" data-testid="project-switch-name">@(AppStateService.SelectedProject?.Name ?? "None open")</span>
-                <LucideIcon Name="chevron-down" Size="14" />
+                <LucideIcon Name="folder" Size="14" Class="shrink-0" />
+                <span class="shrink-0 text-xs text-muted-foreground" data-testid="project-switch-label">Project:</span>
+                <span class="max-w-[14rem] min-w-0 truncate font-semibold" data-testid="project-switch-name">@(AppStateService.SelectedProject?.Name ?? "None open")</span>
+                <LucideIcon Name="chevron-down" Size="14" Class="shrink-0" />
             </Button>
         </PopoverTrigger>
         <PopoverContent Class="w-80 p-0" data-testid="project-switch-pop">
@@ -65,7 +68,7 @@
     </Popover>
     </div>
 
-    <Menubar Class="h-7 border-0 bg-transparent p-0">
+    <Menubar Class="chatur-menus h-7 border-0 bg-transparent p-0">
         <MenubarMenu>
             @* Nothing slow runs on the click that opens a menu (owner, 20 Nov 2026): pressing File starts a read of the project
                lists in the background and returns at once, so the menu opens at once and Recent projects is never stale. *@
@@ -157,10 +160,10 @@
             <MenubarTrigger @onpointerdown="EnsureTargetsLoadedAsync" data-testid="menu-project">Project</MenubarTrigger>
             <MenubarContent data-testid="menu-project-items">
                 @* The same build/run/stop commands as the toolbar (REQ-UI-012, REQ-UI-013, REQ-UI-015). *@
-                <MenubarItem Disabled="@(ProjectId is null || objSelectedTarget is null || objIsBusy)" OnClick="BuildAsync" data-testid="menu-project-build">Build<span class="ml-auto pl-4 text-xs text-muted-foreground">⌘B</span></MenubarItem>
-                <MenubarItem Disabled="@(ProjectId is null || objSelectedTarget is null || objIsBusy)" OnClick="RunAsync" data-testid="menu-project-run">Run<span class="ml-auto pl-4 text-xs text-muted-foreground">⌘R</span></MenubarItem>
+                <MenubarItem Disabled="@(ProjectId is null || objSelectedTarget is null || objIsBusy)" OnClick="BuildAsync" data-testid="menu-project-build">Build<MenubarShortcut data-testid="menu-project-build-shortcut">@BuildShortcut</MenubarShortcut></MenubarItem>
+                <MenubarItem Disabled="@(ProjectId is null || objSelectedTarget is null || objIsBusy)" OnClick="RunAsync" data-testid="menu-project-run">Run<MenubarShortcut data-testid="menu-project-run-shortcut">@RunShortcut</MenubarShortcut></MenubarItem>
                 @* A menu keeps its Stop, greyed while nothing runs, as mockups/main.html draws it; BRD-226 is the toolbar's. *@
-                <MenubarItem Disabled="@(ProjectId is null || !objIsBusy)" OnClick="StopAsync" data-testid="menu-project-stop">Stop<span class="ml-auto pl-4 text-xs text-muted-foreground">⇧⌘R</span></MenubarItem>
+                <MenubarItem Disabled="@(ProjectId is null || !objIsBusy)" OnClick="StopAsync" data-testid="menu-project-stop">Stop<MenubarShortcut data-testid="menu-project-stop-shortcut">@StopShortcut</MenubarShortcut></MenubarItem>
                 <MenubarSeparator />
                 @if (objTargets.Count == 0)
                 {
@@ -184,7 +187,7 @@
                     @* REQ-FN-324: the projects Run starts together, kept for this solution. *@
                     @if (Workbench.CanChooseStartup)
                     {
-                        <MenubarItem OnClick="Workbench.RequestStartupDialog" data-testid="menu-project-multiple-startup">Multiple startup projects…</MenubarItem>
+                        <MenubarItem OnClick="Workbench.RequestStartupDialog" data-testid="menu-project-multiple-startup">Multiple startup projects</MenubarItem>
                     }
                     <MenubarSeparator />
                 }
@@ -239,7 +242,7 @@
         </MenubarMenu>
     </Menubar>
 
-    <span class="flex-1"></span>
+    <span class="chatur-spacer flex-1"></span>
 
     <div class="flex items-center gap-2" data-testid="signed-in">
         @* Sign out (REQ-FN-009): clears the persisted token and sends every window back to sign-in. *@

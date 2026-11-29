@@ -9,3 +9,32 @@
 [role="listbox"] {
     padding: 5px !important;
 }
+
+/* A page's heading takes focus when the page opens (FocusOnNavigate in ChaturRoutes.razor, and Start's own heading),
+   so a screen reader announces where the owner has landed. That move stays; the box it drew round the heading on
+   every secondary page and tab goes (29 Nov 2026 screen walk). Only a heading that is not in the tab order
+   (tabindex="-1") loses the outline: a control reached with the keyboard keeps its focus ring. */
+:is(h1, h2, h3)[tabindex="-1"]:focus,
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible {
+    outline: none;
+}
+
+/* The main window's menu bar at a phone's width (MenuBar.razor): the menus move to a second row of their own, so the
+   brand, "Chatur", the project switcher and the account keep the first row whole. The shipped stylesheet has no
+   `order-*` utilities, so the order is set here; layout only, no colour. */
+@media (max-width: 639.98px) {
+    [data-testid="menubar"] > .chatur-menus {
+        order: 99;
+        width: 100%;
+    }
+
+    /* The project switcher takes what the first row has left and shortens a long name with "…" (its title holds the
+       whole name and path), instead of wrapping the account onto a row of its own. */
+    [data-testid="menubar"] > .chatur-switcher {
+        flex: 1 1 0;
+    }
+
+    [data-testid="menubar"] > .chatur-spacer {
+        display: none;
+    }
+}

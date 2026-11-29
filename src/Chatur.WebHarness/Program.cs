@@ -291,8 +291,12 @@ static async Task EnsureDefaultProjectAsync(IServiceProvider aServices)
             return;
         }
 
-        var vRepoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-        var vFixtureFolder = Path.Combine(vRepoRoot, "tests", ".artifacts", "verify", "fixtures", "web-harness-default");
+        // The repository is found by its solution file, never by counting folders up from the build output: four
+        // levels up from bin/Debug/net10.0 is src/, which put the fixture inside Chatur's own source tree (29 Nov 2026).
+        // A harness started outside the repository keeps the fixture beside its own data instead.
+        var vFixtureFolder = TestDataGuard.FindRepositoryRoot(AppContext.BaseDirectory) is { } vRepoRoot
+            ? Path.Combine(vRepoRoot, "tests", ".artifacts", "verify", "fixtures", "web-harness-default")
+            : Path.Combine(aServices.GetRequiredService<IAppPaths>().AppDataFolder, "fixtures", "web-harness-default");
         var vFixtureProject = Path.Combine(vFixtureFolder, "DefaultApp");
         Directory.CreateDirectory(vFixtureProject);
 

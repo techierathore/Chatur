@@ -153,7 +153,7 @@ else
                         </ItemMedia>
                         <ItemContent>
                             <ItemTitle data-testid="@($"project-{vProject.ProjectId}-name")">@vProject.Name</ItemTitle>
-                            <ItemDescription Class="font-mono" data-testid="@($"project-{vProject.ProjectId}-path")">@vProject.Path</ItemDescription>
+                            <ItemDescription Class="min-w-0 font-mono" title="@vProject.Path" data-testid="@($"project-{vProject.ProjectId}-path")"><PathText Path="@vProject.Path" /></ItemDescription>
                         </ItemContent>
                         <ItemActions>
                             <span class="text-xs text-muted-foreground" data-testid="@($"project-{vProject.ProjectId}-when")">@FormatWhen(vProject.LastOpenedUtc)</span>

@@ -3,8 +3,9 @@ using Microsoft.JSInterop;
 namespace ChaturUI.Services;
 
 /// <summary>
-/// The main window's keyboard shortcuts, via <c>wwwroot/js/shortcuts.js</c>: Ctrl+, (⌘, on a Mac)
-/// opens Settings, the shortcut Tools ▸ Settings shows (REQ-UI-073).
+/// The main window's keyboard shortcuts, via <c>wwwroot/js/shortcuts.js</c>, each Ctrl+key on Windows and ⌘+key on a
+/// Mac (REQ-UI-073): Ctrl+, opens Settings, Ctrl+B builds, Ctrl+R runs and Ctrl+Shift+R stops — the shortcuts
+/// Tools ▸ Settings and Project ▸ Build, Run and Stop show.
 /// </summary>
 public sealed class ShortcutInterop : IAsyncDisposable
 {
@@ -26,7 +27,8 @@ public sealed class ShortcutInterop : IAsyncDisposable
 
     /// <summary>
     /// Starts listening; each shortcut calls the matching <c>[JSInvokable]</c> method on
-    /// <paramref name="aTarget"/> (<c>OnSettingsShortcut</c>).
+    /// <paramref name="aTarget"/> (<c>OnSettingsShortcut</c>, <c>OnBuildShortcut</c>,
+    /// <c>OnRunShortcut</c>, <c>OnStopShortcut</c>).
     /// </summary>
     /// <param name="aTarget">The component the shortcuts call back.</param>
     /// <returns>The listener; dispose it to stop listening.</returns>

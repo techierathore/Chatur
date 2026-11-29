@@ -895,13 +895,34 @@ public sealed class AgentActionsTests : IDisposable
     {
         var vProjectId = InsertProject("/tmp/chatur-tests/proj-h");
         var vRoleId = GetRoleId("architect");
-        InsertSession(vProjectId, vRoleId, SessionMode.GoAhead);
+        var vSessionId = InsertSession(vProjectId, vRoleId, SessionMode.GoAhead);
+        InsertUserMessage(vSessionId, "Draw the architecture.");
 
         var vSut = CreateSut(new FakeLlmProvider());
         var vSuggestion = await vSut.SuggestAgentAsync(vProjectId);
 
         Assert.Equal(vRoleId, vSuggestion.RoleId);
-        Assert.Contains("Architect", vSuggestion.Why);
+        Assert.Equal("Continuing after Architect's last session on this project.", vSuggestion.Why);
+    }
+
+    /// <summary>
+    /// When a brand-new account opens a project, the Workbench opens an empty conversation for it on its own
+    /// (REQ-FN-008); then the line beside the picker does not say "Continuing after Analyst's last session", because
+    /// nothing was said in any earlier session, and the Analyst is still the one suggested (REQ-FN-024, 29 Nov 2026
+    /// screen walk).
+    /// </summary>
+    [Fact(DisplayName = "REQ-FN-024 an empty conversation is not an earlier session to continue after")]
+    public async Task EmptySessionIsNotContinued()
+    {
+        var vProjectId = InsertProject("/tmp/chatur-tests/proj-empty-session");
+        var vSut = CreateSut(new FakeLlmProvider());
+        await vSut.EnsureActiveSessionAsync(vProjectId);
+
+        var vSuggestion = await vSut.SuggestAgentAsync(vProjectId);
+
+        Assert.Equal(GetRoleId("analyst"), vSuggestion.RoleId);
+        Assert.DoesNotContain("Continuing after", vSuggestion.Why);
+        Assert.Equal("Nothing has been said on this project yet; Analyst begins.", vSuggestion.Why);
     }
 
     /// <summary>
@@ -1319,6 +1340,14 @@ public sealed class AgentActionsTests : IDisposable
             "INSERT INTO Session (ProjectId, RoleId, Mode, State, StartedUtc) VALUES (@aProjectId, @aRoleId, @vMode, 'Active', @vStartedUtc); SELECT last_insert_rowid();",
             new { aProjectId, aRoleId, vMode = aMode.ToString(), vStartedUtc = DateTime.UtcNow.ToString("O") });
         return (int)vId;
+    }
+
+    private void InsertUserMessage(int aSessionId, string aText)
+    {
+        using var vConnection = objDb.OpenConnection();
+        vConnection.Execute(
+            "INSERT INTO SessionEvent (SessionId, Seq, Kind, Payload, CreatedUtc) VALUES (@aSessionId, 1, 'user', @aText, @vNow);",
+            new { aSessionId, aText, vNow = DateTime.UtcNow.ToString("O") });
     }
 
     private int InsertConnectedModel(int aTier, string aIdentifier = "fake-identifier", string aProviderName = "Test Provider")
