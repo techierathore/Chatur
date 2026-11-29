@@ -26,7 +26,7 @@
 ---
 project: Chatur
 last_updated: 2026-11-29
-current_phase: Phase 1 of 4 (Workbench) · Build — 7 not built, 22 to fix, 59 of 96 verified, 2 not applicable
+current_phase: Phase 3 of 4 (End to end and unattended) · Build — 1 not built, 74 to fix, 19 of 94 verified
 last_verified_build: PASS
 last_verified_date: 2026-11-29
 ---
@@ -35,7 +35,7 @@ last_verified_date: 2026-11-29
 
 ## Where I am
 
-Phase 1 of 4 (Workbench): every phase was verified on the Mac on 29 Nov against the web harness. Unit tests pass. Phase 1: 59 of 96 Verified, 7 FAIL, 22 mockup differences. Phase 2: 16 of 23. Phase 3: 75 of 94. Phase 4: 69 of 83. Most failures are tests written for WSL or Windows, or text that wraps one row more on a Mac; the checklist Remarks say which.
+Phase 3 of 4 (End to end and unattended). On 29 Nov every phase was verified on Windows (WSL web harness and the Windows app on port 9243). Unit tests pass. Verified: phase 1 46 of 96, phase 2 0 of 23, phase 3 19 of 94, phase 4 48 of 83. Most rows that are not Verified pass every acceptance test and fail only the menu check's misreading of Ctrl+Shift+R (TF-055). Each row carries a "Windows 29 Nov:" note.
 
 ## Next command to run
 
@@ -47,7 +47,7 @@ OpenCode:
 ```
 /flow-master *build-phase Chatur
 ```
-Why: 7 rows are not built yet: REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021, REQ-FN-040, REQ-FN-041 …; 22 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-UI-001, REQ-FN-001, REQ-UI-002, REQ-FN-002, REQ-FN-003, REQ-FN-004 …; after this build, 1 built rows of other phases wait for a verify — phase 4: 1 (REQ-NFR-012); working docs/Chatur-Checklist.md.
+Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-061, REQ-UI-055, REQ-FN-062, REQ-UI-056, REQ-FN-063, REQ-FN-064 …; after this build, 1 built rows of other phases wait for a verify — phase 1: 1 (REQ-FN-012); working docs/Chatur-P3-Checklist.md.
 
 ## Open requirements
 
@@ -55,32 +55,32 @@ Why: 7 rows are not built yet: REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021, R
 |---|---|
 | Not Started | 0 |
 | In Progress | 0 |
-| Implemented | 4 |
-| Needs re-verify | 26 |
+| Implemented | 0 |
+| Needs re-verify | 74 |
 | Blocked | 0 |
-| FAIL | 7 |
+| FAIL | 1 |
 
-- [ ] REQ-FN-014 — Connect a source with a pasted key (FAIL)
-- [ ] REQ-FN-017 — Secrets go to the machine's own store (FAIL)
-- [ ] REQ-FN-021 — A limited model steps aside (FAIL)
-- [ ] REQ-FN-040 — The five files (FAIL)
-- [ ] REQ-FN-041 — Chatur signs its work (FAIL)
-- [ ] REQ-FN-042 — What was not measured stays empty (FAIL)
-- [ ] REQ-UI-019 — Check that a source answers (FAIL)
-- [ ] REQ-FN-011 — Every tool, with the version found (Implemented)
-- [ ] REQ-FN-018 — A tier for each role (Implemented)
-- [ ] REQ-FN-019 — A tier for each kind of work (Implemented)
-- (27 more open rows in docs/Chatur-Checklist.md)
+- [ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL)
+- [ ] REQ-FN-061 — A brief in, the whole chain run (Needs re-verify)
+- [ ] REQ-FN-062 — It stops at the acceptance test (Needs re-verify)
+- [ ] REQ-FN-063 — Step by step is untouched (Needs re-verify)
+- [ ] REQ-FN-064 — A limit is waited out (Needs re-verify)
+- [ ] REQ-FN-065 — A stall or a crash is survived (Needs re-verify)
+- [ ] REQ-FN-066 — Never complete while work is open (Needs re-verify)
+- [ ] REQ-FN-067 — Queue a run (Needs re-verify)
+- [ ] REQ-FN-068 — Pause and start again (Needs re-verify)
+- [ ] REQ-FN-069 — Take one out (Needs re-verify)
+- (65 more open rows in docs/Chatur-P3-Checklist.md)
 
 ## Known blockers
 
-- Desktop-head tests skip on this Mac (they need the Windows head), so REQ-FN-011, REQ-FN-012, REQ-FN-018, REQ-FN-019, REQ-UI-017, REQ-FN-106 and REQ-NFR-010 are not measured. The Mac head was not driven: another agent was using the installed app.
-- Tests written for WSL fail on a Mac: 127.0.0.2 hangs instead of refusing (REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021), and wslpath is missing (REQ-UI-096, REQ-UI-097).
-- REQ-FN-040, REQ-FN-041 and REQ-FN-042: the browser tests still expect the record shape used before 26 Nov.
-- Mockup parity at 1280 px: text wraps one row more on the Mac than in the mockups, so 47 rows are Needs re-verify.
-- REQ-NFR-012 (Mac install) has no automated check; the Mac owner's test is the evidence.
+- TF-055: on Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R", so every screen with the menu bar fails render although the acceptance tests pass. Prerequisites' Mac-only Homebrew note fails the same way.
+- Tests written for one machine: screen-walk-fixes.spec.ts passes only on a stand-in App Manager harness; installed-owner-test.spec.ts needs port 9243 free; the installed Windows app is build 1819228, older than the code.
+- REQ-FN-040, REQ-FN-041, REQ-FN-042: the browser tests still read the record format from before 26 Nov (fail on Windows too).
+- REQ-UI-073: at 390 px the View ▸ Zoom list ends 6 px past its 8 px margin.
+- Process run has no seed that keeps an estimate, so its "run against estimate" panel cannot be graded.
 - REQ-UI-130 needs a real OpenRouter or DeepSeek key.
-- TR-030: TrBlazeUI 2.2.8 still stalls a precompiled Mac app at its first icon; the Mac build stays on the interpreter.
+- TR-030: TrBlazeUI 2.2.8 stalls a precompiled Mac app.
 
 ## Verification log
 
@@ -88,16 +88,16 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-11-26 | triage-and-fix | 20 rows Verified across phases 1, 3, 4 | docs/Chatur-P4-Checklist.md#requirements-status |
 | 2026-11-26 | handoff-phase | 94/94 Verified; ready for the owner's test | docs/Chatur-P3-Checklist.md#requirements-status |
 | 2026-11-27 | build-phase | 94/94 Verified; 18 of 19 new and reopened rows Verified across phases 1, 2, 4 | docs/Chatur-P3-Checklist.md#requirements-status |
 | 2026-11-28 | build-phase | 88/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
 | 2026-11-29 | *verify all Chatur --phase all | 59/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
+| 2026-11-29 | *verify all Chatur --phase all | 19/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
 - AppManager: 1 open · 1 closed — docs/Chatur-AppManager-Feedback.md
-- TechieFlow: 3 open · 18 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
+- TechieFlow: 3 open · 19 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
 - TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
 - TrBlazeUI: 4 open · 26 closed — docs/Chatur-TrBlazeUI-Feedback.md
 

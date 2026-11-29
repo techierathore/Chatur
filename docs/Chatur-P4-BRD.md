@@ -270,14 +270,14 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Feedback and issues | 4 | 4 | 0 | Done |
 | Licence | 4 | 4 | 0 | Done |
 | All projects | 4 | 0 | 4 | In progress |
-| Worktrees | 3 | 0 | 3 | In progress |
+| Worktrees | 3 | 3 | 0 | Done |
 | Integrations | 4 | 4 | 0 | Done |
-| The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 8 | 4 | Partial |
-| The owner's test of 22 Nov (Start, Workbench) | 6 | 6 | 0 | Done |
+| The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 3 | 9 | Partial |
+| The owner's test of 22 Nov (Start, Workbench) | 6 | 2 | 4 | Partial |
 | Measurements | 11 | 10 | 1 | Partial |
 | Measurements across projects | 1 | 1 | 0 | Done |
-| Settings | 1 | 0 | 1 | In progress |
-| Workbench | 18 | 17 | 1 | Partial |
+| Settings | 1 | 1 | 0 | Done |
+| Workbench | 18 | 1 | 17 | Partial |
 | Non-functional | 9 | 9 | 0 | Done |
 | Compare models | 6 | 6 | 0 | Done |
 

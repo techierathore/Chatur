@@ -3,16 +3,150 @@
 | | |
 |---|---|
 | App | Chatur |
-| Count | 976 logged: 146 open, 830 fixed, 0 will not fix |
+| Count | 1110 logged: 280 open, 830 fixed, 0 will not fix |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-11-28 |
+| Updated | 2026-11-29 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
-## Open (146)
+## Open (280)
 
 | Miss | Found | Whose gap | What went wrong |
 |---|---|---|---|
+| MISS-Chatur-20261129-99 (REQ-FN-304) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-98 (REQ-UI-101) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-97 (REQ-UI-096) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-96 (REQ-FN-303) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-95 (REQ-FN-302) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-94 (REQ-FN-116) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-93 (REQ-UI-090) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-92 (REQ-FN-115) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-91 (REQ-FN-114) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-90 (REQ-FN-113) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-89 (REQ-FN-111) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-88 (REQ-FN-110) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-87 (REQ-FN-109) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-86 (REQ-FN-108) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-85 (REQ-FN-107) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-84 (REQ-UI-083) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-83 (REQ-UI-081) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-82 (REQ-FN-106) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-81 (REQ-FN-105) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-80 (REQ-FN-103) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-79 (REQ-FN-099) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-78 (REQ-FN-098) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-77 (REQ-FN-097) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-76 (REQ-FN-102) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-75 (REQ-FN-101) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-74 (REQ-FN-096) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-73 (REQ-FN-095) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-72 (REQ-FN-094) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-71 (REQ-FN-093) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-70 (REQ-FN-092) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-69 (REQ-FN-100) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-68 (REQ-FN-091) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-67 (REQ-FN-090) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-66 (REQ-FN-089) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-65 (REQ-FN-088) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-64 (REQ-FN-087) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-63 (REQ-FN-086) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-62 (REQ-FN-085) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-61 (REQ-FN-084) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-60 (REQ-FN-070) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-59 (REQ-FN-069) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-58 (REQ-FN-068) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-57 (REQ-FN-067) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-56 (REQ-FN-066) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-55 (REQ-FN-065) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-54 (REQ-FN-064) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-53 (REQ-FN-063) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-52 (REQ-FN-062) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-51 (REQ-FN-061) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-50 (REQ-UI-075) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-49 (REQ-FN-057) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-48 (REQ-UI-052) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-47 (REQ-UI-051) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-46 (REQ-FN-056) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-45 (REQ-UI-050) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-44 (REQ-UI-049) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-43 (REQ-FN-055) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-42 (REQ-UI-048) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-41 (REQ-FN-054) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-40 (REQ-UI-047) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-39 (REQ-FN-053) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-38 (REQ-FN-052) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-37 (REQ-FN-051) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-36 (REQ-FN-050) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-35 (REQ-UI-046) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-34 (REQ-UI-045) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-33 (REQ-FN-049) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-32 (REQ-FN-047) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-31 (REQ-UI-044) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-30 (REQ-UI-043) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-29 (REQ-UI-042) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-28 (REQ-UI-041) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-27 (REQ-FN-044) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-26 (REQ-UI-039) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-25 (REQ-FN-042) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-24 (REQ-FN-041) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-23 (REQ-FN-040) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-22 (REQ-FN-036) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-21 (REQ-FN-035) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-20 (REQ-FN-034) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-19 (REQ-FN-033) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-18 (REQ-FN-032) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-17 (REQ-FN-031) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-16 (REQ-FN-027) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-15 (REQ-FN-026) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-14 (REQ-FN-025) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-134 (REQ-UI-128) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-133 (REQ-FN-324) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-132 (REQ-UI-127) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-131 (REQ-UI-126) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-130 (REQ-UI-125) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-13 (REQ-FN-024) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-129 (REQ-FN-323) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-128 (REQ-UI-124) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-127 (REQ-UI-123) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-126 (REQ-FN-322) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-125 (REQ-FN-321) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-124 (REQ-FN-320) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-123 (REQ-UI-122) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-122 (REQ-FN-319) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-121 (REQ-FN-318) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-120 (REQ-FN-317) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-12 (REQ-FN-013) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-119 (REQ-FN-316) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-118 (REQ-FN-315) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-117 (REQ-FN-312) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-116 (REQ-UI-114) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-115 (REQ-FN-311) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-114 (REQ-FN-309) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-113 (REQ-UI-111) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-112 (REQ-FN-308) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-111 (REQ-UI-110) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-110 (REQ-UI-109) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-11 (REQ-UI-017) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-109 (REQ-FN-307) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-108 (REQ-UI-108) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-107 (REQ-FN-306) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-106 (REQ-UI-107) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-105 (REQ-FN-305) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-104 (REQ-UI-106) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-103 (REQ-UI-105) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-102 (REQ-UI-104) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-101 (REQ-UI-103) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-100 (REQ-UI-102) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-10 (REQ-FN-011) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-09 (REQ-FN-010) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-08 (REQ-UI-015) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-07 (REQ-UI-014) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-06 (REQ-UI-011) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-05 (REQ-FN-009) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-04 (REQ-UI-010) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-03 (REQ-FN-008) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-02 (REQ-FN-007) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261129-01 (REQ-UI-008) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-68 (REQ-FN-324) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-67 (REQ-UI-121) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-66 (REQ-FN-307) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |

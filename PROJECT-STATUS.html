@@ -143,69 +143,69 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <hr>
 <p>project: Chatur
 last_updated: 2026-11-29
-current_phase: Phase 1 of 4 (Workbench) · Build — 7 not built, 22 to fix, 59 of 96 verified, 2 not applicable
+current_phase: Phase 3 of 4 (End to end and unattended) · Build — 1 not built, 74 to fix, 19 of 94 verified
 last_verified_build: PASS
 last_verified_date: 2026-11-29
 ---</p>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>Phase 1 of 4 (Workbench): every phase was verified on the Mac on 29 Nov against the web harness. Unit tests pass. Phase 1: 59 of 96 Verified, 7 FAIL, 22 mockup differences. Phase 2: 16 of 23. Phase 3: 75 of 94. Phase 4: 69 of 83. Most failures are tests written for WSL or Windows, or text that wraps one row more on a Mac; the checklist Remarks say which.</p>
+<p>Phase 3 of 4 (End to end and unattended). On 29 Nov every phase was verified on Windows (WSL web harness and the Windows app on port 9243). Unit tests pass. Verified: phase 1 46 of 96, phase 2 0 of 23, phase 3 19 of 94, phase 4 48 of 83. Most rows that are not Verified pass every acceptance test and fail only the menu check's misreading of Ctrl+Shift+R (TF-055). Each row carries a "Windows 29 Nov:" note.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>/TechieFlow:agents:flow-master *build-phase Chatur</code></pre>
 <p>OpenCode:</p>
 <pre><code>/flow-master *build-phase Chatur</code></pre>
-<p>Why: 7 rows are not built yet: REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021, REQ-FN-040, REQ-FN-041 …; 22 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-UI-001, REQ-FN-001, REQ-UI-002, REQ-FN-002, REQ-FN-003, REQ-FN-004 …; after this build, 1 built rows of other phases wait for a verify — phase 4: 1 (REQ-NFR-012); working docs/Chatur-Checklist.md.</p>
+<p>Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-061, REQ-UI-055, REQ-FN-062, REQ-UI-056, REQ-FN-063, REQ-FN-064 …; after this build, 1 built rows of other phases wait for a verify — phase 1: 1 (REQ-FN-012); working docs/Chatur-P3-Checklist.md.</p>
 <h2 id="open-requirements">Open requirements<a class="anchor-link" href="#open-requirements">#</a></h2>
 <table>
 <thead><tr><th>Status</th><th>Count</th></tr></thead>
 <tbody>
 <tr><td>Not Started</td><td>0</td></tr>
 <tr><td>In Progress</td><td>0</td></tr>
-<tr><td>Implemented</td><td>4</td></tr>
-<tr><td>Needs re-verify</td><td>26</td></tr>
+<tr><td>Implemented</td><td>0</td></tr>
+<tr><td>Needs re-verify</td><td>74</td></tr>
 <tr><td>Blocked</td><td>0</td></tr>
-<tr><td>FAIL</td><td>7</td></tr>
+<tr><td>FAIL</td><td>1</td></tr>
 </tbody>
 </table>
 <ul>
-<li>[ ] REQ-FN-014 — Connect a source with a pasted key (FAIL)
+<li>[ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL)
 </li>
-<li>[ ] REQ-FN-017 — Secrets go to the machine's own store (FAIL)
+<li>[ ] REQ-FN-061 — A brief in, the whole chain run (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-021 — A limited model steps aside (FAIL)
+<li>[ ] REQ-FN-062 — It stops at the acceptance test (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-040 — The five files (FAIL)
+<li>[ ] REQ-FN-063 — Step by step is untouched (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-041 — Chatur signs its work (FAIL)
+<li>[ ] REQ-FN-064 — A limit is waited out (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-042 — What was not measured stays empty (FAIL)
+<li>[ ] REQ-FN-065 — A stall or a crash is survived (Needs re-verify)
 </li>
-<li>[ ] REQ-UI-019 — Check that a source answers (FAIL)
+<li>[ ] REQ-FN-066 — Never complete while work is open (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-011 — Every tool, with the version found (Implemented)
+<li>[ ] REQ-FN-067 — Queue a run (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-018 — A tier for each role (Implemented)
+<li>[ ] REQ-FN-068 — Pause and start again (Needs re-verify)
 </li>
-<li>[ ] REQ-FN-019 — A tier for each kind of work (Implemented)
+<li>[ ] REQ-FN-069 — Take one out (Needs re-verify)
 </li>
-<li>(27 more open rows in docs/Chatur-Checklist.md)
+<li>(65 more open rows in docs/Chatur-P3-Checklist.md)
 </li>
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>Desktop-head tests skip on this Mac (they need the Windows head), so REQ-FN-011, REQ-FN-012, REQ-FN-018, REQ-FN-019, REQ-UI-017, REQ-FN-106 and REQ-NFR-010 are not measured. The Mac head was not driven: another agent was using the installed app.
+<li>TF-055: on Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R", so every screen with the menu bar fails render although the acceptance tests pass. Prerequisites' Mac-only Homebrew note fails the same way.
 </li>
-<li>Tests written for WSL fail on a Mac: 127.0.0.2 hangs instead of refusing (REQ-FN-014, REQ-FN-017, REQ-UI-019, REQ-FN-021), and wslpath is missing (REQ-UI-096, REQ-UI-097).
+<li>Tests written for one machine: screen-walk-fixes.spec.ts passes only on a stand-in App Manager harness; installed-owner-test.spec.ts needs port 9243 free; the installed Windows app is build 1819228, older than the code.
 </li>
-<li>REQ-FN-040, REQ-FN-041 and REQ-FN-042: the browser tests still expect the record shape used before 26 Nov.
+<li>REQ-FN-040, REQ-FN-041, REQ-FN-042: the browser tests still read the record format from before 26 Nov (fail on Windows too).
 </li>
-<li>Mockup parity at 1280 px: text wraps one row more on the Mac than in the mockups, so 47 rows are Needs re-verify.
+<li>REQ-UI-073: at 390 px the View ▸ Zoom list ends 6 px past its 8 px margin.
 </li>
-<li>REQ-NFR-012 (Mac install) has no automated check; the Mac owner's test is the evidence.
+<li>Process run has no seed that keeps an estimate, so its "run against estimate" panel cannot be graded.
 </li>
 <li>REQ-UI-130 needs a real OpenRouter or DeepSeek key.
 </li>
-<li>TR-030: TrBlazeUI 2.2.8 still stalls a precompiled Mac app at its first icon; the Mac build stays on the interpreter.
+<li>TR-030: TrBlazeUI 2.2.8 stalls a precompiled Mac app.
 </li>
 </ul>
 <h2 id="verification-log">Verification log<a class="anchor-link" href="#verification-log">#</a></h2>
@@ -213,18 +213,18 @@ last_verified_date: 2026-11-29
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-11-26</td><td>triage-and-fix</td><td>20 rows Verified across phases 1, 3, 4</td><td>docs/Chatur-P4-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-26</td><td>handoff-phase</td><td>94/94 Verified; ready for the owner's test</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-27</td><td>build-phase</td><td>94/94 Verified; 18 of 19 new and reopened rows Verified across phases 1, 2, 4</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-28</td><td>build-phase</td><td>88/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-29</td><td>*verify all Chatur --phase all</td><td>59/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-11-29</td><td>*verify all Chatur --phase all</td><td>19/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
 <ul>
 <li>AppManager: 1 open · 1 closed — docs/Chatur-AppManager-Feedback.md
 </li>
-<li>TechieFlow: 3 open · 18 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
+<li>TechieFlow: 3 open · 19 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
 </li>
 <li>TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
 </li>

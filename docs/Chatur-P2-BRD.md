@@ -109,9 +109,9 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
 | Processes | 6 | 0 | 6 | In progress |
-| Process run | 6 | 5 | 1 | Partial |
-| Requirements board | 6 | 6 | 0 | Done |
-| Agent workspace | 5 | 5 | 0 | Done |
+| Process run | 6 | 0 | 6 | In progress |
+| Requirements board | 6 | 0 | 6 | In progress |
+| Agent workspace | 5 | 0 | 5 | In progress |
 
 ## 5. Where the rest lives
 

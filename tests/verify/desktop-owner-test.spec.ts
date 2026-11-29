@@ -102,17 +102,22 @@ test('REQ-FN-310 REQ-FN-309 REQ-UI-112 in the desktop app, New project from an e
   await vMain.getByTestId('template-console').click();
   await vMain.getByTestId('new-project-solution').fill(`DeskTodo${NEW_STAMP}`);
   await expect(vMain.getByTestId('new-project-folder')).toHaveText(windowsPath(vFolder));
-  await expect(vMain.getByTestId('new-project-solution-path')).toHaveText(`${windowsPath(vFolder)}\\DeskTodo${NEW_STAMP}.slnx`);
-  await expect(vMain.getByTestId('new-project-project-path')).toHaveText(`${windowsPath(vFolder)}\\DeskTodo${NEW_STAMP}`);
+  // REQ-FN-310 acceptance: the solution gets a folder of its own in the chosen location, each project one inside that
+  // (verifier, 29 Nov 2026: this test still expected the solution file loose in the open folder; aligned with the
+  // acceptance line and with installed-owner-test.spec.ts, which checks the same layout).
+  const vSolutionFolder = `${windowsPath(vFolder)}\\DeskTodo${NEW_STAMP}`;
+  await expect(vMain.getByTestId('new-project-solution-path')).toHaveText(`${vSolutionFolder}\\DeskTodo${NEW_STAMP}.slnx`);
+  await expect(vMain.getByTestId('new-project-project-path')).toHaveText(`${vSolutionFolder}\\DeskTodo${NEW_STAMP}`);
   await vMain.getByTestId('new-project-create').click();
   await expect(vDialog).toBeHidden({ timeout: 300_000 });
 
   const vAfter = mainWindow();
   await expect(vAfter.getByTestId('project-switch-name')).toHaveText(`DeskTodo${NEW_STAMP}`, { timeout: 60_000 });
   await expect(vAfter.locator('[data-testid=target] button').first()).toContainText(`DeskTodo${NEW_STAMP}`, { timeout: 60_000 });
-  // The exact paths: the solution file in the folder that was open, the project in one folder under it.
-  expect(readdirSync(vFolder).sort()).toEqual([`DeskTodo${NEW_STAMP}`, `DeskTodo${NEW_STAMP}.slnx`]);
-  expect(existsSync(path.join(vFolder, `DeskTodo${NEW_STAMP}`, `DeskTodo${NEW_STAMP}.csproj`))).toBe(true);
+  // The exact paths: the solution's own folder in the folder that was open, the project in one folder under it.
+  expect(readdirSync(vFolder).sort()).toEqual([`DeskTodo${NEW_STAMP}`]);
+  expect(readdirSync(path.join(vFolder, `DeskTodo${NEW_STAMP}`)).sort()).toEqual([`DeskTodo${NEW_STAMP}`, `DeskTodo${NEW_STAMP}.slnx`]);
+  expect(existsSync(path.join(vFolder, `DeskTodo${NEW_STAMP}`, `DeskTodo${NEW_STAMP}`, `DeskTodo${NEW_STAMP}.csproj`))).toBe(true);
   await vAfter.screenshot({ path: 'tests/.artifacts/verify/shots/desktop-REQ-FN-310-new-project.png' });
 });
 

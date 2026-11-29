@@ -386,12 +386,12 @@ Written by the status gate after every build, verify and handoff; not by hand.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
-| Sign in | 5 | 0 | 5 | In progress |
-| Register | 4 | 0 | 4 | In progress |
+| Sign in | 5 | 3 | 2 | Partial |
+| Register | 4 | 4 | 0 | Done |
 | Start | 6 | 6 | 0 | Done |
-| Workbench | 32 | 32 | 0 | Done |
-| Prerequisites | 5 | 2 | 3 | Partial |
-| Settings | 33 | 14 | 19 | Partial |
+| Workbench | 32 | 0 | 32 | In progress |
+| Prerequisites | 5 | 0 | 5 | In progress |
+| Settings | 33 | 28 | 5 | Partial |
 | Repository | 5 | 0 | 5 | In progress |
 | Non-functional | 6 | 5 | 1 | Partial |
 

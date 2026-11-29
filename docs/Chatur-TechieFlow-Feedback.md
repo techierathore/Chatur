@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TechieFlow |
-| Updated | 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
+| Updated | 2026-11-28 (TF-052 and TF-053 (1) fixed upstream, TF-053 (2) named but not re-created, in this project's `.tfcore/` from the framework update of 2026-11-29) · 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
 
 ## Summary
 
-49 entries: 3 open and not blocking (TF-052, TF-053, TF-054), 18 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048), 28 closed (TF-049 to TF-051 re-checked and closed on 2026-11-21).
+49 entries: 2 open and not blocking (TF-053 part (2), TF-054), 19 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048, and TF-052 on 2026-11-28 in this project's `.tfcore/` from the framework update of 2026-11-29), 28 closed.
 
 Nothing is blocked. TF-052 (21 Nov 2026): late in a long verify the menu walk reads three chat-panel menus as "opens nothing"; they open by hand. TF-053 (23 Nov 2026): the walk clicks a trigger hidden at 390 px, and the mockup check counts icons of sample rows it dropped; REQ-FN-313 waits on the second. TF-054 (27 Nov 2026): TfLens has no gate value for a person's own right-or-wrong mark; Chatur writes `owner-mark`.
 
@@ -663,7 +663,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 
 ### TF-052 — The menu walk reads a slow-to-open menu as "opens nothing", because its next try clicks the menu shut
 
-- **Status:** open
+- **Status:** fixed upstream 2026-11-28; in this project's `.tfcore/` from the framework update of 2026-11-29; not yet re-checked here.
 - **Severity:** minor
 - **Blocks:** no — every row on the screen has passing tests; the Workbench rows REQ-UI-104 to REQ-UI-106 keep their verdict of the morning and name this entry.
 - **Repro:** `tf-verify-screens.sh --list … --base http://localhost:9263` on Chatur's web harness late in a long verify (many tests have run, static files answer in about 400 ms). The Workbench reads `the menu "history" opens nothing when clicked`, the same for "Claude Opus 5" (`model-pick`) and "Flow master" (`agent-pick`). Driven by hand in the same state, in the same order of pages, each of the three opens on the first click (21 Nov 2026, a Playwright script clicking each `data-testid` and reading its `-pop`).
@@ -672,10 +672,11 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*triage-and-fix Chatur`, 21 Nov 2026 (phase 3 re-verify of REQ-UI-104 to REQ-UI-106).
 - **Workaround:** none in the app (the menus open); the Workbench rows were not re-graded on the screen check that night.
 - **Suggested fix:** before the next try, wait for the popup the trigger names (`aria-controls`, or the mockup's `-pop` id) for up to the render wait, and click again only when the trigger's `aria-expanded` still reads false.
+- **Reply (TechieFlow team, 2026-11-28):** Fixed upstream in `tf-menus.mjs`, as you suggested. The first click on a trigger now waits for the menu for up to the render wait (`--render-wait`, 5 seconds by default), not 1.45 seconds. After that, the walk clicks again only when the trigger does not say it is open (`aria-expanded` is not "true"), so it no longer clicks a menu shut while it is still drawing. A trigger with no `aria-expanded` is clicked again as before. **Rule that changed:** the menu walk waits longer on the first click and never clicks a trigger that reads open. It can take away "opens nothing" findings for slow menus. A menu that really never opens is still reported, about 3.5 seconds later than before. **Proved** by case `ch_052` (in `tests/faults/n28-cases.sh`): a History menu that draws 2 seconds after its click, with `aria-expanded` and `aria-controls` like yours. On the scripts you have it reads "did not open"; now it opens. Control half: a menu that never opens is still "opens nothing". Not run on Chatur. **Also coming with this update, not filed by you (Sevak TF-046):** the screen check now reports text that runs past the edge of a card, badge or bar, or is cut part-way, and text printed over other text. On your own mockups (read only) it finds such text on 2 of 31 mockups at 1280 and 29 of 31 at 390 (for example the menubar's "Palette" 70 px past the menubar at 390), so expect new visual findings at 390 at the next verify. **Check it here:** the screen check on the Workbench late in a long verify no longer reports `history`, `model-pick` or `agent-pick` as opening nothing.
 
 ### TF-053 — The menu walk clicks a trigger hidden at that width; the mockup check counts icons of sample rows it dropped
 
-- **Status:** open
+- **Status:** open — part (1) is done on 2026-11-28, in this project's `.tfcore/` from the framework update of 2026-11-29; part (2) was not re-created there, and its finding now names the box.
 - **Severity:** minor
 - **Blocks:** no — every row involved has passing tests; the Workbench passes when both widths are walked in one run; REQ-FN-313 reads "Needs re-verify" on the second point only.
 - **Repro:** (1) `tf-verify-screens.sh … --widths 390` on Chatur's Workbench with an enabled run target: `target` and the Files panel are `display: none` at 390 px, as the mockup's CSS hides them. (2) `tf-mockup-parity.sh --screen measurements-all=/measurements/all` at 390 px.
@@ -684,6 +685,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*build-phase Chatur`, verify of 23 Nov 2026 (REQ-UI-107 to REQ-UI-123, REQ-FN-313).
 - **Workaround:** (1) walk both widths in one run. (2) none.
 - **Suggested fix:** (1) skip a trigger whose `isVisible()` is false. (2) name the element, and remove sample-row icons at every ancestor.
+- **Reply (TechieFlow team, 2026-11-28):** (1) Done upstream in `tf-menus.mjs`: a trigger that is on the page but not visible at this width is now recorded as "trigger not shown at this width" and is not clicked, never "opens nothing". Proved by case `ch_053a`: a Target menu hidden at 390 px by the same kind of rule as your mockup's CSS. On your scripts it reads "did not open"; now "not shown". (2) Not fixed; the finding is now named. **The uncomfortable part first:** I could not re-create your finding. Your mockup's sample rows on Measurements across projects carry no icons, and serving that mockup with its sample rows removed gave no icon finding at 390 [Certain, run on a copy of your mockup folder]. The rule you asked for already holds: the icons of sample rows the app does not draw come off every box around them (case `ch_053b`, which passed before too). What changed in `tf-mockup-parity.mjs`: an icon finding on a box with no `data-testid` now names the box by its text, for example `(the box holding "Measurements across projects")`, and the one-icon-one-finding rule compares the findings without that name, so the boxes above are not reported again. I first also took the icons of a sample row the app draws with its own row off the boxes around it. That broke an older case (`ch_005`: a real row drawn without the mockup's icon must still fail), so I took it out again. **Rule that changed:** only the wording of icon findings on unanchored boxes; no finding comes or goes. Proved by case `ch_053c` (fails on your scripts: no name). **Check it here:** the mockup check on `measurements-all` at 390. If the finding is still there, its text now names the box; please add that line to this entry.
 
 ### TF-054 — TfLens's `gate` list has no value for a person's own right or wrong on a run
 
@@ -697,7 +699,33 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Workaround:** none needed in the app; Chatur's own copy of the list carries `owner-mark`.
 - **Suggested fix:** add `owner-mark` (or a name TechieFlow prefers, which Chatur will then write) to §3.2 as "Not a gate: a person's own verdict on a run", reported on its own row like `escaped`.
 
+### TF-055 — On Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"
+
+- **Status:** open
+- **Severity:** major (a false render failure on every screen that has the menu bar)
+- **Blocks:** no — the run carries on; the rows it touches are written with the finding and this entry named in the owner's report.
+- **Repro:** `tf-verify-screens.sh` on Chatur's web harness on WSL, 29 Nov 2026, phases 1 and 2. The mockup (docs/mockups/main.html) draws `Stop<span class="sub">⇧⌘R</span>`; the app shows `Stop` plus its Windows shortcut `Ctrl+Shift+R` (`PlatformText.Shortcut("R", true)`).
+- **Expected:** the item is matched: its label is "Stop" on both sides, and the rest is a keyboard shortcut.
+- **Actual:** "the menu "Project" has no "Stop" item, which the mockup draws" on Workbench, Processes, Process run, Board and Agent workspace. `tf-menus.mjs` `sameLabel` allows at most two extra short words; `norm("Stop Ctrl+Shift+R")` is "stop ctrl shift r", three words. "Build Ctrl+B" ("ctrl b") passes, which is why only Stop is reported. On the Mac the shortcut text is the mockup's own, so it never showed there.
+- **Encountered in:** `*verify all Chatur --phase all`, 29 Nov 2026 (Windows run).
+- **Workaround:** none; not fixed in the app or the mockup (owner: no fixes in this run).
+- **Suggested fix:** strip a trailing shortcut (`Ctrl|Shift|Alt|Cmd|⌘|⇧|⌥` joined by `+`, then one key) from both labels before `sameLabel`, or read the app item's label without its `[class*="shortcut"]` / `MenubarShortcut` child as the mockup side already does. Related, same run: a control a mockup draws for one platform only (Prerequisites `path-note`, the Mac's Finder/Homebrew note, which the app rightly hides on Windows) fails render on Windows; a mockup attribute such as `data-tf-platform="mac"` would let the check leave it out on another platform.
+
 ## Replies from TechieFlow
+
+### Resolution status (TechieFlow team, 2026-11-28)
+
+From `/mnt/c/1MyCode/Chatur/docs/Chatur-TechieFlow-Feedback.md`, read on 2026-11-28 (read only).
+
+Fixed in the TechieFlow repository on 28 Nov 2026; in this project's `.tfcore/` from the framework update of 2026-11-29. The replies were written in the TechieFlow repository's copy of this file and merged into this one at the update. Nothing of this project's was run for them. Each fix has a case in `tests/faults/n28-cases.sh` that fails on the scripts of 27 Nov and passes now, with a control half that shows a real finding is still reported.
+
+| ID | Fix | Case | Check it here |
+|---|---|---|---|
+| TF-052 | The menu walk waits up to the render wait on the first click and never clicks a trigger that reads open. | `ch_052` | the Workbench late in a long verify. |
+
+TF-053 stays open: part (1) is done (case `ch_053a`); part (2) was not re-created, and its finding now names the box (case `ch_053c`). TF-054 is still open.
+
+**The table** for screen and mockup checks: not measured; the changed rules are named in each entry's reply.
 
 ### Resolution status (TechieFlow team, 2026-11-21)
 
