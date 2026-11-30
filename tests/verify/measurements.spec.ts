@@ -344,6 +344,49 @@ test('REQ-FN-314 Save as zip writes one zip whose entries are docs/metrics/<file
   await expect(text(page, 'zip-error')).toBeVisible({ timeout: 15_000 });
 });
 
+test('REQ-FN-314 Save as zip still writes the zip after Settings (Add provider dialog) and the run detail sheet were used in the same session', async ({ page }) => {
+  // REQ-FN-314: owner's test 19, found twice on the installed Mac app: Tools > Settings, Add provider used, that page
+  // closed; Project > Measurements, the period changed, a run's detail opened and closed with Esc; Save as zip > Save closed
+  // the dialog at once and wrote nothing. The sequence is run here in one tab (the harness shows the second window's page
+  // in the same tab) and the zip must be written and its path shown.
+  await ready(page);
+  await text(page, 'wordmark').click();
+  await text(page, 'menu-tools').click();
+  await text(page, 'menu-tools-settings').click();
+  await expect(page).toHaveURL(/\/settings\/providers$/, { timeout: 30_000 });
+  const vAdd = page.getByTestId('add-provider-dialog');
+  await expect(async () => {
+    if (!(await vAdd.isVisible())) await page.getByTestId('add-provider').click();
+    await expect(vAdd).toBeVisible({ timeout: 2_500 });
+  }).toPass({ timeout: 30_000 });
+  await page.getByTestId('field-name').fill(`zipseq-${STAMP}`);
+  await page.getByTestId('field-connector-button').click();
+  await page.getByTestId('connector-ollama').click();
+  await page.getByTestId('field-address').fill('http://127.0.0.1:9/');
+  await page.getByTestId('dialog-add').click();
+  await expect(vAdd).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByTestId('providers-table')).toContainText(`zipseq-${STAMP}`, { timeout: 15_000 });
+  await page.goto('/measurements', { waitUntil: 'networkidle' }); // a new window is a new page and circuit; the app's own state stays
+  await expect(page).toHaveURL(/\/measurements$/, { timeout: 30_000 });
+  await expect(text(page, 'tile-runs-value')).not.toHaveText('—', { timeout: 30_000 });
+  await choosePeriod(page, 'period', '7');
+  await expect(text(page, 'metrics-period-note')).toContainText('Last 7 days', { timeout: 30_000 });
+  await choosePeriod(page, 'period', 'all');
+  await expect(text(page, 'tile-runs-value')).toHaveText('4', { timeout: 30_000 });
+  await page.locator('[data-testid^="run-row-"]').first().click();
+  await expect(text(page, 'run-detail')).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press('Escape');
+  await expect(text(page, 'run-detail')).toBeHidden();
+
+  await text(page, 'save-zip').click();
+  await expect(text(page, 'zip-dialog')).toBeVisible();
+  await text(page, 'zip-save').click();
+  await expect(text(page, 'zip-saved')).toBeVisible({ timeout: 30_000 });
+  const vZip = (await text(page, 'zip-saved').innerText()).trim();
+  expect(vZip.startsWith(objRoot), `the zip is in ${objRoot}`).toBe(true);
+  expect(existsSync(vZip)).toBe(true);
+});
+
 test('REQ-UI-121 Settings Measurements keeps the stream tiles and links to the Measurements screen', async ({ page }) => {
   // REQ-UI-121: the page still shows its six-stream tiles and table; its link "See the runs, tokens, cost and misses"
   // opens /measurements, and the two entries in the navigation are different pages.

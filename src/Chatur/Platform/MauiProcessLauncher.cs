@@ -61,20 +61,18 @@ public sealed class MauiProcessLauncher : IProcessLauncher
         Action<string> aOnOutputLine,
         CancellationToken aCt = default)
     {
-        using var vProcess = new Process
+        var vStartInfo = new ProcessStartInfo
         {
-            StartInfo = new ProcessStartInfo
-            {
-                FileName = aCommand,
-                Arguments = aArguments,
-                WorkingDirectory = aWorkingDirectory,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            },
-            EnableRaisingEvents = true
+            FileName = aCommand,
+            Arguments = aArguments,
+            WorkingDirectory = aWorkingDirectory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
         };
+        Chatur.Core.Platform.ChildProcessEnvironment.Apply(vStartInfo.Environment);
+        using var vProcess = new Process { StartInfo = vStartInfo, EnableRaisingEvents = true };
 
         vProcess.OutputDataReceived += (_, aArgs) =>
         {

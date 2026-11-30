@@ -8,7 +8,11 @@
 
 ## Summary
 
+<<<<<<< Updated upstream
 49 entries: 2 open and not blocking (TF-053 part (2), TF-054), 19 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048, and TF-052 on 2026-11-28 in this project's `.tfcore/` from the framework update of 2026-11-29), 28 closed.
+=======
+50 entries: 4 open and not blocking (TF-052, TF-053, TF-054, TF-056), 18 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048), 28 closed (TF-049 to TF-051 re-checked and closed on 2026-11-21).
+>>>>>>> Stashed changes
 
 Nothing is blocked. TF-052 (21 Nov 2026): late in a long verify the menu walk reads three chat-panel menus as "opens nothing"; they open by hand. TF-053 (23 Nov 2026): the walk clicks a trigger hidden at 390 px, and the mockup check counts icons of sample rows it dropped; REQ-FN-313 waits on the second. TF-054 (27 Nov 2026): TfLens has no gate value for a person's own right-or-wrong mark; Chatur writes `owner-mark`.
 
@@ -699,6 +703,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Workaround:** none needed in the app; Chatur's own copy of the list carries `owner-mark`.
 - **Suggested fix:** add `owner-mark` (or a name TechieFlow prefers, which Chatur will then write) to §3.2 as "Not a gate: a person's own verdict on a run", reported on its own row like `escaped`.
 
+<<<<<<< Updated upstream
 ### TF-055 — On Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"
 
 - **Status:** open
@@ -710,6 +715,43 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*verify all Chatur --phase all`, 29 Nov 2026 (Windows run).
 - **Workaround:** none; not fixed in the app or the mockup (owner: no fixes in this run).
 - **Suggested fix:** strip a trailing shortcut (`Ctrl|Shift|Alt|Cmd|⌘|⇧|⌥` joined by `+`, then one key) from both labels before `sameLabel`, or read the app item's label without its `[class*="shortcut"]` / `MenubarShortcut` child as the mockup side already does. Related, same run: a control a mockup draws for one platform only (Prerequisites `path-note`, the Mac's Finder/Homebrew note, which the app rightly hides on Windows) fails render on Windows; a mockup attribute such as `data-tf-platform="mac"` would let the check leave it out on another platform.
+=======
+### TF-055 — The usage guide has no place for the owner's own test at the top
+
+- **Status:** open
+- **Severity:** minor
+- **Blocks:** no — the Mac owner's test went first under "How to test, screen by screen" instead.
+- **Repro:** the owner asked (30 Nov 2026) for the 24 parts of the Mac owner's test to get a heading of their own at the top of `docs/Chatur-UsageGuide.md`, because they could not find them on 29 Nov. A `## Mac owner's test` section after the header table makes `tf-doc-check.sh` print `FAIL … section "Mac owner's test" is not in the template`.
+- **Expected:** a place in `app-usageguide-tmpl.md` for the owner's own walk-through (one per platform), near the top, so the owner finds it without reading the screen-by-screen entries.
+- **Actual:** the template allows only Test users, Execution guide, How to test, Automated tests, Known limitations and Platform notes. The owner's test is mixed in with the screen entries, and their words count against the Large word budget (8,640).
+- **Encountered in:** `*build-phase Chatur`, 30 Nov 2026.
+- **Workaround:** none in the app; the parts are the first entries of "How to test, screen by screen".
+- **Suggested fix:** an optional `Owner's test` section between Test users and Execution guide, with its own entries and its own word budget.
+
+### TF-056 — The mockup check compares a screen's drawn sample rows with whatever data the app happens to open on
+
+- **Status:** open
+- **Severity:** minor
+- **Blocks:** no — each row involved has passing tests; the findings below are a data difference, not a layout fault, and Chatur's own seeds put the screens it can in the drawn state.
+- **Repro:** `tf-mockup-parity.sh --list tests/.artifacts/verify/list.json` on a Mac against a fresh harness. (1) Processes: the mockup draws `verify-phase` open (7 steps, `kind-2` is "step · check" with no icon); the app opens the first process it lists, `day1-greenfield`, whose `kind-2` is "owner stops" with an icon. (2) Settings ▸ Measurements: the mockup's `misses-refused` is 1 in warning colour; the app, with no refused record, shows 0 in the neutral colour.
+- **Expected:** a sample row is compared only against a row of the same data; or the finding says the data differs, not "icon" or "colour".
+- **Actual:** `icon on kind-2 @1280: app carries an icon the mockup does not` (15 rows on 29 Nov) and `color on misses-refused @1280: semantic colour differs` (3 rows).
+- **Encountered in:** verify of 29 Nov 2026 (REQ-FN-049, REQ-UI-045, REQ-FN-050, REQ-FN-043, REQ-UI-035, REQ-UI-036 and others).
+- **Workaround:** a `tests/verify/seed/` script for the screen (Settings ▸ Measurements has one and passes); Processes has no way to open a named process from the route the list names.
+- **Suggested fix:** let a mockup box name the state it draws (`data-tf-sample` plus the data it needs) and leave it out when the app does not draw that same state.
+
+### TF-057 — The mockup check does not run a screen's seed just before measuring it
+
+- **Status:** open
+- **Severity:** minor
+- **Blocks:** no — the rows involved pass when the seed runs just before the check; they read "Needs re-verify" until this is fixed.
+- **Repro:** verify of 30 Nov 2026, All projects (REQ-FN-076, REQ-FN-077, REQ-FN-078, REQ-UI-067). `tests/verify/seed/all-projects.sh` dates six projects as opened. Every other screen's seed opens its own project, which clears the other projects' opened dates, and the screen check clicks every File ▸ Recent projects item. By the time `tf-mockup-parity.sh` measures All projects, MyDiary and Xpenser read "not opened" (neutral) where the mockup draws amber. With the seed run by hand just before, the screen passes (764 boxes). Keeping the dates instead empties Measurements and Repository, because the menu walk then opens one of those projects.
+- **Expected:** each screen's `tests/verify/seed/<mockup>.sh` runs immediately before that screen is measured, in the screens check and in the mockup check alike; a route that takes a value (`/processes/9087/run`) is seeded too, not skipped with "route needs a value".
+- **Actual:** the seeds run before the screens check, and the mockup check measures later, after other seeds and the menu walk have changed the data.
+- **Encountered in:** `*build-phase Chatur`, 30 Nov 2026, fix cycle 1.
+- **Workaround:** none in the app.
+- **Suggested fix:** run the screen's seed inside `tf-mockup-parity.sh` just before each screen, as `tf-verify-screens.sh` does, and seed routes with a value.
+>>>>>>> Stashed changes
 
 ## Replies from TechieFlow
 

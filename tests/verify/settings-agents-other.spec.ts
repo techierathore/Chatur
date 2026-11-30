@@ -631,44 +631,51 @@ function driveMetricsApp(aPage: Page): Promise<void> {
   return driven;
 }
 
-test('REQ-FN-040 an agent session in a measured project is recorded in its docs/metrics folder, with no empty file made, and a folder only opened gets no file', async ({ page }) => {
+test('REQ-FN-040 a turn that reaches a model makes docs/metrics and records the session, with no empty file made (BRD-74 as changed 26 Nov 2026)', async ({ page }) => {
   await driveMetricsApp(page);
   expect(lines(`${metricsDir('MetricsApp')}/sessions.jsonl`).length, 'the turn was recorded as a session record').toBeGreaterThan(0);
   // Only the stream that was written exists: Chatur makes no empty file (owner's test of 23 Nov 2026).
   expect(readdirSync(metricsDir('MetricsApp')).sort(), 'the files in docs/metrics').toEqual(['sessions.jsonl']);
 
-  // The owner's case: a folder that was only opened and chatted in holds exactly what it held before.
+  // BRD-74 (changed 26 Nov 2026): a turn that reaches a model in a NEW folder makes docs/metrics and writes the session
+  // record there, and still no empty stream file. (The 23 Nov rule, a folder only chatted in gets no file, is superseded.)
   freshProject('OpenedOnlyApp');
   await startProject(page, 'OpenedOnlyApp');
   await sendOneMessage(page, 'Hello, what is in this folder?');
-  expect(readdirSync(`${ROOT}/OpenedOnlyApp`).sort(), 'the folder after a chat turn').toEqual(['readme.txt']);
+  expect(readdirSync(`${ROOT}/OpenedOnlyApp`).sort(), 'the folder after a chat turn').toEqual(['docs', 'readme.txt']);
+  expect(readdirSync(metricsDir('OpenedOnlyApp')).sort(), 'the files in the new docs/metrics').toEqual(['sessions.jsonl']);
+  expect(lines(`${metricsDir('OpenedOnlyApp')}/sessions.jsonl`).length, 'the turn was recorded').toBeGreaterThan(0);
   await startProject(page, 'MetricsApp');
 });
 
-test('REQ-FN-041 a record Chatur writes names the tool chatur', async ({ page }) => {
+test('REQ-FN-041 a record Chatur writes names Chatur as the harness (BRD-75 as changed 26 Nov 2026)', async ({ page }) => {
   await driveMetricsApp(page);
   const vRecords = STREAMS.flatMap((s) => lines(`${metricsDir('MetricsApp')}/${s}.jsonl`));
   expect(vRecords.length).toBeGreaterThan(0);
-  for (const vRecord of vRecords) expect(JSON.parse(vRecord).tool).toBe('chatur');
+  for (const vRecord of vRecords) {
+    const vParsed = JSON.parse(vRecord);
+    expect(vParsed.harness).toBe('chatur');
+    expect(vParsed, 'the old field tool is gone').not.toHaveProperty('tool');
+  }
 });
 
-test('REQ-FN-042 a number that was not measured is written empty, never a guess', async ({ page }) => {
+test('REQ-FN-042 a number that was not measured is written as JSON null, never a guess (BRD-76)', async ({ page }) => {
   await driveMetricsApp(page);
   const vSessions = lines(`${metricsDir('MetricsApp')}/sessions.jsonl`).map((l) => JSON.parse(l));
   expect(vSessions.length).toBeGreaterThan(0);
   const vFields = ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_creation_tokens', 'cost_usd'];
-  let vEmpty = 0;
+  let vNull = 0;
   for (const vRecord of vSessions) {
     for (const vField of vFields) {
       expect(vRecord, `${vField} is a known field`).toHaveProperty(vField);
-      const vValue = String(vRecord[vField]);
-      // either measured (a real, positive number) or empty - never a stand-in 0 or a guess
-      expect(vValue === '' || (Number.isFinite(Number(vValue)) && Number(vValue) > 0), `${vField}="${vValue}" is empty or a measured positive number`).toBe(true);
-      if (vValue === '') vEmpty++;
+      const vValue: unknown = vRecord[vField];
+      // either measured (a real, positive JSON number) or JSON null - never the text "null", a stand-in 0, "" or a guess
+      expect(vValue === null || (typeof vValue === 'number' && Number.isFinite(vValue) && vValue > 0), `${vField}=${JSON.stringify(vValue)} is JSON null or a measured positive number`).toBe(true);
+      if (vValue === null) vNull++;
     }
-    if (String(vRecord.model) === '') for (const vField of vFields) expect(String(vRecord[vField]), `no model ran, so ${vField} is empty`).toBe('');
+    if (String(vRecord.model) === '') for (const vField of vFields) expect(vRecord[vField], `no model ran, so ${vField} is null`).toBeNull();
   }
-  expect(vEmpty, 'at least one figure this turn did not measure and is left empty').toBeGreaterThan(0);
+  expect(vNull, 'at least one figure this turn did not measure and is left null').toBeGreaterThan(0);
 });
 
 /**

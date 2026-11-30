@@ -158,8 +158,9 @@
                     <Badge Variant="BadgeVariant.Secondary" Class="rounded-full border-transparent" data-testid="sister-count">@SisterCountText</Badge>
                 </div>
             </CardHeader>
-            <CardContent Class="flex flex-col gap-3">
-                <p class="text-sm text-muted-foreground" data-testid="sister-rule">Used only where this project has fewer than three runs of a kind, and the estimate then says it borrowed them. Chatur reads their run records and never writes to them.</p>
+            @* px-3.5: the mockup's panel body keeps 14 px at each side, so the one-line rule fits 982 px at 1280 (REQ-UI-086, REQ-UI-121). *@
+            <CardContent Class="flex flex-col gap-3 px-3.5">
+                <p class="chatur-text-note text-muted-foreground" data-testid="sister-rule">Used only where this project has fewer than three runs of a kind, and the estimate then says it borrowed them. Chatur reads their run records and never writes to them.</p>
                 @foreach (var vSister in objSisters)
                 {
                     <div class="flex flex-wrap items-center gap-2" data-testid="@($"sister-{vSister.SisterProjectId}")">

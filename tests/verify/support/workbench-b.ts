@@ -173,8 +173,13 @@ export async function openMenu(aPage: Page, aMenu: string): Promise<void> {
 
 /** Opens a menu and clicks one of its items. */
 export async function pick(aPage: Page, aMenu: string, aItem: string): Promise<void> {
-  await openMenu(aPage, aMenu);
-  await aPage.getByTestId(`menu-${aMenu}-${aItem}`).click();
+  // A menu that re-renders while it opens (a project has just changed, or the last popover is still closing) detaches
+  // the item under the click, and an unbounded click then waits for it until the test's own timeout (REQ-FN-305,
+  // 2026-11-30 fix cycle 1). So each try opens the menu, clicks within a few seconds, and starts again when it fails.
+  await expect(async () => {
+    await openMenu(aPage, aMenu);
+    await aPage.getByTestId(`menu-${aMenu}-${aItem}`).click({ timeout: 4_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 /** Makes a Files folder row open (or closed); clicks made before the circuit is interactive are retried. */

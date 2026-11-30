@@ -7,7 +7,8 @@ namespace Chatur.Core.Actions;
 /// <param name="IsAvailableOnThisMachine">Whether this machine can build the target.</param>
 /// <param name="ProjectFile">The project or solution file the target builds, relative to the project's folder with forward slashes, so Files can offer "Set as the project to run" on it (BRD-228).</param>
 /// <param name="IsTest">Whether the target runs a test project's tests; a test project is never offered as a startup project (REQ-FN-324).</param>
-public sealed record RunTarget(int RunTargetId, string Name, string Platform, bool IsAvailableOnThisMachine, string ProjectFile = "", bool IsTest = false);
+/// <param name="IsWeb">Whether the target is a web project, which Run opens in a browser, so the browser list is offered beside Run (REQ-UI-134).</param>
+public sealed record RunTarget(int RunTargetId, string Name, string Platform, bool IsAvailableOnThisMachine, string ProjectFile = "", bool IsTest = false, bool IsWeb = false);
 
 /// <summary>One line of a build or run's output (REQ-UI-014).</summary>
 /// <param name="Text">The line's text.</param>

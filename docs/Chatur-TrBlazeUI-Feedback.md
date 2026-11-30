@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-14 (TR-026 filed) · 2026-11-13 (TR-025 filed) · 2026-11-10 |
+| Updated | 2026-11-30 (TR-025 reproduced again) · 2026-11-14 (TR-026 filed) · 2026-11-13 (TR-025 filed) · 2026-11-10 |
 
 ## Summary
 
-30 entries, none blocking. 4 open: TR-025 (re-checked 2026-11-29 on 2.2.8: no longer reproduced), TR-028 (`SelectSeparator` compiles on 2.2.8; its render check is pending), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 26 closed; TR-026 and TR-027 re-checked and closed 2026-11-29 on 2.2.8; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
+30 entries, none blocking. 4 open: TR-025 (re-checked 2026-11-29 on 2.2.8: not reproduced with the names; reproduced again 2026-11-30 with View ▸ Zoom ▸ at 390 px, 3.4 px inside the window instead of 8), TR-028 (`SelectSeparator` compiles on 2.2.8; its render check is pending), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 26 closed; TR-026 and TR-027 re-checked and closed 2026-11-29 on 2.2.8; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
 
 All ten were answered on 2026-09-22 and all ten have now been re-checked in Chatur against
 2.0.9. Six were fixed in code; four needed no code, because the control already existed. Each
@@ -347,6 +347,8 @@ entry below carries the control that now does the job and the Chatur requirement
 ### TR-025 — At 390px the pulled-back submenu sits 3.5 px inside the window, not 8 px, when its items wrap
 
 - **Status:** open. Filed 2026-11-13.
+- **Blocks:** no — the list is inside the window and every item can be clicked; only the 8 px margin is 4.1 px short.
+- **Reproduced again 2026-11-30 (TrBlazeUI 2.2.8), now with no wrapping at all: View ▸ Zoom ▸.** Web harness at 390×800, test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` (`tests/verify/workbench-menus.spec.ts`): `Expected: <= 382.5, Received: 386.640625`. Measured: the View list is x 68.6 to 260.6 (the menus sit on the second row since 28 Nov), the Zoom list is 128 px wide and has x 258.6 to 386.6, so 3.4 px inside the window. It cannot go left (it would start at about −59), so it stays right, and it is not pulled back because its right edge is still inside the window; the margin is not part of the "does it fit" test. Same 3.4 to 3.5 px as the first report of this entry, so the wrapped names were not the cause. No Chatur workaround (no `max-w`, no narrower menu to dodge it): the feature waits on the library, as the project rule says.
 - **Re-checked 2026-11-29 (TrBlazeUI 2.2.8), still open — not reproduced, not proven fixed.** The six repro names plus one long name that wraps were opened through File ▸ Open a folder on the web harness; at 390×800 File ▸ Recent projects ▸ sat at x 194, right edge 323.1 (limit 382.5), test `TR-025 at 390px File ▸ Recent projects ▸ with a name that wraps stays 8 px inside the window` (tests/verify/screen-walk-fixes.spec.ts) PASS. But since 29 Nov the menu bar puts the menus on a second row below 640 px, so File sits at the left edge and the list has room on its right: the "room on neither side" placement this entry is about no longer happens in Chatur. The original test in workbench-menus.spec.ts was not run here (its fixture is built with git).
 - **Severity:** minor
 - **Blocks:** no — the list stays inside the window and every item can be clicked; only the 8 px margin TR-024's fix promises is short by 4.5 px.

@@ -5,7 +5,7 @@
 // Scratch folders for a test live under this test project's own bin folder (tests/verify/bin), never the system's
 // temp folder, and are deleted when the test ends.
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import * as path from 'path';
 import { dbPath } from './db';
@@ -219,23 +219,38 @@ export function sweepLeftoverProjects(): number {
 }
 
 /**
- * Makes a folder under tests/ unreadable to the app, and back. chmod changes nothing on the Windows drive the
- * repository sits on, so a Windows deny rule does it (it reaches the WSL side through the drive mount).
+ * Makes a folder under tests/ unreadable to the app, and back. Each system has its own way: chmod 000 on a Mac or
+ * Linux host, a Windows deny rule (icacls) on Windows or on WSL's Windows drive mount, where chmod changes nothing.
  */
 export function lockFolder(aFolder: string): void {
-  windowsAcl(aFolder, ['/deny', '%USERNAME%:(OI)(CI)(RD,X)']);
+  if (usesWindowsAcl()) windowsAcl(aFolder, ['/deny', '%USERNAME%:(OI)(CI)(RD,X)']);
+  else posixMode(aFolder, 0o000);
 }
 
-/** Takes the deny rule of {@link lockFolder} off again, so the folder can be deleted. */
+/** Takes the lock of {@link lockFolder} off again, so the folder can be deleted. */
 export function unlockFolder(aFolder: string): void {
-  windowsAcl(aFolder, ['/remove:d', '%USERNAME%']);
+  if (usesWindowsAcl()) windowsAcl(aFolder, ['/remove:d', '%USERNAME%']);
+  else posixMode(aFolder, 0o755);
+}
+
+/** True when the repository sits on a Windows drive (Windows itself, or WSL under /mnt/<drive>). */
+function usesWindowsAcl(): boolean {
+  return process.platform === 'win32' || /^\/mnt\/[a-z]\//.test(REPO.replace(/\\/g, '/'));
+}
+
+function posixMode(aFolder: string, aMode: number): void {
+  const vFolder = path.resolve(aFolder);
+  if (!(vFolder + path.sep).startsWith(TESTS) || !existsSync(vFolder)) return;
+  chmodSync(vFolder, aMode);
 }
 
 function windowsAcl(aFolder: string, aArgs: string[]): void {
   const vFolder = path.resolve(aFolder);
   if (!(vFolder + path.sep).startsWith(TESTS) || !existsSync(vFolder)) return;
-  const vWin = execFileSync('wslpath', ['-w', vFolder], { encoding: 'utf8' }).trim();
-  execFileSync('cmd.exe', ['/c', 'icacls', vWin, ...aArgs], { stdio: 'ignore', cwd: REPO });
+  // on Windows the path is already native; under WSL it is translated once with wslpath
+  const vWin = process.platform === 'win32' ? vFolder : execFileSync('wslpath', ['-w', vFolder], { encoding: 'utf8' }).trim();
+  const vShell = process.platform === 'win32' ? 'cmd' : 'cmd.exe';
+  execFileSync(vShell, ['/c', 'icacls', vWin, ...aArgs], { stdio: 'ignore', cwd: REPO });
 }
 
 /**

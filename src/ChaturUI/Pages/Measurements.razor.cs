@@ -192,6 +192,8 @@ public partial class Measurements
     {
         if (State.SelectedProject is not { } vProject)
         {
+            objZip = null;
+            objZipError = "Open a project first: the zip holds the measurement files of the project that is open, and none is open in this app now.";
             return;
         }
 
@@ -209,6 +211,16 @@ public partial class Measurements
         catch (Exception vException) when (vException is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             objZipError = $"That folder cannot be written: {vException.Message}";
+        }
+        catch (InvalidOperationException vException)
+        {
+            // The files are past what TfLens takes (ExportAsync names which limit); the dialog says so rather than failing unseen.
+            objZipError = vException.Message;
+        }
+        catch (Exception vException)
+        {
+            // Any other failure is still shown in the dialog: an unhandled error here left the owner with a dialog that closed and nothing said.
+            objZipError = $"The zip could not be saved ({vException.GetType().Name}): {vException.Message}";
         }
         finally
         {

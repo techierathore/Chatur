@@ -38,6 +38,8 @@ import datetime, os, sqlite3, sys
 sys.path.insert(0, sys.argv[3])
 db, root = sys.argv[1], sys.argv[2]
 c = sqlite3.connect(db, timeout=20)
+import _seedlib
+_seedlib.ensure_artifact_selection(c, root)  # a menu walk may have left one of the All projects seed's folders open
 row = c.execute("SELECT p.ProjectId, p.Path FROM Setting s JOIN Project p ON p.ProjectId = CAST(s.Value AS INTEGER) "
                 "WHERE s.Key = 'SelectedProjectId'").fetchone()
 if row is None or not row[1] or not os.path.isdir(row[1]):

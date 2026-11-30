@@ -92,8 +92,8 @@ async function restartAndSignIn(aPage: Page): Promise<void> {
 
 test('REQ-UI-097 when the last project cannot open as Chatur starts, Start says which project and why and nothing stops', async ({ page }) => {
   await signedIn(page);
-  // The unreadable folder lives in this test project's own bin folder, made unreadable by a Windows deny rule:
-  // chmod has no effect on the /mnt/c drive the repository sits on (owner, 20 Nov 2026: no file outside the repository).
+  // The unreadable folder lives in this test project's own bin folder, made unreadable the way the host does it
+  // (support/cleanup.ts lockFolder: chmod 000 on a Mac, a deny rule through icacls on Windows; owner, 20 Nov 2026: no file outside the repository).
   const vTemp = scratchDir(`start-ways-${STAMP}`);
   objTemp = vTemp;
   const vPath = join(vTemp, `Unreadable${STAMP}`);

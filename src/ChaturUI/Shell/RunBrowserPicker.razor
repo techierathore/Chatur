@@ -1,0 +1,39 @@
+@* The browser a web project opens in, beside Run (BRD-299 to BRD-302, owner 30 Nov 2026), as Visual Studio has it: the
+   browsers installed on this computer, Default browser first, the chosen one ticked, and Browse with... to pick one and set it
+   as the default for this project. Shown only while the project to run is a web project. *@
+@if (IsShown)
+{
+    <div class="inline-flex" data-testid="run-browser-picker">
+        <DropdownMenu>
+            <DropdownMenuTrigger AsChild>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Class="h-7" AriaLabel="@($"Browser: {ChosenName}")" data-testid="run-browser-trigger">
+                    <LucideIcon Name="globe" Size="14" />
+                    @* On a narrow window the icon alone, so the toolbar fits without scrolling sideways. *@
+                    <span class="hidden max-w-40 truncate sm:inline" data-testid="run-browser-name">@ChosenName</span>
+                    <LucideIcon Name="chevron-down" Size="14" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent data-testid="run-browser-pop">
+                <DropdownMenuLabel>Open the web project in</DropdownMenuLabel>
+                @foreach (var vBrowser in objChoice.Browsers)
+                {
+                    <DropdownMenuItem OnClick="() => ChooseAsync(vBrowser)" role="menuitemradio" aria-checked="@(IsChosen(vBrowser) ? "true" : "false")" data-testid="@($"run-browser-{Slug(vBrowser.Id)}")">
+                        <span class="inline-flex w-4 flex-none">@if (IsChosen(vBrowser)) { <LucideIcon Name="check" Size="14" /> }</span>
+                        <span>@vBrowser.Name</span>
+                        @if (vBrowser.Detail.Length > 0)
+                        {
+                            <span class="ml-2 text-xs text-muted-foreground">@vBrowser.Detail</span>
+                        }
+                    </DropdownMenuItem>
+                }
+                <DropdownMenuSeparator />
+                <DropdownMenuItem OnClick="OpenBrowseWith" data-testid="run-browser-browse-with">
+                    <span class="inline-flex w-4 flex-none"></span>
+                    <span>Browse with…</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    </div>
+
+    <BrowseWithDialog @bind-Open="objBrowseOpen" ProjectId="ProjectId" Saved="ReloadAsync" />
+}

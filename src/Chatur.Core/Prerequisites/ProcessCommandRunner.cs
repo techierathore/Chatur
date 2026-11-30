@@ -23,7 +23,10 @@ public sealed class ProcessCommandRunner : IExternalCommandRunner
     /// <inheritdoc />
     public async Task<ExternalCommandResult> RunAsync(string aCommand, string aArguments, CancellationToken aCt = default)
     {
-        var vStartInfo = new ProcessStartInfo(aCommand, aArguments)
+        // git is looked up the way the source-control module looks it up, so a Windows app whose PATH lacks Git's folder
+        // still reports the git that is installed.
+        var vFileName = aCommand == "git" ? Chatur.Core.SourceControl.GitExecutable.ForThisMachine() ?? aCommand : aCommand;
+        var vStartInfo = new ProcessStartInfo(vFileName, aArguments)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,

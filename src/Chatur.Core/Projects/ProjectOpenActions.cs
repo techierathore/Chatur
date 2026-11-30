@@ -213,7 +213,9 @@ public sealed class ProjectOpenActions : IProjectOpenActions
             throw new InvalidOperationException($"{vName} already exists in that folder and is not empty.");
         }
 
-        await RunAsync("git", $"clone \"{vAddress}\" \"{vTarget}\"", vParent, "The clone", aCt).ConfigureAwait(false);
+        var vGit = Chatur.Core.SourceControl.GitExecutable.ForThisMachine()
+            ?? throw new InvalidOperationException(Chatur.Core.SourceControl.GitExecutable.NotFoundMessage);
+        await RunAsync(vGit, $"clone \"{vAddress}\" \"{vTarget}\"", vParent, "The clone", aCt).ConfigureAwait(false);
 
         return Directory.GetFiles(vTarget, "*.sln").Length > 0
             ? await OpenSolutionAsync(vTarget, aCt).ConfigureAwait(false)

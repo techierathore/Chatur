@@ -28,7 +28,7 @@ const windowsPath = (aPath: string): string =>
 const RUN_STARTED = Date.now();
 
 const CDP_URL = process.env.CDP_URL ?? '';
-test.skip(!CDP_URL, 'desktop head only — boot it with tf-verify-boot.sh --head windows');
+test.skip(!CDP_URL, '(Windows) desktop head only: boot it with tf-verify-boot.sh --head windows; the (Mac) variants of these rows run in desktop-head-mac.spec.ts');
 // Run in file order on one worker (playwright.config.ts) but not serial: a test that fails on the provider's key
 // must not skip the checks after it, REQ-NFR-010's among them.
 test.describe.configure({ timeout: 180_000 });
@@ -115,7 +115,7 @@ const PAGES: { ids: string; menu: string; item: string; route: string; title: st
 ];
 
 for (const vPage of PAGES) {
-  test(`REQ-FN-106 ${vPage.ids} ${vPage.title} opens in the secondary window from the main window's menu`, async () => {
+  test(`REQ-FN-106 ${vPage.ids} ${vPage.title} opens in the secondary window from the main window's menu (Windows)`, async () => {
     const vMain = mainWindow();
     await choose(vMain, vPage.menu, vPage.item);
     const vSecondary = await secondaryOn(vMain, vPage.route);
@@ -126,7 +126,7 @@ for (const vPage of PAGES) {
   });
 }
 
-test('REQ-UI-073 REQ-FN-106 Ctrl+, in the main window opens Settings in the secondary window', async () => {
+test('REQ-UI-073 REQ-FN-106 Ctrl+, in the main window opens Settings in the secondary window (Windows)', async () => {
   const vMain = mainWindow();
   await vMain.getByTestId('wordmark').click(); // the key goes to the main window's own view; the name opens no menu
   await vMain.keyboard.press('Control+Comma');
@@ -135,7 +135,7 @@ test('REQ-UI-073 REQ-FN-106 Ctrl+, in the main window opens Settings in the seco
   await expect.poll(() => views().filter((aPage) => aPage !== vMain).length, { timeout: 30_000 }).toBe(0);
 });
 
-test('REQ-FN-106 the secondary window closes with its Close button and the main window carries on', async () => {
+test('REQ-FN-106 the secondary window closes with its Close button and the main window carries on (Windows)', async () => {
   const vMain = mainWindow();
   await choose(vMain, 'menu-tools', 'menu-tools-settings');
   const vSecondary = await secondaryOn(vMain, '/settings/providers');
@@ -144,7 +144,7 @@ test('REQ-FN-106 the secondary window closes with its Close button and the main 
   await expect(vMain.getByTestId('menubar')).toBeVisible();
 });
 
-test('REQ-FN-025 REQ-FN-026 REQ-FN-027 REQ-UI-021 a provider added through Tools ▸ Settings in the desktop app makes the chat answer', async () => {
+test('REQ-FN-025 REQ-FN-026 REQ-FN-027 REQ-UI-021 a provider added through Tools ▸ Settings in the desktop app makes the chat answer (Windows)', async () => {
   const vProvider = testProvider();
   const vMain = mainWindow();
   await choose(vMain, 'menu-tools', 'menu-tools-settings');
@@ -176,7 +176,7 @@ test('REQ-FN-025 REQ-FN-026 REQ-FN-027 REQ-UI-021 a provider added through Tools
   await expect(vMain.getByTestId('cost')).toContainText('tokens');
 });
 
-test('REQ-UI-073 REQ-FN-007 REQ-FN-044 no menu of the desktop app shows "Nothing to do yet"', async () => {
+test('REQ-UI-073 REQ-FN-007 REQ-FN-044 no menu of the desktop app shows "Nothing to do yet" (Windows)', async () => {
   const vMain = mainWindow();
   for (const vMenu of ['menu-file', 'menu-edit', 'menu-view', 'menu-project', 'menu-tools', 'menu-help']) {
     await vMain.getByTestId(vMenu).click();
@@ -242,7 +242,7 @@ test.afterAll(async () => {
   removeProjectsUnder(proof.root);
 });
 
-test('REQ-UI-107 REQ-UI-108 in the desktop app, running the console app opens Output by itself and shows the build, the program live and its exit code', async () => {
+test('REQ-UI-107 REQ-UI-108 in the desktop app, running the console app opens Output by itself and shows the build, the program live and its exit code (Windows)', async () => {
   test.setTimeout(600_000);
   const vMain = mainWindow();
   await openProof(vMain);
@@ -264,7 +264,7 @@ test('REQ-UI-107 REQ-UI-108 in the desktop app, running the console app opens Ou
   await vMain.screenshot({ path: 'tests/.artifacts/verify/shots/desktop-REQ-UI-107-console.png' });
 });
 
-test('REQ-UI-108 in the desktop app, a run whose build fails says so with its errors and starts nothing', async () => {
+test('REQ-UI-108 in the desktop app, a run whose build fails says so with its errors and starts nothing (Windows)', async () => {
   test.setTimeout(400_000);
   const vMain = mainWindow();
   await openProof(vMain);
@@ -282,7 +282,7 @@ test('REQ-UI-108 in the desktop app, a run whose build fails says so with its er
   }
 });
 
-test('REQ-FN-306 in the desktop app, running the Blazor web app opens the browser at its launch-settings address once it is up', async () => {
+test('REQ-FN-306 in the desktop app, running the Blazor web app opens the browser at its launch-settings address once it is up (Windows)', async () => {
   test.setTimeout(600_000);
   const vMain = mainWindow();
   await openProof(vMain);
@@ -301,7 +301,7 @@ test('REQ-FN-306 in the desktop app, running the Blazor web app opens the browse
   await expect(vOutput).toContainText('Run stopped.', { timeout: 60_000 });
 });
 
-test('REQ-UI-107 in the desktop app, running the class library\'s test project runs its tests and shows the exit code', async () => {
+test('REQ-UI-107 in the desktop app, running the class library\'s test project runs its tests and shows the exit code (Windows)', async () => {
   test.setTimeout(600_000);
   const vMain = mainWindow();
   await openProof(vMain);
@@ -313,7 +313,7 @@ test('REQ-UI-107 in the desktop app, running the class library\'s test project r
   await expect(vMain.getByTestId('output-status')).toHaveText('ended, exit code 0');
 });
 
-test('REQ-FN-307 REQ-UI-109 REQ-UI-110 in the desktop app, the switcher names the open project, lists every project and switches on a pick', async () => {
+test('REQ-FN-307 REQ-UI-109 REQ-UI-110 in the desktop app, the switcher names the open project, lists every project and switches on a pick (Windows)', async () => {
   const vMain = mainWindow();
   await openProof(vMain);
   await expect(vMain.getByTestId('project-switch-label')).toHaveText('Project:');
@@ -331,7 +331,7 @@ test('REQ-FN-307 REQ-UI-109 REQ-UI-110 in the desktop app, the switcher names th
   await expect(vMain.getByTestId('project-switch-name')).toHaveText('ProofApps', { timeout: 30_000 });
 });
 
-test('REQ-NFR-011 in the desktop app, closing the secondary window and switching project after leaves no unobserved task exception', async () => {
+test('REQ-NFR-011 in the desktop app, closing the secondary window and switching project after leaves no unobserved task exception (Windows)', async () => {
   test.setTimeout(300_000);
   const vMain = mainWindow();
   await openProof(vMain);
@@ -357,7 +357,7 @@ test('REQ-NFR-011 in the desktop app, closing the secondary window and switching
   expect(unobservedCount() - vBefore, 'new "Unobserved task exception" lines in the desktop log').toBe(0);
 });
 
-test('REQ-FN-009 Sign out chosen in the main window of the desktop app shows Sign in, and signing in again works', async () => {
+test('REQ-FN-009 Sign out chosen in the main window of the desktop app shows Sign in, and signing in again works (Windows)', async () => {
   // MISS of 2026-11-16: with a project open, Sign out left the window on "Loading Chatur" until the app was
   // closed and opened again. The page reloads on sign-out, and the menu bar's clean-up waited for an answer from
   // the old page's script, which never came, so the new page was never attached.
@@ -380,7 +380,7 @@ test('REQ-FN-009 Sign out chosen in the main window of the desktop app shows Sig
   await expect(mainWindow().getByTestId('menubar')).toBeVisible({ timeout: 30_000 });
 });
 
-test('REQ-NFR-010 the desktop head under test keeps its database under tests/.artifacts and leaves the owner database alone', async () => {
+test('REQ-NFR-010 the desktop head under test keeps its database under tests/.artifacts and leaves the owner database alone (Windows)', async () => {
   // Runs last: the chat test above has written a message and chosen a model by now. The proof is read from
   // the test's own data folder only. The owner's application-data folder is never opened, not even to read
   // a timestamp (owner, 18 Nov 2026; MISS-Chatur-20261117-03): where the app writes is shown by where the

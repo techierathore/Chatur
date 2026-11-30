@@ -30,7 +30,7 @@ ALWAYS read and follow:
 - `REQ-RAG-*` — AI/RAG, routed to /techierag
 - `REQ-NFR-*` — non-functional
 
-Always tag work with its REQ ID in the checklist's Requirements Status **Remarks** cell (e.g. `[REQ-UI-007] settings form validation added`). Agents never git-commit (Hard rule 1); the owner's own manual commits use the same `[REQ-*]` tags.
+Always tag work with its REQ ID in the checklist's Requirements Status **Remarks** cell (e.g. `[REQ-UI-007] settings form validation added`). The owner's own commits use the same `[REQ-*]` tags.
 
 ## Verification
 After every implementation phase, the verifier runs and writes per-REQ verdicts into the

@@ -85,6 +85,9 @@ test('REQ-UI-125 a folder opened before its solution was made shows the solution
 });
 
 test('REQ-FN-324 several startup projects are chosen once, kept for the solution, and Run builds and starts them together with each line named', async () => {
+  // Two builds from cold (the pair, then one program again) plus the dialog: 240 s was the whole budget for the first
+  // build alone on a busy machine, and the second build was cut off mid-way (2026-11-30 fix cycle 1). Each wait below keeps its own limit.
+  test.setTimeout(600_000);
   const vFix = makeSolutionFixture();
   try {
     await openByDialog(page, 'open-solution', vFix.sln, SLN_NAME);
@@ -127,7 +130,7 @@ test('REQ-FN-324 several startup projects are chosen once, kept for the solution
     await page.getByTestId('target-pop').getByText(APP_TWO, { exact: true }).first().click();
     await expect(targetButton()).toContainText(APP_TWO);
     await page.getByTestId('run').click();
-    await expect(outputText(page)).toContainText(LINE_TWO, { timeout: 240_000 });
+    await expect(outputText(page)).toContainText(LINE_TWO, { timeout: 300_000 });
     await expect(outputText(page)).toContainText('Process exited with code 0.', { timeout: 60_000 });
     await expect(outputText(page)).not.toContainText(`[${APP_TWO}]`);
   } finally {

@@ -1,7 +1,7 @@
 // Verify-phase acceptance tests for Prerequisites (Doctor): REQ-FN-011, REQ-UI-017, REQ-UI-018,
 // REQ-FN-012, REQ-FN-013. Black-box: the page is driven through the real signed-in UI only.
 import { test, expect, Page } from '@playwright/test';
-import { readFileSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { createServer, Server } from 'http';
 import * as path from 'path';
 import { credentials } from './support/auth';
@@ -203,8 +203,19 @@ test.describe('Prerequisites', () => {
     await page.screenshot({ path: 'tests/.artifacts/verify/screens/prerequisites-ui018.png' });
   });
 
-  test('REQ-FN-012 Homebrew tools are found when started from Finder on a Mac', async () => {
-    test.skip(true, 'Needs a Mac: Chatur started from Finder, where Homebrew is not on the default PATH');
+  // REQ-FN-012, the (Mac) test. Chatur started from Finder has no Homebrew on its PATH; the repair of that PATH is proved by
+  // HomebrewPathTests (unit, runs on both systems). Here the page is read on this Mac: a tool that Homebrew installed is
+  // listed as found with its version. Homebrew exists only on a Mac, so on Windows this test names itself as skipped.
+  test('REQ-FN-012 (Mac) a tool installed by Homebrew is listed as found with its version', async ({ page }) => {
+    test.skip(process.platform !== 'darwin', 'Homebrew exists only on a Mac: this is the (Mac) test of REQ-FN-012');
+    const vBrewBins = ['/opt/homebrew/bin', '/usr/local/bin'];
+    const vCandidates = [{ row: '.NET SDK', file: 'dotnet' }, { row: 'git', file: 'git' }];
+    const vTool = vCandidates.find((aTool) => vBrewBins.some((aBin) => existsSync(path.join(aBin, aTool.file))));
+    expect(vTool, 'dotnet or git is installed under Homebrew on this Mac, so there is a Homebrew tool to find').toBeTruthy();
+    await openPrerequisites(page);
+    const vRow = toolRows(page).filter({ has: page.getByText(vTool!.row, { exact: true }) }).first();
+    await expect(vRow).toBeVisible({ timeout: 30_000 });
+    await expect(vRow.locator('td').nth(2)).toHaveText(/^\d+(\.\d+)+\S*$/);
   });
 
   test('REQ-FN-013 a newer nightly is offered with a download link for this machine', async ({ page }) => {

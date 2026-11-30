@@ -64,6 +64,9 @@ try
     vBuilder.Services.AddSingleton<ISecretStore, HarnessSecretStore>();
     vBuilder.Services.AddSingleton<IFolderPicker, HarnessFolderPicker>();
     vBuilder.Services.AddSingleton<IProcessLauncher, HarnessProcessLauncher>();
+    // The harness never starts a real browser: a launch is recorded and a check reads the record (REQ-FN-556).
+    vBuilder.Services.AddSingleton<RecordingBrowserLauncher>();
+    vBuilder.Services.AddSingleton<Chatur.Core.Browsers.IBrowserLauncher>(aServices => aServices.GetRequiredService<RecordingBrowserLauncher>());
     vBuilder.Services.AddScoped<ISecondaryWindow, HarnessSecondaryWindow>();
     vBuilder.Services.AddScoped<IAppShell, HarnessAppShell>();
 
@@ -132,6 +135,17 @@ try
     AttachAccountSeeding(vApp.Services, vPaths, vOwnerEmail, vTestProvider, vTestProviderReason);
 
     vApp.MapHealthChecks("/healthz");
+    if (vApp.Environment.IsDevelopment())
+    {
+        // Test only, Development only (REQ-FN-556): the launches Run asked for, in place of real browsers opening.
+        vApp.MapGet("/test/browser-launches", (RecordingBrowserLauncher aRecorder) => Results.Ok(aRecorder.Launches()));
+        vApp.MapDelete("/test/browser-launches", (RecordingBrowserLauncher aRecorder) =>
+        {
+            aRecorder.Clear();
+            return Results.Ok();
+        });
+    }
+
     vApp.MapIntegrationEndpoints();
 
     if (vApp.Environment.IsDevelopment())

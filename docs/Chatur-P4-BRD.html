@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout no-toc">
   <main>
     <h1>Chatur — Business Requirements — Phase 4: More users</h1>
-    <div class="subtitle">Rendered 2026-11-29 &middot; source <code>Chatur-P4-BRD.md</code></div>
+    <div class="subtitle">Rendered 2026-11-30 &middot; source <code>Chatur-P4-BRD.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -125,6 +125,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#the-owner-s-test-of-23-nov-workbench">The owner&#x27;s test of 23 Nov (Workbench)</a></li>
         <li class="h3"><a href="#the-owner-s-test-of-25-nov-start-workbench-measurements">The owner&#x27;s test of 25 Nov (Start, Workbench, Measurements)</a></li>
         <li class="h3"><a href="#what-is-left-on-each-key-and-one-task-on-several-models-owner-27-nov-2026">What is left on each key, and one task on several models (owner, 27 Nov 2026)</a></li>
+        <li class="h3"><a href="#a-choice-of-browser-for-web-projects-owner-30-nov-2026">A choice of browser for web projects (owner, 30 Nov 2026)</a></li>
         <li><a href="#non-functional-requirements">4. Non-functional requirements</a></li>
         <li><a href="#development-status">5. Development status</a></li>
         <li><a href="#where-the-rest-lives">6. Where the rest lives</a></li>
@@ -142,7 +143,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </tbody>
 </table>
 <h2 id="summary"><a id="1-summary"></a>1. Summary<a class="anchor-link" href="#summary">#</a></h2>
-<p>The first three phases make Chatur good enough for the owner. This one makes it something another developer can be given. Feedback, issues, licences and feature control go through App Manager, which already does all four, and role and rule data is synced between machines through it rather than carried in a file. Chatur's verifier gains the thing its own build needed all along: it drives the windows of the Mac and Windows applications it has built, so a native head is checked the way a web page already is. The owner, by now working on many projects at once, gets one view across all of them and the ability to work in separate working copies so two runs never fight over the same files. Chatur's actions are offered to other tools, so something outside can start a process. And the installers are signed, which is what turns a download the owner trusts into one a stranger can. BRD-235 to BRD-246 hold the owner's evening test of 21 Nov 2026, BRD-247 to BRD-252 the owner's test of 22 Nov 2026 from the Start menu, BRD-253 to BRD-275 the owner's request that evening, BRD-287 to BRD-298 that of 27 Nov.</p>
+<p>The first three phases make Chatur good enough for the owner. This one makes it something another developer can be given. Feedback, issues, licences and feature control go through App Manager, which already does all four, and role and rule data is synced between machines through it rather than carried in a file. Chatur's verifier gains the thing its own build needed all along: it drives the windows of the Mac and Windows applications it has built, so a native head is checked the way a web page already is. The owner, by now on many projects, gets one view across all of them and separate working copies, so two runs never fight over files. Chatur's actions are offered to other tools, so something outside can start a process. And the installers are signed, which is what turns a download the owner trusts into one a stranger can. BRD-235 to BRD-246 hold the owner's evening test of 21 Nov 2026, BRD-247 to BRD-252 the owner's test of 22 Nov 2026 from the Start menu, BRD-253 to BRD-275 the owner's request that evening, BRD-287 to BRD-298 that of 27 Nov, BRD-299 to BRD-302 that of 30 Nov.</p>
 <h2 id="screens-and-flow"><a id="2-screens-and-flow"></a>2. Screens and flow<a class="anchor-link" href="#screens-and-flow">#</a></h2>
 <p>One row per routed page this phase adds; dialogs are written exactly as in the phase-1 BRD.</p>
 <table>
@@ -656,6 +657,34 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 </li>
 </ul>
+<h3 id="a-choice-of-browser-for-web-projects-owner-30-nov-2026">A choice of browser for web projects (owner, 30 Nov 2026)<a class="anchor-link" href="#a-choice-of-browser-for-web-projects-owner-30-nov-2026">#</a></h3>
+<p>Added 2026-11-30 from the owner's request: "A choice of browser for web projects, as Visual Studio has. Beside Run, a list of the browsers installed on this computer, and 'Browse with…' to pick one and to set the default. Run opens the web project in the chosen browser. The choice is kept per project." It shows only while the project to run is a web project. The list always starts with "Default browser" (whatever the computer opens web addresses with), then each browser found installed: on the Mac the applications in /Applications and ~/Applications that open both web addresses and web pages, as macOS itself decides what may be a default browser, on Windows the browsers registered under Start menu internet. The choice is kept for each project, like the project to run.</p>
+<ul>
+<li><strong>BRD-299</strong> — A list of the installed browsers beside Run, for a web project. <em>Screen:</em> Workbench · <em>Mockup:</em> <a href="mockups/main.html">mockup</a>
+<ul>
+<li><em>Acceptance:</em> When the project to run is a web project on Workbench, then a list beside Run shows Default browser first, then each installed browser, the chosen one ticked.
+</li>
+</ul>
+</li>
+<li><strong>BRD-300</strong> — Browse with… picks a browser and sets it as the default for the project. <em>Screen:</em> Workbench · <em>Mockup:</em> <a href="mockups/main.html">mockup</a>
+<ul>
+<li><em>Acceptance:</em> When the person chooses Browse with…, picks a browser and presses Set as default on Workbench, then the list beside Run shows that browser ticked.
+</li>
+</ul>
+</li>
+<li><strong>BRD-301</strong> — Run opens the web project in the chosen browser. <em>Screen:</em> Workbench · <em>Mockup:</em> <a href="mockups/main.html">mockup</a>
+<ul>
+<li><em>Acceptance:</em> When the person presses Run on a web project on Workbench, then its address opens in the browser chosen for the project, else the default browser.
+</li>
+</ul>
+</li>
+<li><strong>BRD-302</strong> — The browser chosen is kept for each project. <em>Screen:</em> Workbench · <em>Mockup:</em> <a href="mockups/main.html">mockup</a>
+<ul>
+<li><em>Acceptance:</em> When the person reopens Chatur or the project on Workbench, then the browser list shows the browser chosen for it, or Default browser if that one is gone.
+</li>
+</ul>
+</li>
+</ul>
 <h2 id="non-functional-requirements"><a id="4-non-functional-requirements"></a>4. Non-functional requirements<a class="anchor-link" href="#non-functional-requirements">#</a></h2>
 <table>
 <thead><tr><th>Id</th><th>Area</th><th>Requirement</th><th>Measure</th></tr></thead>
@@ -676,12 +705,13 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </table>
 <h2 id="development-status"><a id="5-development-status"></a>5. Development status<a class="anchor-link" href="#development-status">#</a></h2>
 <p>Written by the status gate after every build, verify and handoff; not by hand.</p>
-<p><strong>Snapshot as of 2026-11-29.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/Chatur-P4-Checklist.md</code>.</p>
+<p><strong>Snapshot as of 2026-11-30.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/Chatur-P4-Checklist.md</code>.</p>
 <table>
 <thead><tr><th>Screen</th><th>Requirements</th><th>Verified</th><th>Open</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td>Feedback and issues</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
 <tr><td>Licence</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
+<<<<<<< Updated upstream
 <tr><td>All projects</td><td>4</td><td>0</td><td>4</td><td>In progress</td></tr>
 <tr><td>Worktrees</td><td>3</td><td>3</td><td>0</td><td>Done</td></tr>
 <tr><td>Integrations</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
@@ -691,6 +721,17 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>Measurements across projects</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>Settings</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>Workbench</td><td>18</td><td>1</td><td>17</td><td>Partial</td></tr>
+=======
+<tr><td>All projects</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
+<tr><td>Worktrees</td><td>3</td><td>3</td><td>0</td><td>Done</td></tr>
+<tr><td>Integrations</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
+<tr><td>The owner's evening test, 21 Nov (Workbench, Settings)</td><td>12</td><td>7</td><td>5</td><td>Partial</td></tr>
+<tr><td>The owner's test of 22 Nov (Start, Workbench)</td><td>6</td><td>5</td><td>1</td><td>Partial</td></tr>
+<tr><td>Measurements</td><td>11</td><td>10</td><td>1</td><td>Partial</td></tr>
+<tr><td>Measurements across projects</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
+<tr><td>Settings</td><td>1</td><td>0</td><td>1</td><td>In progress</td></tr>
+<tr><td>Workbench</td><td>22</td><td>20</td><td>2</td><td>Partial</td></tr>
+>>>>>>> Stashed changes
 <tr><td>Non-functional</td><td>9</td><td>9</td><td>0</td><td>Done</td></tr>
 <tr><td>Compare models</td><td>6</td><td>6</td><td>0</td><td>Done</td></tr>
 </tbody>

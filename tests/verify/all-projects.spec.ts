@@ -147,6 +147,28 @@ test('REQ-UI-067 a project row shows how many requirements are open and how many
   await expect(vB.locator('td').nth(5), 'B verified count').toHaveText(/^\s*0\s*$/);
 });
 
+test('REQ-UI-067 a project left alone for weeks says "paused" in the theme\'s warning colour, as the mockup draws it', async ({ page }) => {
+  // 30 Nov 2026 (the Windows check): "paused" was drawn in the neutral colour. The mockup's pill is the warning one.
+  await selectProject(page, NAME_B);
+  run("UPDATE Project SET LastOpenedUtc = ? WHERE Name = ?", new Date(Date.now() - 60 * 86_400_000).toISOString(), NAME_B);
+  await openAllProjects(page);
+  const vBadge = page.getByTestId(`project-state-${NAME_B}`);
+  await expect(vBadge).toHaveText('paused', { timeout: 15_000 });
+  const vColours = await page.evaluate((aId) => {
+    const vProbe = document.createElement('span');
+    vProbe.style.color = 'var(--alert-warning-foreground)';
+    vProbe.style.backgroundColor = 'var(--alert-warning-bg)';
+    document.body.appendChild(vProbe);
+    const vWanted = getComputedStyle(vProbe);
+    const vBadgeStyle = getComputedStyle(document.querySelector(`[data-testid="${aId}"]`)!);
+    const vResult = { wantedFg: vWanted.color, wantedBg: vWanted.backgroundColor, fg: vBadgeStyle.color, bg: vBadgeStyle.backgroundColor };
+    vProbe.remove();
+    return vResult;
+  }, `project-state-${NAME_B}`);
+  expect(vColours.fg, 'paused text is the warning token').toBe(vColours.wantedFg);
+  expect(vColours.bg, 'paused fill is the warning tint').toBe(vColours.wantedBg);
+});
+
 test('REQ-FN-077 opening a project from the view selects it and opens Project home', async ({ page }) => {
   // REQ-FN-077: select project B, open All projects, open project A from its row. Then A is the selected project
   // (project-switch-name) and Project home opens (the workbench at "/", not the All projects route).

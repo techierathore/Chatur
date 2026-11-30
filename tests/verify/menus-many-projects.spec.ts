@@ -98,7 +98,12 @@ test('REQ-UI-073 File ▸ Recent projects lists the projects opened last, not he
   await expect(vList.getByText(NAME, { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
-  if (await page.getByTestId('menu-file-items').isVisible()) await page.getByTestId('menu-file').click();
+  // Escape closes a moment later (a server round trip, longer on Windows): the menu is closed by its trigger only when
+  // it is still open after that. Checking at once found it open, clicked File as it closed and opened it again, and the
+  // next test's click on the project switcher then waited behind the open menu until the test timed out (30 Nov 2026).
+  const vClosed = await page.getByTestId('menu-file-items').waitFor({ state: 'hidden', timeout: 1_500 }).then(() => true, () => false);
+  if (!vClosed) await page.getByTestId('menu-file').click();
+  await expect(page.getByTestId('menu-file-items')).toBeHidden({ timeout: 5_000 });
 });
 
 test('REQ-UI-010 the project switcher opens with one click every time on an account with 200 projects', async () => {

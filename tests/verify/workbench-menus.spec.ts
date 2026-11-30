@@ -46,8 +46,12 @@ async function openMenu(aPage: Page, aMenu: string): Promise<void> {
 
 /** Opens a menu and clicks one of its items. */
 async function pick(aPage: Page, aMenu: string, aItem: string): Promise<void> {
-  await openMenu(aPage, aMenu);
-  await aPage.getByTestId(`menu-${aMenu}-${aItem}`).click();
+  // A menu the last test closed with Escape closes a moment later: open then looked open, and the click waited for an
+  // item that had gone until the test timed out. The click is short and the whole step is tried again (30 Nov 2026).
+  await expect(async () => {
+    await openMenu(aPage, aMenu);
+    await aPage.getByTestId(`menu-${aMenu}-${aItem}`).click({ timeout: 4_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 /** A disabled MenubarItem renders aria-disabled="true" since TrBlazeUI 2.1.9 (TR-021), so "off" is what a screen reader hears. */
@@ -129,7 +133,14 @@ test('REQ-UI-073 File ▸ Recent projects ▸ and View ▸ Zoom ▸ are submenus
       await expect.poll(active).toBe('menu-file-close');
       await page.keyboard.press('ArrowUp');
     } else {
-      for (let vStep = 0; vStep < 20 && (await active()) !== `menu-${vMenu}-${vSub}`; vStep++) await page.keyboard.press('ArrowDown');
+      // One press, then wait for the focus to move before looking: the menu moves its focus after a round trip to the
+      // server, so reading at once saw a row the focus had already left, pressed again and went past Zoom round the
+      // menu's end to "Show hidden files" (a visible row, menu-view-hidden; verify of 29 Nov 2026).
+      for (let vStep = 0; vStep < 20 && (await active()) !== `menu-${vMenu}-${vSub}`; vStep++) {
+        const vBefore = await active();
+        await page.keyboard.press('ArrowDown');
+        await expect.poll(active, { timeout: 5_000 }).not.toBe(vBefore);
+      }
     }
     await expect.poll(active).toBe(`menu-${vMenu}-${vSub}`);
     // ArrowRight opens its list and puts the focus on the list's first item; ArrowLeft closes only the list.

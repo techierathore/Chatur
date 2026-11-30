@@ -6,8 +6,8 @@
 // is the one that runs), several projects started together, Run, the file window, a folder with a project and no
 // solution, the Analyst's brainstorm and brief in another empty folder with its sessions and tokens written to docs/metrics,
 // the measurements screens chosen inside the app, and one command to each agent. Never from a solution made by hand.
-// Every Chatur head here is started on DevTools port 29243 behind relay port 9243 (the owner's setting of 26 Nov 2026,
-// because another tool is being checked on this machine at 9223); the first test shows that the pages driven are Chatur's.
+// Every Chatur head here is started on a DevTools port behind a relay port, both picked free at run time (support/ports.ts),
+// never a fixed number: it used 29243 and 9243 (the owner's setting of 26 Nov 2026) and failed whenever a check was on one; the first test shows that the pages driven are Chatur's.
 //
 // The start keeps its data in a test data folder under this test project's own bin folder (CHATUR_TEST_DATA, the guard
 // of REQ-NFR-010; the web view's DevTools port is set for that one start only), so the owner's own data, his
@@ -21,6 +21,7 @@ import { execFileSync, spawn, ChildProcess } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import * as path from 'path';
 import { credentials } from './support/auth';
+import { freePort } from './support/ports';
 import { scratchDir } from './support/cleanup';
 import { windowsPath } from './support/run-proof';
 import { testProvider, connectorItem } from './support/provider';
@@ -31,8 +32,9 @@ test.describe.configure({ mode: 'serial', timeout: 900_000 });
 // A click that cannot land fails in a minute, not at the end of a test's quarter of an hour.
 test.use({ actionTimeout: 60_000 });
 
-const DEVTOOLS_PORT = 29243;
-const RELAY_PORT = 9243;
+// Picked free when the head starts (the first beforeAll below), before anything reads them.
+let DEVTOOLS_PORT = 0;
+let RELAY_PORT = 0;
 const STAMP = Date.now();
 const SHOTS = 'tests/.artifacts/verify/shots';
 
@@ -235,6 +237,8 @@ async function connectProvider(aMain: Page) {
 test.beforeAll(async () => {
   test.setTimeout(300_000);
   mkdirSync(SHOTS, { recursive: true });
+  RELAY_PORT = await freePort();
+  DEVTOOLS_PORT = await freePort([RELAY_PORT]);
   objRoot = scratchDir(`installed-owner-${STAMP}`);
   objData = path.join(objRoot, 'data');
   objWork = path.join(objRoot, 'work');
@@ -289,7 +293,7 @@ test.afterAll(async () => {
   if (objRoot) rmSync(objRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 1_000 });
 });
 
-test('the pages driven here are Chatur\'s: the DevTools port is 9243, its pages are Chatur\'s windows, and the process is the installed Chatur.exe', async () => {
+test('the pages driven here are Chatur\'s: the DevTools relay port is the free one picked for this run, its pages are Chatur\'s windows, and the process is the installed Chatur.exe', async () => {
   // Shown once, so a check on this laptop never drives another tool's pages (another tool is checked on port 9223).
   const vList = (await (await fetch(`http://localhost:${RELAY_PORT}/json/list`)).json()) as { title: string; url: string; type: string }[];
   const vPages = vList.filter((p) => p.type === 'page');

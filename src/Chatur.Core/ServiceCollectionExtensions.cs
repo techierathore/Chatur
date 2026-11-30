@@ -99,6 +99,11 @@ public static class ServiceCollectionExtensions
         aServices.AddScoped<IFileActions, FileActions>();
         aServices.AddScoped<IFileSearchActions, FileSearchActions>();
         aServices.AddScoped<IBuildRunActions, BuildRunActions>();
+        // The browser a web project opens in (REQ-UI-134 to REQ-UI-136, REQ-FN-556). The launcher is the real one unless a head
+        // (the web harness) registers its own first.
+        aServices.TryAddSingleton<Browsers.IBrowserCatalog>(_ => new Browsers.BrowserCatalog());
+        aServices.TryAddSingleton<Browsers.IBrowserLauncher, Browsers.ProcessBrowserLauncher>();
+        aServices.AddScoped<IBrowserActions, BrowserActions>();
         aServices.AddScoped<IPrerequisiteActions, PrerequisiteActions>();
         aServices.AddScoped<ILlmConnectionProbe, TechieRagConnectionProbe>();
         // A subscription sign-in's session lives in the operating system's secret store (REQ-FN-016).

@@ -346,11 +346,37 @@ public partial class MenuBar : IAsyncDisposable
     /// <summary>What the switcher's filter box holds.</summary>
     private string objSwitcherFilter = string.Empty;
 
-    /// <summary>The projects the switcher shows: all of them, or those whose name or path holds the filter's text.</summary>
-    private List<ProjectSummary> SwitcherProjects => string.IsNullOrWhiteSpace(objSwitcherFilter)
-        ? objAllProjects.ToList()
-        : objAllProjects.Where(p => p.Name.Contains(objSwitcherFilter.Trim(), StringComparison.OrdinalIgnoreCase)
-            || p.Path.Contains(objSwitcherFilter.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+    /// <summary>The rows the switcher last built, with what they were built from.</summary>
+    private sealed record SwitcherRows(IReadOnlyList<ProjectSummary> Source, string Filter, List<ProjectSummary> Rows);
+
+    private SwitcherRows? objSwitcherRows;
+
+    /// <summary>
+    /// The projects the switcher shows: all of them, or those whose name or path holds the filter's text. Built once
+    /// per list and filter and handed back as the same list object until either changes: <c>Virtualize</c> reads a new
+    /// list object as new data and measures and draws again (a script round trip each), and the page asked for this
+    /// list three times a draw, so on a slow window the 200 rows were built and drawn again and again (project
+    /// switcher over 2.5 s on Windows, 29 Nov 2026).
+    /// </summary>
+    private List<ProjectSummary> SwitcherProjects
+    {
+        get
+        {
+            var vSource = objAllProjects;
+            var vFilter = objSwitcherFilter.Trim();
+            if (objSwitcherRows is { } vBuilt && ReferenceEquals(vBuilt.Source, vSource) && vBuilt.Filter == vFilter)
+            {
+                return vBuilt.Rows;
+            }
+
+            var vRows = vFilter.Length == 0
+                ? vSource.ToList()
+                : vSource.Where(p => p.Name.Contains(vFilter, StringComparison.OrdinalIgnoreCase)
+                    || p.Path.Contains(vFilter, StringComparison.OrdinalIgnoreCase)).ToList();
+            objSwitcherRows = new SwitcherRows(vSource, vFilter, vRows);
+            return vRows;
+        }
+    }
 
     private void OnSwitcherFilterChanged(string? aText) => objSwitcherFilter = aText ?? string.Empty;
 

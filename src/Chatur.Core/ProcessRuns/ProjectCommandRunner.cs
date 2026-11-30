@@ -80,9 +80,7 @@ public sealed class ProjectCommandRunner : IProjectCommandRunner
             vInfo.Environment.Remove(vKey);
         }
 
-        vInfo.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
-        vInfo.Environment["DOTNET_NOLOGO"] = "1";
-        vInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        Chatur.Core.Platform.ChildProcessEnvironment.Apply(vInfo.Environment);
         foreach (var vPair in aCommand.Environment ?? new Dictionary<string, string>())
         {
             vInfo.Environment[vPair.Key] = vPair.Value;

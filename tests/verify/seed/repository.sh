@@ -43,9 +43,12 @@ POINTER="$(dirname "$DB")/accounts/current.txt"
 if [ -s "$POINTER" ]; then DB="$(dirname "$DB")/accounts/$(tr -d '\r\n' < "$POINTER")/chatur.db"; fi
 [[ -f "$DB" ]] || { echo "no database for the app at $BASE_URL (looked for $DB)"; exit 1; }
 
-REPO="$(python3 - "$DB" <<'PY'
+REPO="$(python3 - "$DB" "$ROOT" "$(dirname "${BASH_SOURCE[0]}")" <<'PY'
 import sqlite3, sys
+sys.path.insert(0, sys.argv[3])
+import _seedlib
 c = sqlite3.connect(sys.argv[1])
+_seedlib.ensure_artifact_selection(c, sys.argv[2])  # a menu walk may have left one of the All projects seed's folders open
 row = c.execute("SELECT p.Path FROM Setting s JOIN Project p ON p.ProjectId = CAST(s.Value AS INTEGER) WHERE s.Key = 'SelectedProjectId'").fetchone()
 print(row[0] if row else "")
 PY

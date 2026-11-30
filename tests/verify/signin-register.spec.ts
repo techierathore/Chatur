@@ -130,6 +130,25 @@ test('REQ-FN-002 device identifier is sent and stays the same', async () => {
   );
 });
 
+test('REQ-FN-002 Settings ▸ Account names this installation by a device id that is the same after signing out and in again', async ({ browser }) => {
+  // What a browser can observe of "the same device identifier every time": the id Chatur shows for this machine in
+  // Settings ▸ Account is one 32-character value, and signing out and in again does not change it. The outgoing
+  // request itself stays a hand step (see the skipped test above).
+  const vContext = await browser.newContext();
+  const vPage = await vContext.newPage();
+  await signIn(vPage, 'Yolo');
+  await openInteractive(vPage, '/settings/account');
+  await expect(vPage.getByTestId('machine-panel')).not.toContainText('not read yet');
+  await expect(vPage.getByTestId('device-id')).toHaveText(/^[0-9a-f]{32}$/, { timeout: 20_000 });
+  const vFirst = (await vPage.getByTestId('device-id').innerText()).trim();
+  await signOut(vPage);
+  await signIn(vPage, 'Yolo');
+  await openInteractive(vPage, '/settings/account');
+  await expect(vPage.getByTestId('device-id')).toHaveText(/^[0-9a-f]{32}$/, { timeout: 20_000 });
+  expect((await vPage.getByTestId('device-id').innerText()).trim()).toBe(vFirst);
+  await vContext.close();
+});
+
 test('REQ-FN-003 reopening Chatur while signed in opens Projects without a password', async ({ browser }) => {
   const vContext = await browser.newContext();
   const vFirst = await vContext.newPage();

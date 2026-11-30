@@ -72,9 +72,25 @@ def open_project(c, root):
     # menu. A click on another project switches the selection to it and the Project menu is then read against a
     # project that has no run targets, not against the open project the mockup draws. Only the open project is
     # recent, so the click lands on itself.
+    # NOT kept for the six projects of the All projects seed (tried 2026-11-30, fix cycle 1): the screen check clicks every File >
+    # Recent projects item on every screen, so a dated MyDiary or Xpenser here is clicked, becomes the open project, and the
+    # Measurements and Repository screens then read EMPTY. Their dates are therefore cleared here, and the All projects
+    # parity needs the all-projects seed applied immediately before it (tf-mockup-parity does not run seeds).
     c.execute("UPDATE Project SET LastOpenedUtc = NULL WHERE ProjectId <> ?", (pid,))
     c.commit()
     return pid, path
+
+
+def ensure_artifact_selection(c, root):
+    """When the selected project is missing, or is a folder outside tests/.artifacts (a screen's menu walk can click File >
+    Recent projects onto one of the All projects seed's six, which live in tests/verify/bin), opens the screens' own seed
+    project instead, so the seeds that write for "the open project" always have one they may write to."""
+    row = c.execute("SELECT p.Path FROM Setting s JOIN Project p ON p.ProjectId = CAST(s.Value AS INTEGER) "
+                    "WHERE s.Key = 'SelectedProjectId'").fetchone()
+    art = os.path.realpath(os.path.join(root, "tests", ".artifacts")) + os.sep
+    if row is None or not row[0] or not (os.path.realpath(row[0]) + os.sep).startswith(art):
+        open_project(c, root)
+        c.commit()
 
 
 def is_own_repository(path):
@@ -95,6 +111,11 @@ def ensure_own_repository(path):
     again, and nothing goes on until git names the fixture itself as the top folder."""
     import shutil, subprocess
     if is_own_repository(path):
+        # An earlier check can leave the fixture on a run/ or feature branch; the mockups draw it on main (the Repository
+        # history marks the process check-ins by which branch holds them), so put it back. A failed checkout leaves it as it is.
+        head = subprocess.run(["git", "-C", path, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+        if head.returncode == 0 and head.stdout.strip() not in ("main", "HEAD"):
+            subprocess.run(["git", "-C", path, "checkout", "-q", "main"], capture_output=True)
         return
     shutil.rmtree(os.path.join(path, ".git"), ignore_errors=True)
     env = dict(os.environ, GIT_AUTHOR_NAME="Verify Seed", GIT_AUTHOR_EMAIL="verify-seed@example.com",

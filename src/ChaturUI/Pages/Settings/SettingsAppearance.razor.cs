@@ -11,6 +11,13 @@ namespace ChaturUI.Pages.Settings;
 /// </summary>
 public partial class SettingsAppearance
 {
+    /// <summary>
+    /// The preview's code sample, as the mockup draws it. Kept here because an entity such as <c>&amp;quot;</c>
+    /// in a component parameter written in markup reaches the component as those six characters, and the
+    /// preview showed them (30 Nov 2026).
+    /// </summary>
+    private const string PreviewCode = "public IReadOnlyList<Row> Take(int count) => \"rows\";";
+
     private IReadOnlyList<ThemeSummary>? objThemes;
     private bool? objAddDialogOpen;
     private string objNewThemePath = string.Empty;

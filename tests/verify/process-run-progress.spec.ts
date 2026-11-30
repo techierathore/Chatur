@@ -37,11 +37,17 @@ const runRow = (aRunId: number) =>
   query('SELECT State, CurrentStep, EndedUtc FROM ProcessRun WHERE RunId = ?', aRunId)[0] as { State: string; CurrentStep: number; EndedUtc: string | null };
 
 function slowBuildFixture() {
-  // Step 2 of verify-phase builds the fixture project. On fast machines the build finishes before the
-  // test can observe it running, so give the compiler some work to do.
+  // Step 2 of verify-phase builds the fixture project. A fast machine (a Mac) compiles even thousands of classes
+  // before the test can observe the step running, so the build is also held for a fixed time before it compiles:
+  // the same eight seconds on every system (ping on Windows, sleep elsewhere), however fast the compiler is.
   const vClasses = Array.from({ length: 3000 }, (_, i) => `public class SlowBuildClass${i} { public int Value { get; set; } = ${i}; }`).join('\n');
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  require('./support/workbench-a').write(join(require('./support/workbench-a').PROJECT, 'SlowBuild.cs'), vClasses);
+  const vSupport = require('./support/workbench-a'); // eslint-disable-line @typescript-eslint/no-var-requires
+  vSupport.write(join(vSupport.PROJECT, 'SlowBuild.cs'), vClasses);
+  vSupport.write(join(vSupport.PROJECT, 'Directory.Build.targets'),
+    '<Project>\n  <Target Name="HoldBuild" BeforeTargets="CoreCompile">\n' +
+    '    <Exec Condition="\'$(OS)\' == \'Windows_NT\'" Command="ping -n 9 127.0.0.1 &gt; nul" />\n' +
+    '    <Exec Condition="\'$(OS)\' != \'Windows_NT\'" Command="sleep 8" />\n' +
+    '  </Target>\n</Project>\n');
 }
 
 async function startVerifyPhase(): Promise<number> {

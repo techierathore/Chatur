@@ -648,9 +648,10 @@ public sealed partial class SourceControlActions : ISourceControlActions
     /// <param name="aArguments">Each argument, passed to the process untouched — never joined into one string.</param>
     private static async Task<GitResult> RunGitAsync(string aWorkingDirectory, CancellationToken aCt, params string[] aArguments)
     {
-        var vStartInfo = new ProcessStartInfo("git")
+        var vGit = GitExecutable.ForThisMachine() ?? throw new InvalidOperationException(GitExecutable.NotFoundMessage);
+        var vStartInfo = new ProcessStartInfo(vGit)
         {
-            WorkingDirectory = aWorkingDirectory,
+            WorkingDirectory = Path.GetFullPath(aWorkingDirectory),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -662,7 +663,16 @@ public sealed partial class SourceControlActions : ISourceControlActions
         }
 
         using var vProcess = new Process { StartInfo = vStartInfo };
-        vProcess.Start();
+        try
+        {
+            vProcess.Start();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // Git vanished between the search and the start, or the folder is gone: say which, in plain words.
+            throw new InvalidOperationException(
+                Directory.Exists(vStartInfo.WorkingDirectory) ? GitExecutable.NotFoundMessage : $"The folder {vStartInfo.WorkingDirectory} was not found.");
+        }
 
         var vStandardOutputTask = vProcess.StandardOutput.ReadToEndAsync(aCt);
         var vStandardErrorTask = vProcess.StandardError.ReadToEndAsync(aCt);

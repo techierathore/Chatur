@@ -28,6 +28,9 @@ const RUN = `${process.cwd()}/tests/.artifacts/verify/run-${WSL_PORT}`;
 
 export default defineConfig({
   testDir: './tests/verify',
+  // The Mac screen walk and the checks of its fixes sign in through a local App Manager stand-in as a fresh account
+  // (tests/verify/support/mac-walk.sh, tests/verify/mac-walk.config.ts); against the real App Manager they fail.
+  testIgnore: ['**/mac-screen-walk.spec.ts', '**/screen-walk-fixes.spec.ts'],
   // Every run starts and ends with the test accounts holding no project an earlier test left behind (owner, 20 Nov 2026).
   globalSetup: './tests/verify/support/global-cleanup.ts',
   globalTeardown: './tests/verify/support/global-cleanup.ts',

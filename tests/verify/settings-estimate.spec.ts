@@ -223,10 +223,28 @@ test('REQ-FN-112 moving build to tier 2 on Settings Routing changes fixture F5 b
       await page.getByTestId('menu-project').click();
       await page.getByTestId('menu-project-processes').click();
       await expect(page.getByTestId('process-table')).toBeVisible({ timeout: 30_000 });
-      await expect(async () => {
-        if (!(await page.getByTestId('estimate-panel').isVisible())) await page.getByTestId('start-build-phase').click({ timeout: 2_500 });
-        await expect(page.getByTestId('estimate-panel')).toBeVisible({ timeout: 3_000 });
-      }).toPass({ timeout: 30_000 });
+      try {
+        await expect(async () => {
+          // The second visit finds the Processes tab and the stopped run's tab already open, and the run's tab is the one in front:
+          // bring the Processes tab forward before looking for Start (REQ-FN-112, 2026-11-30 fix cycle 1).
+          if (!(await page.getByTestId('start-build-phase').isVisible())) {
+            await page.getByTestId('tab-processes').click({ timeout: 2_000 }).catch(() => undefined);
+            // Still behind the run's tab: /processes opens the Processes tab and puts it in front.
+            if (!(await page.getByTestId('start-build-phase').isVisible({ timeout: 1_500 }).catch(() => false))) {
+              await page.goto('/processes', { waitUntil: 'domcontentloaded' });
+              await expect(page.getByTestId('start-build-phase')).toBeVisible({ timeout: 8_000 });
+            }
+          }
+          if (!(await page.getByTestId('estimate-panel').isVisible())) await page.getByTestId('start-build-phase').click({ timeout: 2_500 });
+          await expect(page.getByTestId('estimate-panel')).toBeVisible({ timeout: 3_000 });
+        }).toPass({ timeout: 30_000 });
+      } catch (aError) {
+        // What the page held when the Start button was not there, kept for the next reader (2026-11-30 fix cycle 1).
+        mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({ path: join(SHOTS, 'settings-estimate-fn112-no-start.png'), fullPage: true }).catch(() => undefined);
+        const vText = (await page.getByTestId('process-table').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600);
+        throw new Error(`start-build-phase never appeared; the process table said: ${vText}; ${(aError as Error).message}`);
+      }
     };
     await vOpenEstimate();
     await expect(page.getByTestId('estimate-model')).toContainText(OPUS);
@@ -245,10 +263,16 @@ test('REQ-FN-112 moving build to tier 2 on Settings Routing changes fixture F5 b
     const vRunId = Number(query("SELECT RunId AS Id FROM RunEstimate WHERE RunKind = 'process' ORDER BY KeptUtc DESC LIMIT 1")[0].Id);
     const vKeptBefore = String(query('SELECT Snapshot AS S FROM RunEstimate WHERE RunId = ?', vRunId)[0].S);
     expect(vKeptBefore).toContain(OPUS);
-    if (await page.getByTestId('stop-run').isEnabled().catch(() => false)) {
-      await page.getByTestId('stop-run').click();
-      await page.getByTestId('stop-run-confirm').click();
-    }
+    // Wait for the run page's Stop (it is drawn a moment after the run tab opens; reading it at once found it absent, the
+    // run was never stopped, kept handing step 1 to the agent and kept pulling its own tab to the front, so the second
+    // visit to Processes never saw Start: REQ-FN-112, 2026-11-30 fix cycle 1), press it, and wait for "stopped".
+    // While the run is busy with the step handed to the agent, the page's Stop is disabled and the handed step's own Stop
+    // (the same question) is the one to press.
+    const vStopAny = page.getByTestId('stop-run').and(page.locator(':enabled')).or(page.getByTestId('handed-step-stop').and(page.locator(':enabled')));
+    await expect(vStopAny.first()).toBeVisible({ timeout: 30_000 });
+    await vStopAny.first().click();
+    await page.getByTestId('stop-run-confirm').click();
+    await expect(page.getByTestId('run-state')).toContainText('stopped', { timeout: 30_000 });
 
     // Move build to tier 2 on Routing; no restart.
     await openSettings(page, '/settings/routing', 'tiers');

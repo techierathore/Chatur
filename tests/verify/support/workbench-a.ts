@@ -2,7 +2,7 @@
 // workbench-build.spec.ts). The fixture is private: two tiny .NET projects under
 // tests/.artifacts/verify/fixtures/workbench-a/, opened through Start's own "Project folders" dialog.
 import { test, expect, Page } from '@playwright/test';
-import { mkdirSync, writeFileSync, existsSync } from 'fs';
+import { mkdirSync, writeFileSync, existsSync, rmSync } from 'fs';
 import { join, resolve } from 'path';
 import { scratchDir } from './cleanup';
 import { execFileSync } from 'child_process';
@@ -65,6 +65,8 @@ export function resetFixture(aProgram = PROGRAM_OK) {
   write(join(PROJECT, `${NAME}.csproj`),
     '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n');
   write(join(PROJECT, 'Program.cs'), aProgram);
+  rmSync(join(PROJECT, 'Directory.Build.targets'), { force: true }); // only the slow-build test writes one
+  rmSync(join(PROJECT, 'SlowBuild.cs'), { force: true });
   write(join(PROJECT, 'Notes', 'notes.txt'), NOTES);
   // A second project that is only discovered, never built: a multi-head csproj with a head this machine cannot build.
   write(join(ROOT, MULTI, `${MULTI}.csproj`),
@@ -88,7 +90,17 @@ function ownRepository(aPath: string): void {
   } catch {
     vTop = '';
   }
-  if (vTop && resolve(vTop) === resolve(aPath)) return;
+  if (vTop && resolve(vTop) === resolve(aPath)) {
+    // Another check can leave the fixture standing on a side branch (feature/board, from the Repository seed and the
+    // branch-picker checks); REQ-FN-007 names the branch, so every reset puts it back on main. The fixture holds no
+    // tracked files, so this cannot lose work.
+    try {
+      if (vGit(['rev-parse', '--abbrev-ref', 'HEAD']) !== 'main') vGit(['checkout', '-q', 'main']);
+    } catch {
+      // no main branch to go back to: leave the repository as it is
+    }
+    return;
+  }
   vGit(['init', '-q', '-b', 'main']);
   vGit(['-c', 'user.name=Chatur verify', '-c', 'user.email=verify@example.test', 'commit', '-q', '--allow-empty', '-m', 'fixture']);
 }

@@ -68,6 +68,7 @@ function npFolder(){var f=document.getElementById('np-loc');return (f&&f.value.t
 function npLoc(){var n=document.getElementById('np-name').value.trim();document.getElementById('np-project-path').textContent=n?npFolder()+'/'+n:'Shown when the project has a name';}
 function npChange(){document.getElementById('np-fixed').style.display='none';document.getElementById('np-typed').style.display='';document.getElementById('np-loc').focus();}
 function tplSearch(v){var w=v.toLowerCase().split(' ').filter(Boolean);document.querySelectorAll('[data-testid=template-list] > button').forEach(function(b){var t=b.textContent.toLowerCase();b.style.display=w.every(function(x){return t.indexOf(x)>=0;})?'':'none';});}
+function setBrowser(name,ev){if(ev)ev.stopPropagation();var v=document.querySelector('[data-testid="run-browser-picker"] [data-value]');if(v)v.textContent=name;document.querySelectorAll('[data-testid="run-browser-pop"] [data-tf-sample] .tick').forEach(function(t){t.textContent=(t.parentNode.textContent.replace('✓','').trim()===name)?'✓':'';});closeAll();}
 function closeDlg(id,m){document.getElementById(id).classList.remove('open');if(m)say(m);}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.querySelector('.scrim.open');if(d)d.classList.remove('open');closeAll();}});
 </script>
@@ -213,6 +214,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=docum
   <button class="tb primary" onclick="busy(true,'Builds and runs the project to run on this machine. Stop shows while it goes.')" data-testid="run"><svg><use href="#i-play"/></svg>Run</button>
   <!-- BRD-226: drawn idle, so Stop is not shown. It appears beside Run while a build or run goes, and ends it. -->
   <button class="tb" style="display:none" onclick="busy(false,'Stops the run and every program it started. Stop goes away again.')" data-testid="stop" data-tf-state="running"><svg><use href="#i-stop"/></svg>Stop</button>
+  <!-- BRD-299 to BRD-302 (owner, 30 Nov 2026): for a web project only, a list of the browsers installed on this computer, beside Run, as Visual Studio has.
+       Default browser is always first; the chosen one is ticked and kept for this project. Browse with... opens the dialog below. -->
+  <div class="popwrap" data-testid="run-browser-picker" data-tf-state="web-project">
+   <button class="tb bordered" onclick="pop(this,event)" title="The browser Run opens a web project in"><svg><use href="#i-box"/></svg><span data-value>Default browser</span><svg><use href="#i-chevron"/></svg></button>
+   <div class="pop" data-testid="run-browser-pop" data-tf-state="popup-open">
+    <div class="grouplbl">Open the web project in</div>
+    <button data-tf-sample data-testid="run-browser-default" onclick="setBrowser('Default browser',event)"><span class="tick">✓</span>Default browser</button>
+    <button data-tf-sample data-testid="run-browser-safari" onclick="setBrowser('Safari',event)"><span class="tick"></span>Safari</button>
+    <button data-tf-sample data-testid="run-browser-chrome" onclick="setBrowser('Google Chrome',event)"><span class="tick"></span>Google Chrome</button>
+    <button data-tf-sample data-testid="run-browser-firefox" onclick="setBrowser('Firefox',event)"><span class="tick"></span>Firefox</button>
+    <hr>
+    <button data-tf-sample data-testid="run-browser-browse-with" onclick="closeAll();document.getElementById('browse-with').classList.add('open')"><span class="tick"></span>Browse with…</button>
+    <div class="note">The choice is kept for this project. Only shown while the project to run is a web project.</div>
+   </div>
+  </div>
   <button class="tb" onclick="busy(true,'Builds without running. Stop shows while it goes.')" data-testid="build"><svg><use href="#i-hammer"/></svg>Build</button>
   <span class="sep"></span>
   <!-- BRD-227, BRD-228: the solution's runnable projects; a test project or a class library is not offered. -->
@@ -492,6 +508,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=docum
    <div class="row" style="justify-content:flex-end">
     <button class="tb" onclick="closeDlg('startup-projects')" data-testid="startup-cancel">Cancel</button>
     <button class="tb primary" onclick="closeDlg('startup-projects','Saved for this solution. The picker reads 2 startup projects, and Run starts both.')" data-testid="startup-save">Save</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- BRD-300: Browse with... lists the browsers found on this computer, Default browser first; Set as default keeps the pick for this project, and Run then opens it there. -->
+ <div class="scrim" id="browse-with" role="dialog" aria-modal="true" aria-labelledby="browse-with-title" data-testid="browse-with-dialog" data-tf-state="dialog-open">
+  <div class="dlg" style="max-width:440px">
+   <div><h2 id="browse-with-title">Browse with…</h2>
+    <div class="sm dim">Pick the browser Run opens this web project in. The choice is kept for this project.</div></div>
+   <div data-testid="browse-with-list" style="display:flex;flex-direction:column;gap:6px">
+    <label style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px" data-testid="browse-with-default"><input type="radio" name="bw" checked><b class="sm">Default browser</b><span class="xs dim">now: Safari</span></label>
+    <label style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px" data-testid="browse-with-safari"><input type="radio" name="bw"><b class="sm">Safari</b></label>
+    <label style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px" data-testid="browse-with-chrome"><input type="radio" name="bw"><b class="sm">Google Chrome</b></label>
+   </div>
+   <div class="row" style="justify-content:flex-end">
+    <button class="tb" onclick="closeDlg('browse-with')" data-testid="browse-with-cancel">Cancel</button>
+    <button class="tb primary" onclick="closeDlg('browse-with','Saved for this project. The list beside Run shows the browser ticked, and Run opens it there.')" data-testid="browse-with-set-default">Set as default</button>
    </div>
   </div>
  </div>

@@ -12,7 +12,7 @@ public sealed class MauiAppPaths : IAppPaths
 {
     /// <summary>The folder this run keeps its data in, decided once per process.</summary>
     public static string DataFolder { get; } = TestDataGuard.ResolveDataFolder(
-        FileSystem.AppDataDirectory, Environment.GetEnvironmentVariable, AppContext.BaseDirectory, "desktop");
+        OwnerFolder(), Environment.GetEnvironmentVariable, AppContext.BaseDirectory, "desktop");
 
     /// <inheritdoc />
     public string AppDataFolder { get; } = DataFolder;
@@ -22,6 +22,28 @@ public sealed class MauiAppPaths : IAppPaths
 
     /// <inheritdoc />
     public string LogFolder { get; } = EnsureFolder(Path.Combine(DataFolder, "logs"));
+
+    /// <summary>
+    /// The owner's own folder. On a Mac, MAUI's folder is <c>~/Library</c> itself, whose <c>accounts</c> is
+    /// macOS's protected <c>Accounts</c>; Chatur's files go to Application Support instead, with an older
+    /// build's database copied there once (<see cref="MacDataFolder"/>, owner's test of 30 Nov 2026).
+    /// </summary>
+    private static string OwnerFolder()
+    {
+        var vMauiFolder = FileSystem.AppDataDirectory;
+        if (!OperatingSystem.IsMacCatalyst())
+        {
+            return vMauiFolder;
+        }
+
+        var vFolder = MacDataFolder.Resolve(vMauiFolder, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        if (!TestDataGuard.IsUnderTest(Environment.GetEnvironmentVariable))
+        {
+            MacDataFolder.CopyLegacyFiles(vMauiFolder, vFolder);
+        }
+
+        return vFolder;
+    }
 
     private static string EnsureFolder(string aPath)
     {

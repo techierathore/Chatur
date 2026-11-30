@@ -5,14 +5,15 @@ import { signIn } from './support/auth';
 import { openFoldersDialog } from './support/start';
 import { ensureTestProvider, testProvider } from './support/provider';
 import { startStubModel, ensureStubProvider, restoreOtherProviders, removeStubProvider } from './support/stub-model';
+import { closedAddress } from './support/net';
 import { mkdirSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 
 
 const STAMP = Date.now();
-// 127.0.0.2, not localhost: under WSL mirrored networking a closed port on 127.0.0.1 hangs until the client
-// times out instead of refusing, which races the app's own 30-second limit. 127.0.0.2 refuses at once.
-const DEAD = 'http://127.0.0.2:59999';
+// A port on 127.0.0.1 that was free a moment ago and is closed now (support/net.ts), so the connection is refused at
+// once on macOS and on Windows alike. 127.0.0.2 is not used: a Mac has only 127.0.0.1 on its loopback, so there it hangs.
+let DEAD = '';
 const FAKE_KEY = `sk-verify-${STAMP}-SECRETVALUE`;
 const created: string[] = [];
 let createdReal = false; // true only when this run added the real provider, so only then is it removed
@@ -75,6 +76,10 @@ async function removeByName(aPage: Page, aName: string): Promise<void> {
     await expect(aPage.getByTestId('providers-table')).not.toContainText(aName, { timeout: 15_000 });
   }
 }
+
+test.beforeAll(async () => {
+  DEAD = await closedAddress();
+});
 
 test.beforeEach(async ({ page }) => {
   // Several of these talk to a live provider and take 20-30 s each, so the default 30 s budget

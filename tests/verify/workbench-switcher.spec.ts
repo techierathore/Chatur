@@ -65,6 +65,12 @@ async function openSwitcher(): Promise<void> {
   await expect(async () => {
     if (!(await vPop.isVisible())) await page.getByTestId('project-switch').click();
     await expect(vPop).toBeVisible({ timeout: 2_500 });
+    // A list a previous test closed with Escape closes a moment later (a round trip, longer on Windows): seeing it open
+    // is not enough, it has to still be open, with its rows, after that moment. Taking the closing list for the open
+    // one sent the row click of REQ-FN-307 to a list that was gone, and it waited out the whole 240 s (30 Nov 2026).
+    await page.waitForTimeout(400);
+    await expect(vPop).toBeVisible({ timeout: 1_000 });
+    await expect(page.getByTestId('project-switch-list').locator('button').first()).toBeVisible({ timeout: 2_500 });
   }).toPass({ timeout: 20_000 });
 }
 
@@ -83,6 +89,7 @@ test('REQ-UI-110 the bar reads "Project:" and the name of the project open now, 
   await expect(vCurrent.getByTestId('project-switch-current')).toHaveText('open now');
   await expect(rowFor(SECOND).getByTestId('project-switch-current')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(page.getByTestId('project-switch-pop')).toBeHidden({ timeout: 5_000 });
 });
 
 test('REQ-FN-307 picking the other project of the same name in the switcher switches to it: its files, its chat, the bar', async () => {

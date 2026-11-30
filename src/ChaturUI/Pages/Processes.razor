@@ -100,7 +100,7 @@
                                     <div>@row.Agent</div>
                                     @if (row.IsRunning)
                                     {
-                                        <Badge Variant="BadgeVariant.Secondary" Class="mt-1 rounded-full border-transparent" data-testid="@($"state-{row.Code}")">running now</Badge>
+                                        <Badge Variant="BadgeVariant.Warning" Class="mt-1 rounded-full border-transparent" data-testid="@($"state-{row.Code}")">running now</Badge>
                                     }
                                     else
                                     {
@@ -218,20 +218,20 @@
             <CardHeader>
                 <CardTitle>What a process touches</CardTitle>
             </CardHeader>
-            <CardContent Class="flex flex-col gap-2">
-                <div class="flex items-center gap-3" data-testid="touch-brd">
-                    <span class="w-32 text-sm text-muted-foreground">Reads</span>
-                    <span class="break-all font-mono text-sm">@(objDocuments?.Brd ?? "—")</span>
+            <CardContent Class="flex flex-col gap-[9px] px-3.5">
+                <div class="flex items-center gap-2" data-testid="touch-brd">
+                    <span class="w-[110px] flex-none chatur-text-note text-muted-foreground">Reads</span>
+                    <span class="break-all font-mono chatur-text-note">@(objDocuments?.Brd ?? "—")</span>
                 </div>
-                <div class="flex items-center gap-3" data-testid="touch-checklist">
-                    <span class="w-32 text-sm text-muted-foreground">Reads and writes</span>
-                    <span class="break-all font-mono text-sm">@(objDocuments?.Checklist ?? "—")</span>
+                <div class="flex items-center gap-2" data-testid="touch-checklist">
+                    <span class="w-[110px] flex-none chatur-text-note text-muted-foreground">Reads and writes</span>
+                    <span class="break-all font-mono chatur-text-note">@(objDocuments?.Checklist ?? "—")</span>
                 </div>
-                <div class="flex items-center gap-3" data-testid="touch-status">
-                    <span class="w-32 text-sm text-muted-foreground">Writes</span>
-                    <span class="break-all font-mono text-sm">@(objDocuments?.Status ?? "—")</span>
+                <div class="flex items-center gap-2" data-testid="touch-status">
+                    <span class="w-[110px] flex-none chatur-text-note text-muted-foreground">Writes</span>
+                    <span class="break-all font-mono chatur-text-note">@(objDocuments?.Status ?? "—")</span>
                 </div>
-                <p class="text-sm text-muted-foreground" data-testid="touch-note">
+                <p class="chatur-text-note text-muted-foreground" data-testid="touch-note">
                     A process reads and writes the project's own BRD, checklist and status documents, and puts nothing else in the folder. No file of Chatur's own appears in @(objProject?.Name ?? "the project").
                 </p>
             </CardContent>

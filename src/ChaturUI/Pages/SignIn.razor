@@ -8,7 +8,7 @@
         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold leading-8 text-primary-foreground">C</span>
         <CardTitle>Sign in to Chatur</CardTitle>
         <CardDescription data-testid="signin-subtitle">
-            <span class="whitespace-normal">This is your App Manager account — the same sign-in that carries your licence, your models and your projects.</span>
+            <span class="chatur-text-note whitespace-normal">This is your App Manager account — the same sign-in that carries your licence, your models and your projects.</span>
         </CardDescription>
     </CardHeader>
     <CardContent Class="flex flex-col gap-4">
@@ -64,11 +64,11 @@
             No account yet? <a class="text-primary" href="/register" data-testid="register-link">Create one</a>
         </div>
         <div class="flex flex-col gap-1.5 rounded-lg border bg-background p-3" data-testid="device-note">
-            <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span class="chatur-text-fine flex items-center gap-1.5 text-muted-foreground">
                 <LucideIcon Name="lock" Size="12" />
                 This machine — <span class="font-mono" data-testid="device-name">@objDeviceName</span>
             </span>
-            <span class="text-xs text-muted-foreground">
+            <span class="chatur-text-fine text-muted-foreground">
                 Chatur keeps the sign-in tokens in the Keychain on a Mac and in Credential Manager on Windows. They never land in a file beside your project, and they never reach a model.
             </span>
         </div>

@@ -76,10 +76,10 @@
                                 <LucideIcon Name="@StepIcon(vStep)" Class="@(vStep.State == ProcessStepState.Running ? "animate-spin" : null)" />
                             </Icon>
                             <Trailing>
-                                <Badge Variant="@StepVariant(vStep)" Class="rounded-full border-transparent" data-testid="@($"run-step-{vStep.Position}-state")">@StepStateText(vStep)</Badge>
+                                <Badge Variant="@StepVariant(vStep)" Class="h-5 rounded-full border-transparent px-[9px] py-0 chatur-text-fine" data-testid="@($"run-step-{vStep.Position}-state")">@StepStateText(vStep)</Badge>
                             </Trailing>
                             <ChildContent>
-                                <div class="whitespace-pre-wrap break-words text-xs text-muted-foreground" data-testid="@($"run-step-{vStep.Position}-result")">@ResultOf(vStep)</div>
+                                <div class="whitespace-pre-wrap break-words chatur-text-note text-muted-foreground" data-testid="@($"run-step-{vStep.Position}-result")">@ResultOf(vStep)</div>
                             </ChildContent>
                         </StepperItem>
                     }
@@ -309,10 +309,11 @@
                             <ul class="flex flex-col gap-1.5" data-testid="verdict-list">
                                 @foreach (var vVerdict in objVerdicts)
                                 {
-                                    <li class="flex items-start gap-2 text-sm" data-testid="@($"verdict-{vVerdict.RequirementId}")">
-                                        <span class="w-28 flex-none font-mono">@vVerdict.RequirementId</span>
+                                    @* At a phone's width the requirement and its verdict take one line and the remark the whole line under them; from 640 px the three sit side by side. *@
+                                    <li class="flex flex-wrap items-start gap-x-2 gap-y-1 text-sm" data-testid="@($"verdict-{vVerdict.RequirementId}")">
+                                        <span class="flex-none font-mono sm:w-28">@vVerdict.RequirementId</span>
                                         <Badge Variant="@VerdictVariant(vVerdict.Status)" Class="flex-none rounded-full border-transparent" data-testid="@($"verdict-{vVerdict.RequirementId}-status")">@vVerdict.Status</Badge>
-                                        <div class="flex min-w-0 flex-col gap-1">
+                                        <div class="flex min-w-0 basis-full flex-col gap-1 sm:flex-1 sm:basis-0">
                                             <span class="whitespace-pre-wrap break-words text-muted-foreground" data-testid="@($"verdict-{vVerdict.RequirementId}-remark")">@vVerdict.Remark</span>
                                             @if (vVerdict.Evidence is { } vEvidence)
                                             {

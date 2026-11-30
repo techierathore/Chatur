@@ -25,12 +25,15 @@ case "$DB" in
   *) echo "refusing to write to $DB: the seed only writes under tests/.artifacts/"; exit 1 ;;
 esac
 
-python3 - "$DB" <<'PY'
+python3 - "$DB" "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)" "$(dirname "${BASH_SOURCE[0]}")" <<'PY'
 import datetime, sqlite3, sys
+sys.path.insert(0, sys.argv[3])
+import _seedlib
 c = sqlite3.connect(sys.argv[1], timeout=20)
+_seedlib.ensure_artifact_selection(c, sys.argv[2])  # never seed a folder outside tests/.artifacts
 QUESTION = "The repos table on the coverage screen needs paging — 25 rows a page, keep the sort."
 
-project = c.execute("SELECT ProjectId FROM Project WHERE LastOpenedUtc IS NOT NULL ORDER BY LastOpenedUtc DESC LIMIT 1").fetchone()
+project = c.execute("SELECT CAST(Value AS INTEGER) FROM Setting WHERE Key = 'SelectedProjectId'").fetchone()  # the open project (ensure_artifact_selection made it one under tests/.artifacts)
 if not project:
     print("no project has been opened in this copy: open one first, the seed never invents a project")
     sys.exit(1)

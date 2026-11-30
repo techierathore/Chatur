@@ -36,13 +36,14 @@
             <CardHeader>
                 <CardTitle>Theme<span class="ml-2"><Badge Variant="BadgeVariant.Secondary" Class="rounded-full border-transparent" data-testid="theme-count">@objThemes.Count themes</Badge></span></CardTitle>
             </CardHeader>
-            <CardContent>
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="theme-cards">
+            @* Mockup: the card list is padded 12px 14px and lays out as auto-fit columns of at least 178px with a 10px gap. *@
+            <CardContent Class="px-3.5 py-3">
+                <div class="chatur-theme-grid" data-testid="theme-cards">
                     @foreach (var vTheme in objThemes)
                     {
                         var vIsCurrent = vTheme.Name == State.ThemeName;
                         <Button Variant="ButtonVariant.Outline"
-                                Class="@($"h-auto w-full flex-col items-start gap-2 p-3 text-left whitespace-normal {(vIsCurrent ? "border-primary bg-accent" : "")}")"
+                                Class="@($"h-auto w-full flex-col items-start gap-2 chatur-theme-card text-left whitespace-normal {(vIsCurrent ? "border-primary bg-accent" : "")}")"
                                 OnClick="() => ChooseAsync(vTheme.Name)"
                                 data-testid="@($"theme-{vTheme.Name}")">
                             <span class="flex w-full flex-wrap items-center gap-2">
@@ -54,7 +55,7 @@
                                 <span class="flex-1"></span>
                                 <LucideIcon Name="check" Size="16" Class="@(vIsCurrent ? "text-primary" : "text-primary opacity-0")" data-testid="@($"theme-{vTheme.Name}-tick")" />
                             </span>
-                            <span class="text-xs text-muted-foreground">@DescriptionOf(vTheme)</span>
+                            <span class="chatur-text-fine font-normal text-muted-foreground">@DescriptionOf(vTheme)</span>
                             <span class="flex gap-1" data-testid="@($"theme-{vTheme.Name}-swatches")">
                                 @foreach (var (vLabel, vColour) in SwatchColours(vTheme))
                                 {
@@ -165,7 +166,7 @@
                     <LucideIcon Name="file" Size="14" />
                     <span class="font-mono">Query.cs</span>
                 </div>
-                <CodeBlock Language="csharp" Code="public IReadOnlyList<Row> Take(int count) => &quot;rows&quot;;" />
+                <CodeBlock Language="csharp" Code="@PreviewCode" />
             </div>
 
             <div class="flex items-start gap-3" data-testid="preview-message">
@@ -177,7 +178,7 @@
                         Flow master
                         <span class="font-normal text-muted-foreground">Claude Sonnet 5</span>
                     </span>
-                    <span class="text-sm">This is how a message reads in the chosen theme. The accent, the quiet text and the code colours all come from the theme's own values.</span>
+                    <div class="text-sm">This is how a message reads in the chosen theme. The accent, the quiet text and the code colours all come from the theme's own values.</div>
                     <Badge As="div" Variant="BadgeVariant.Secondary" Class="h-6 w-fit gap-2 rounded-md border-transparent font-normal text-muted-foreground">
                         <LucideIcon Name="check" Size="13" Class="text-alert-success" />
                         a step, in the same theme

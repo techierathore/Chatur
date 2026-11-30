@@ -35,16 +35,19 @@ public sealed class BuildRunActions : IBuildRunActions
 
     private readonly IDbConnectionFactory objDb;
     private readonly IProcessLauncher objLauncher;
+    private readonly IBrowserActions? objBrowsers;
 
     /// <summary>
     /// Creates the action set.
     /// </summary>
     /// <param name="aDb">Opens connections to Chatur's own database.</param>
     /// <param name="aLauncher">Runs the actual build and run commands on this machine.</param>
-    public BuildRunActions(IDbConnectionFactory aDb, IProcessLauncher aLauncher)
+    /// <param name="aBrowsers">Opens a web project in the browser chosen for it (REQ-FN-556); without it the computer's default browser opens.</param>
+    public BuildRunActions(IDbConnectionFactory aDb, IProcessLauncher aLauncher, IBrowserActions? aBrowsers = null)
     {
         objDb = aDb;
         objLauncher = aLauncher;
+        objBrowsers = aBrowsers;
     }
 
     /// <inheritdoc />
@@ -104,8 +107,12 @@ public sealed class BuildRunActions : IBuildRunActions
             }
         }
 
+        // A web project is told by its project file, read from the folder its targets are relative to (REQ-UI-134).
+        var vRootFolder = string.IsNullOrEmpty(vProjectPath) ? null : File.Exists(vProjectPath) ? Path.GetDirectoryName(vProjectPath) : vProjectPath;
         return vRows
-            .Select(r => new RunTarget(r.RunTargetId, r.Name, r.Platform, IsAvailableOnThisMachine(r.Platform), SpecOf(r).Path.Replace('\\', '/'), SpecOf(r).Test))
+            .Select(r => new RunTarget(
+                r.RunTargetId, r.Name, r.Platform, IsAvailableOnThisMachine(r.Platform), SpecOf(r).Path.Replace('\\', '/'), SpecOf(r).Test,
+                !SpecOf(r).Test && vRootFolder is not null && IsWebProjectFile(Path.Combine(vRootFolder, SpecOf(r).Path))))
             .ToList();
     }
 
@@ -497,7 +504,7 @@ public sealed class BuildRunActions : IBuildRunActions
             return;
         }
 
-        await RunProgramAsync(vState, aGeneration, vProjectPath, vSpec, null, aCt).ConfigureAwait(false);
+        await RunProgramAsync(vState, aGeneration, aProjectId, vProjectPath, vSpec, null, aCt).ConfigureAwait(false);
         await MarkLastUsedAsync(aProjectId, aRunTargetId, aCt).ConfigureAwait(false);
     }
 
@@ -524,7 +531,7 @@ public sealed class BuildRunActions : IBuildRunActions
         {
             var (vProjectPath, vSpec) = await LoadTargetAsync(aProjectId, vTarget.RunTargetId, aCt).ConfigureAwait(false);
             var vName = Path.GetFileNameWithoutExtension(vSpec.Path);
-            vRuns.Add(RunProgramAsync(aState, aGeneration, vProjectPath, vSpec, vName, aCt));
+            vRuns.Add(RunProgramAsync(aState, aGeneration, aProjectId, vProjectPath, vSpec, vName, aCt));
         }
 
         aState.Publish(aGeneration, new OutputLine($"Starting {aTargets.Count} projects together: {string.Join(", ", aTargets.Select(t => Path.GetFileNameWithoutExtension(t.ProjectFile)))}", false));
@@ -537,7 +544,7 @@ public sealed class BuildRunActions : IBuildRunActions
     /// Runs one built project (or its tests) and shows its lines until it ends, its exit code always among them
     /// (REQ-UI-108). With a <paramref name="aTag"/> every line is shown as <c>[tag] line</c>, for several projects at once.
     /// </summary>
-    private async Task RunProgramAsync(RunState aState, int aGeneration, string aProjectPath, TargetSpec aSpec, string? aTag, CancellationToken aCt)
+    private async Task RunProgramAsync(RunState aState, int aGeneration, int aProjectId, string aProjectPath, TargetSpec aSpec, string? aTag, CancellationToken aCt)
     {
         var vFullPath = Path.Combine(aProjectPath, aSpec.Path);
         var vPrefix = aTag is null ? string.Empty : $"[{aTag}] ";
@@ -571,7 +578,10 @@ public sealed class BuildRunActions : IBuildRunActions
                     {
                         var vAddress = LaunchSettings.BrowserAddress(vProfile, vListening);
                         aState.Publish(aGeneration, new OutputLine($"{vPrefix}Opening {vAddress} in the browser", false));
-                        _ = objLauncher.OpenBrowserAsync(vAddress, CancellationToken.None);
+                        // The browser chosen for this project opens it; the computer's default when none is chosen (REQ-FN-556).
+                        _ = objBrowsers is null
+                            ? objLauncher.OpenBrowserAsync(vAddress, CancellationToken.None)
+                            : objBrowsers.OpenAsync(aProjectId, vAddress, CancellationToken.None);
                     }
                 },
                 aState.LinkedToken(aCt)).ConfigureAwait(false);

@@ -78,7 +78,7 @@
     <AuthGate>
         <div class="flex flex-1 overflow-hidden">
             @* [fix 2026-09-23] hidden below 640px; the Sheet above stands in for it there. *@
-            <nav class="hidden w-56 flex-none flex-col gap-1 overflow-auto border-r bg-card p-2 sm:flex" data-testid="subnav">
+            <nav class="hidden chatur-subnav flex-none flex-col gap-1 overflow-auto border-r bg-card p-2 sm:flex" data-testid="subnav">
                 @* [REQ-FN-313 mockup parity] The mockups' group headings: This project, Chatur, Your account. *@
                 @foreach (var (vHeading, vItems) in SecondaryNavigation.Groups)
                 {
@@ -94,7 +94,7 @@
                     }
                 }
             </nav>
-            <div class="flex-1 overflow-auto p-6" data-testid="page">
+            <div class="flex-1 overflow-auto px-6 py-5" data-testid="page">
                 @Body
             </div>
         </div>

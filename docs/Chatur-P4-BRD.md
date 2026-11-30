@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-The first three phases make Chatur good enough for the owner. This one makes it something another developer can be given. Feedback, issues, licences and feature control go through App Manager, which already does all four, and role and rule data is synced between machines through it rather than carried in a file. Chatur's verifier gains the thing its own build needed all along: it drives the windows of the Mac and Windows applications it has built, so a native head is checked the way a web page already is. The owner, by now working on many projects at once, gets one view across all of them and the ability to work in separate working copies so two runs never fight over the same files. Chatur's actions are offered to other tools, so something outside can start a process. And the installers are signed, which is what turns a download the owner trusts into one a stranger can. BRD-235 to BRD-246 hold the owner's evening test of 21 Nov 2026, BRD-247 to BRD-252 the owner's test of 22 Nov 2026 from the Start menu, BRD-253 to BRD-275 the owner's request that evening, BRD-287 to BRD-298 that of 27 Nov.
+The first three phases make Chatur good enough for the owner. This one makes it something another developer can be given. Feedback, issues, licences and feature control go through App Manager, which already does all four, and role and rule data is synced between machines through it rather than carried in a file. Chatur's verifier gains the thing its own build needed all along: it drives the windows of the Mac and Windows applications it has built, so a native head is checked the way a web page already is. The owner, by now on many projects, gets one view across all of them and separate working copies, so two runs never fight over files. Chatur's actions are offered to other tools, so something outside can start a process. And the installers are signed, which is what turns a download the owner trusts into one a stranger can. BRD-235 to BRD-246 hold the owner's evening test of 21 Nov 2026, BRD-247 to BRD-252 the owner's test of 22 Nov 2026 from the Start menu, BRD-253 to BRD-275 the owner's request that evening, BRD-287 to BRD-298 that of 27 Nov, BRD-299 to BRD-302 that of 30 Nov.
 
 ## 2. Screens and flow
 
@@ -242,6 +242,19 @@ Added 2026-11-27 from the owner's request of that morning. Both Measurements scr
 - **BRD-296** — Comparisons and marks are kept in docs/metrics in TfLens's shape and open again. *Screen:* Compare models · *Mockup:* [mockup](mockups/compare-models.html)
   - *Acceptance:* When a comparison ends or a mark changes on Compare models, then runs.jsonl holds one compare-models record per model with the mark, and the comparison opens again.
 
+### A choice of browser for web projects (owner, 30 Nov 2026)
+
+Added 2026-11-30 from the owner's request: "A choice of browser for web projects, as Visual Studio has. Beside Run, a list of the browsers installed on this computer, and 'Browse with…' to pick one and to set the default. Run opens the web project in the chosen browser. The choice is kept per project." It shows only while the project to run is a web project. The list always starts with "Default browser" (whatever the computer opens web addresses with), then each browser found installed: on the Mac the applications in /Applications and ~/Applications that open both web addresses and web pages, as macOS itself decides what may be a default browser, on Windows the browsers registered under Start menu internet. The choice is kept for each project, like the project to run.
+
+- **BRD-299** — A list of the installed browsers beside Run, for a web project. *Screen:* Workbench · *Mockup:* [mockup](mockups/main.html)
+  - *Acceptance:* When the project to run is a web project on Workbench, then a list beside Run shows Default browser first, then each installed browser, the chosen one ticked.
+- **BRD-300** — Browse with… picks a browser and sets it as the default for the project. *Screen:* Workbench · *Mockup:* [mockup](mockups/main.html)
+  - *Acceptance:* When the person chooses Browse with…, picks a browser and presses Set as default on Workbench, then the list beside Run shows that browser ticked.
+- **BRD-301** — Run opens the web project in the chosen browser. *Screen:* Workbench · *Mockup:* [mockup](mockups/main.html)
+  - *Acceptance:* When the person presses Run on a web project on Workbench, then its address opens in the browser chosen for the project, else the default browser.
+- **BRD-302** — The browser chosen is kept for each project. *Screen:* Workbench · *Mockup:* [mockup](mockups/main.html)
+  - *Acceptance:* When the person reopens Chatur or the project on Workbench, then the browser list shows the browser chosen for it, or Default browser if that one is gone.
+
 ## 4. Non-functional requirements
 
 | Id | Area | Requirement | Measure |
@@ -263,12 +276,13 @@ Added 2026-11-27 from the owner's request of that morning. Both Measurements scr
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-11-29.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
+**Snapshot as of 2026-11-30.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
 | Feedback and issues | 4 | 4 | 0 | Done |
 | Licence | 4 | 4 | 0 | Done |
+<<<<<<< Updated upstream
 | All projects | 4 | 0 | 4 | In progress |
 | Worktrees | 3 | 3 | 0 | Done |
 | Integrations | 4 | 4 | 0 | Done |
@@ -278,6 +292,17 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Measurements across projects | 1 | 1 | 0 | Done |
 | Settings | 1 | 1 | 0 | Done |
 | Workbench | 18 | 1 | 17 | Partial |
+=======
+| All projects | 4 | 4 | 0 | Done |
+| Worktrees | 3 | 3 | 0 | Done |
+| Integrations | 4 | 4 | 0 | Done |
+| The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 7 | 5 | Partial |
+| The owner's test of 22 Nov (Start, Workbench) | 6 | 5 | 1 | Partial |
+| Measurements | 11 | 10 | 1 | Partial |
+| Measurements across projects | 1 | 1 | 0 | Done |
+| Settings | 1 | 0 | 1 | In progress |
+| Workbench | 22 | 20 | 2 | Partial |
+>>>>>>> Stashed changes
 | Non-functional | 9 | 9 | 0 | Done |
 | Compare models | 6 | 6 | 0 | Done |
 
