@@ -115,7 +115,17 @@ export function removeProjectsUnder(aFolder: string, aDbFile?: string): number {
       vDb.close();
     }
   }
-  rmSync(vFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 1_000 });
+  // Node retries EBUSY/EPERM itself but not EACCES, which is what a Windows file held for a moment (the app closing the
+  // project, a scan of new files) reads as from WSL: the folder is tried again for up to 30 s (Windows run, 30 Nov 2026).
+  for (let vTry = 1; ; vTry++) {
+    try {
+      rmSync(vFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 1_000 });
+      break;
+    } catch (aError) {
+      if (vTry >= 10 || (aError as NodeJS.ErrnoException).code !== 'EACCES') throw aError;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3_000);
+    }
+  }
   return vCount;
 }
 
@@ -261,4 +271,39 @@ function windowsAcl(aFolder: string, aArgs: string[]): void {
 export function outsideAnyRepository(aFolder: string): void {
   mkdirSync(aFolder, { recursive: true });
   writeFileSync(path.join(aFolder, '.git'), 'gitdir: ./no-repository-here\n');
+}
+
+/**
+ * Windows only (from WSL): the processes that hold any file under a folder, by Windows' Restart Manager, as
+ * "name (id): file". Used when a test's cleanup cannot delete a folder, so the report names the holder instead of only
+ * "EACCES" (REQ-FN-308 cleanup, Windows run of 30 Nov 2026). Empty when nothing holds a file or the host is not Windows.
+ */
+export function whoHolds(aFolder: string): string[] {
+  if (!existsSync('/mnt/c/Windows') || !existsSync(aFolder)) return [];
+  const vWin = path.resolve(aFolder).replace(/^\/mnt\/([a-z])\//, (_m, aDrive: string) => `${aDrive.toUpperCase()}:\\`).replace(/\//g, '\\');
+  const vScript = `
+$src = @'
+using System; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class RmHolders {
+  [StructLayout(LayoutKind.Sequential)] struct UNIQUE_PROCESS { public int dwProcessId; public System.Runtime.InteropServices.ComTypes.FILETIME ProcessStartTime; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct RM_PROCESS_INFO { public UNIQUE_PROCESS Process; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string strAppName; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string strServiceShortName; public int ApplicationType; public uint AppStatus; public uint TSSessionId; [MarshalAs(UnmanagedType.Bool)] public bool bRestartable; }
+  [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmStartSession(out uint h, int f, string k);
+  [DllImport("rstrtmgr.dll")] static extern int RmEndSession(uint h);
+  [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)] static extern int RmRegisterResources(uint h, uint n, string[] f, uint a, UNIQUE_PROCESS[] p, uint s, string[] sv);
+  [DllImport("rstrtmgr.dll")] static extern int RmGetList(uint h, out uint need, ref uint n, [In, Out] RM_PROCESS_INFO[] info, ref uint reasons);
+  public static List<string> Of(string file) {
+    var r = new List<string>(); uint h; if (RmStartSession(out h, 0, Guid.NewGuid().ToString()) != 0) return r;
+    try { if (RmRegisterResources(h, 1, new[] { file }, 0, null, 0, null) != 0) return r;
+      uint need = 0, n = 0, why = 0; RmGetList(h, out need, ref n, null, ref why); if (need == 0) return r;
+      var info = new RM_PROCESS_INFO[need]; n = need; if (RmGetList(h, out need, ref n, info, ref why) != 0) return r;
+      for (int i = 0; i < n; i++) r.Add(info[i].strAppName + " (" + info[i].Process.dwProcessId + ")");
+    } finally { RmEndSession(h); } return r; } }
+'@
+Add-Type -TypeDefinition $src
+Get-ChildItem -LiteralPath '${vWin.replace(/'/g, "''")}' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { foreach ($who in [RmHolders]::Of($_.FullName)) { "$who: $($_.FullName)" } }`;
+  try {
+    return execFileSync('powershell.exe', ['-NoProfile', '-Command', vScript], { encoding: 'utf8', timeout: 120_000 }).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
 }

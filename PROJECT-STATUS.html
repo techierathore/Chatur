@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>Chatur — Status</h1>
-    <div class="sub">Last rendered: 2026-11-30</div>
+    <div class="sub">Last rendered: 2026-12-01</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,7 +121,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>Chatur — Status</h1>
-    <div class="subtitle">Rendered 2026-11-30 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-01 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
       <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">/TechieFlow:agents:flow-master *build-phase Chatur</div>
@@ -142,39 +142,25 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
     </div>
 <hr>
 <p>project: Chatur
-<<<<<<< Updated upstream
-last_updated: 2026-11-29
+last_updated: 2026-12-01
 current_phase: Phase 3 of 4 (End to end and unattended) · Build — 1 not built, 74 to fix, 19 of 94 verified
-=======
-last_updated: 2026-11-30
-current_phase: Phase 1 of 4 (Workbench) · Build — 3 not built, 11 to fix, 64 of 96 verified, 2 not applicable
->>>>>>> Stashed changes
 last_verified_build: PASS
-last_verified_date: 2026-11-30
+last_verified_date: 2026-12-01
 ---</p>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<<<<<<< Updated upstream
-<p>Phase 3 of 4 (End to end and unattended). On 29 Nov every phase was verified on Windows (WSL web harness and the Windows app on port 9243). Unit tests pass. Verified: phase 1 46 of 96, phase 2 0 of 23, phase 3 19 of 94, phase 4 48 of 83. Most rows that are not Verified pass every acceptance test and fail only the menu check's misreading of Ctrl+Shift+R (TF-055). Each row carries a "Windows 29 Nov:" note.</p>
-=======
-<p>Phase 1 of 4 (Workbench): every phase was verified on the Mac on 30 Nov. Unit tests 166 of 166. Phase 1: 64 of 96 Verified; phase 2: 23 of 23; phase 3: 82 of 94; phase 4: 77 of 87. No test failed. Most open rows are unmeasured: their Windows-only test skips here. The browser choice is built. The Mac app is installed; the owner's test passed 24 of 25 on real data, with Save as zip failing.</p>
->>>>>>> Stashed changes
+<p>Phase 3 of 4 (End to end and unattended). Every phase was verified on Windows on 30 Nov night: 125 of 300 rows Verified (phase 1 54, phase 2 0, phase 3 19, phase 4 52). Unit tests pass. 168 open rows pass every test and fail only TF-055's misread of "Stop Ctrl+Shift+R" or the Mac-only Homebrew note. The installed Windows app is the current code; browser choice and Save as zip pass on it.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>/TechieFlow:agents:flow-master *build-phase Chatur</code></pre>
 <p>OpenCode:</p>
 <pre><code>/flow-master *build-phase Chatur</code></pre>
-<<<<<<< Updated upstream
-<p>Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-061, REQ-UI-055, REQ-FN-062, REQ-UI-056, REQ-FN-063, REQ-FN-064 …; after this build, 1 built rows of other phases wait for a verify — phase 1: 1 (REQ-FN-012); working docs/Chatur-P3-Checklist.md.</p>
-=======
-<p>Why: 3 rows are not built yet: REQ-FN-002, REQ-FN-007, REQ-UI-037; 11 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-040, REQ-FN-041, REQ-FN-042, REQ-FN-043, REQ-UI-035, REQ-UI-036 …; after this build, 1 built rows of other phases wait for a verify — phase 4: 1 (REQ-NFR-012); working docs/Chatur-Checklist.md.</p>
->>>>>>> Stashed changes
+<p>Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-061, REQ-UI-055, REQ-FN-062, REQ-UI-056, REQ-FN-063, REQ-FN-064 …; working docs/Chatur-P3-Checklist.md.</p>
 <h2 id="open-requirements">Open requirements<a class="anchor-link" href="#open-requirements">#</a></h2>
 <table>
 <thead><tr><th>Status</th><th>Count</th></tr></thead>
 <tbody>
 <tr><td>Not Started</td><td>0</td></tr>
 <tr><td>In Progress</td><td>0</td></tr>
-<<<<<<< Updated upstream
 <tr><td>Implemented</td><td>0</td></tr>
 <tr><td>Needs re-verify</td><td>74</td></tr>
 <tr><td>Blocked</td><td>0</td></tr>
@@ -195,69 +181,23 @@ last_verified_date: 2026-11-30
 <li>[ ] REQ-FN-065 — A stall or a crash is survived (Needs re-verify)
 </li>
 <li>[ ] REQ-FN-066 — Never complete while work is open (Needs re-verify)
-=======
-<tr><td>Implemented</td><td>13</td></tr>
-<tr><td>Needs re-verify</td><td>16</td></tr>
-<tr><td>Blocked</td><td>0</td></tr>
-<tr><td>FAIL</td><td>3</td></tr>
-</tbody>
-</table>
-<ul>
-<li>[ ] REQ-FN-002 — The installation names its device (FAIL)
-</li>
-<li>[ ] REQ-FN-007 — What the selected project is (FAIL)
-</li>
-<li>[ ] REQ-UI-037 — Choose how Chatur looks (FAIL)
-</li>
-<li>[ ] REQ-FN-001 — The password never leaves the machine as text (Implemented)
->>>>>>> Stashed changes
 </li>
 <li>[ ] REQ-FN-067 — Queue a run (Needs re-verify)
 </li>
-<<<<<<< Updated upstream
 <li>[ ] REQ-FN-068 — Pause and start again (Needs re-verify)
 </li>
 <li>[ ] REQ-FN-069 — Take one out (Needs re-verify)
 </li>
 <li>(65 more open rows in docs/Chatur-P3-Checklist.md)
-=======
-<li>[ ] REQ-FN-012 — Homebrew tools are found on a Mac (Implemented)
-</li>
-<li>[ ] REQ-FN-014 — Connect a source with a pasted key (Implemented)
-</li>
-<li>[ ] REQ-FN-015 — Connect a local model (Implemented)
-</li>
-<li>[ ] REQ-FN-016 — Sign in to a ChatGPT subscription (Implemented)
-</li>
-<li>[ ] REQ-FN-017 — Secrets go to the machine's own store (Implemented)
-</li>
-<li>(22 more open rows in docs/Chatur-Checklist.md)
->>>>>>> Stashed changes
 </li>
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<<<<<<< Updated upstream
-<li>TF-055: on Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R", so every screen with the menu bar fails render although the acceptance tests pass. Prerequisites' Mac-only Homebrew note fails the same way.
+<li>TF-055: on Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"; 163 rows fail render on it alone, their tests passing. The framework copy here is still the one from 28 Nov.
 </li>
-<li>Tests written for one machine: screen-walk-fixes.spec.ts passes only on a stand-in App Manager harness; installed-owner-test.spec.ts needs port 9243 free; the installed Windows app is build 1819228, older than the code.
+<li>Prerequisites' Mac-only Homebrew note (path-note) fails render on Windows for 5 rows; the check has no way to mark a control as one platform's.
 </li>
-<li>REQ-FN-040, REQ-FN-041, REQ-FN-042: the browser tests still read the record format from before 26 Nov (fail on Windows too).
-</li>
-<li>REQ-UI-073: at 390 px the View ▸ Zoom list ends 6 px past its 8 px margin.
-</li>
-<li>Process run has no seed that keeps an estimate, so its "run against estimate" panel cannot be graded.
-=======
-<li>Windows-only tests skip on this Mac, so their rows read "not measured" until tonight's Windows run.
-</li>
-<li>REQ-FN-314 Save as zip failed twice in the owner's test on real data, then worked after a restart; cause unknown. The dialog now names the error.
-</li>
-<li>Mockup parity on test data: Measurements "refused" draws neutral, not warning (TF-057); Repository and the estimate screen show one icon the mockup lacks.
-</li>
-<li>TR-025: the View ▸ Zoom list runs past the window at 390 px (TrBlazeUI).
-</li>
-<li>REQ-UI-113: one Routing list option wraps in its 256 px.
->>>>>>> Stashed changes
+<li>TR-025: at 390 px the View ▸ Zoom list sits 3.4 px from the window edge instead of 8 (REQ-UI-073).
 </li>
 <li>REQ-UI-130 needs a real OpenRouter or DeepSeek key.
 </li>
@@ -269,26 +209,18 @@ last_verified_date: 2026-11-30
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-11-26</td><td>handoff-phase</td><td>94/94 Verified; ready for the owner's test</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-11-27</td><td>build-phase</td><td>94/94 Verified; 18 of 19 new and reopened rows Verified across phases 1, 2, 4</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-28</td><td>build-phase</td><td>88/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-29</td><td>*verify all Chatur --phase all</td><td>59/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
-<<<<<<< Updated upstream
 <tr><td>2026-11-29</td><td>*verify all Chatur --phase all</td><td>19/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
-=======
 <tr><td>2026-11-30</td><td>build-phase</td><td>64/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
->>>>>>> Stashed changes
+<tr><td>2026-12-01</td><td>triage-and-fix</td><td>19/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
 <ul>
 <li>AppManager: 1 open · 1 closed — docs/Chatur-AppManager-Feedback.md
 </li>
-<<<<<<< Updated upstream
-<li>TechieFlow: 3 open · 19 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
-=======
-<li>TechieFlow: 6 open · 18 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
->>>>>>> Stashed changes
+<li>TechieFlow: 6 open · 19 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
 </li>
 <li>TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
 </li>

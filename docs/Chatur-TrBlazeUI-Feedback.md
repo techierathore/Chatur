@@ -346,18 +346,15 @@ entry below carries the control that now does the job and the Chatur requirement
 
 ### TR-025 — At 390px the pulled-back submenu sits 3.5 px inside the window, not 8 px, when its items wrap
 
-- **Status:** open. Filed 2026-11-13.
-- **Blocks:** no — the list is inside the window and every item can be clicked; only the 8 px margin is 4.1 px short.
-- **Reproduced again 2026-11-30 (TrBlazeUI 2.2.8), now with no wrapping at all: View ▸ Zoom ▸.** Web harness at 390×800, test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` (`tests/verify/workbench-menus.spec.ts`): `Expected: <= 382.5, Received: 386.640625`. Measured: the View list is x 68.6 to 260.6 (the menus sit on the second row since 28 Nov), the Zoom list is 128 px wide and has x 258.6 to 386.6, so 3.4 px inside the window. It cannot go left (it would start at about −59), so it stays right, and it is not pulled back because its right edge is still inside the window; the margin is not part of the "does it fit" test. Same 3.4 to 3.5 px as the first report of this entry, so the wrapped names were not the cause. No Chatur workaround (no `max-w`, no narrower menu to dodge it): the feature waits on the library, as the project rule says.
-- **Re-checked 2026-11-29 (TrBlazeUI 2.2.8), still open — not reproduced, not proven fixed.** The six repro names plus one long name that wraps were opened through File ▸ Open a folder on the web harness; at 390×800 File ▸ Recent projects ▸ sat at x 194, right edge 323.1 (limit 382.5), test `TR-025 at 390px File ▸ Recent projects ▸ with a name that wraps stays 8 px inside the window` (tests/verify/screen-walk-fixes.spec.ts) PASS. But since 29 Nov the menu bar puts the menus on a second row below 640 px, so File sits at the left edge and the list has room on its right: the "room on neither side" placement this entry is about no longer happens in Chatur. The original test in workbench-menus.spec.ts was not run here (its fixture is built with git).
+- **Status:** open. Filed 2026-11-13. Reproduced on TrBlazeUI 2.2.8 on the Mac (30 Nov) and on Windows (30 Nov night, WSL web harness, run alone and in the full suite).
 - **Severity:** minor
-- **Blocks:** no — the list stays inside the window and every item can be clicked; only the 8 px margin TR-024's fix promises is short by 4.5 px.
-- **Repro:** TrBlazeUI 2.2.3, Chatur's main window at 390×800, File ▸ Recent projects ▸ with the recent names WbAFilesApp, workbench-b, Fixture, ReportRealApp, reportspec-proj, SetEstFixture (one wraps to two lines). Test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` in `tests/verify/workbench-menus.spec.ts`.
-- **Expected:** the list's right edge at most 382 (390 − 8), as on 2026-11-10 with shorter names.
-- **Actual:** `right edge at most 382 (390 - 8)` — `Expected: <= 382.5, Received: 385.953125`. [Likely] the list is placed from its width before a long item wraps, and the wrapped list is a little wider than the width it was placed with.
+- **Blocks:** no — the list stays inside the window and every item can be clicked; only the 8 px margin TR-024's fix promises is about 4.5 px short.
+- **Repro:** Chatur's main window at 390×800, View ▸ Zoom ▸. Test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` in `tests/verify/workbench-menus.spec.ts`. First seen on 2.2.3 with File ▸ Recent projects ▸ and a recent name that wraps.
+- **Expected:** the list's right edge at most 382 (390 − 8).
+- **Actual:** `Expected: <= 382.5, Received: 386.640625`. The View list is x 68.6 to 260.6; the 128 px Zoom list is x 258.6 to 386.6. It cannot open to the left (it would start near −59), and it is not pulled back because its right edge is still inside the window: the margin is not part of the "does it fit" test. Wrapping is not the cause (no item wraps here). File ▸ Recent projects ▸ itself no longer shows it since the menus moved to a second row (screen-walk-fixes.spec.ts, PASS 29 Nov).
 - **Encountered in:** `*triage-and-fix Chatur`, 2026-11-13, phase 3 verify
-- **Workaround:** none in the app.
-- **Suggested fix:** place the list after its items have laid out at the capped width (or measure again after wrapping), so the 8 px margin holds whatever the names are.
+- **Workaround:** none in the app (no `max-w`, no narrower menu to dodge it); REQ-UI-073 stays FAIL on this entry alone.
+- **Suggested fix:** count the 8 px margin in the "does it fit" test, and measure again after the items lay out, so the margin holds whatever the names are.
 
 ### TR-026 — A Select's list can never be wider than its button, so long options wrap in a narrow picker
 

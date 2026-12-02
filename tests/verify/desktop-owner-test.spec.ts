@@ -7,7 +7,7 @@ import { test, expect, chromium, Browser, Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
 import { credentials } from './support/auth';
-import { removeProjectsUnder } from './support/cleanup';
+import { removeProjectsUnder, whoHolds } from './support/cleanup';
 
 const windowsPath = (aPath: string): string =>
   aPath.replace(/^\/mnt\/([a-z])\//, (_m, aDrive: string) => `${aDrive.toUpperCase()}:\\`).replace(/\//g, '\\');
@@ -70,8 +70,21 @@ test.beforeAll(async () => {
 // (BRD-249, BRD-241, BRD-250). The folder lives under this test project's bin folder, beside shadows of Chatur's own
 // build settings, and goes with its projects when the run ends.
 
-test.afterAll(() => {
-  removeProjectsUnder(NEW_ROOT);
+test.afterAll(async () => {
+  // As a person does before deleting a project's folder: close it in Chatur first (File > Close). Then the folder goes;
+  // when it cannot, the error names the processes that hold its files (Windows' Restart Manager), not only "EACCES"
+  // (Windows run, 30 Nov 2026: REQ-FN-308's cleanup failed with the project still open).
+  const vMain = views().find((aPage) => new URL(aPage.url()).pathname === '/');
+  if (vMain) {
+    await choose(vMain, 'menu-file', 'menu-file-close').catch(() => undefined);
+    await expect.poll(() => views().some((aPage) => /^\/start/.test(new URL(aPage.url()).pathname)), { timeout: 30_000 }).toBe(true).catch(() => undefined);
+  }
+  try {
+    removeProjectsUnder(NEW_ROOT);
+  } catch (aError) {
+    const vHolders = whoHolds(NEW_ROOT);
+    throw new Error(`${(aError as Error).message}; held by: ${vHolders.length ? vHolders.slice(0, 20).join(' | ') : 'no process holds a file (a folder handle, or a lock already gone)'}`);
+  }
 });
 
 /** Opens a folder in the main window through File > Open a folder. */

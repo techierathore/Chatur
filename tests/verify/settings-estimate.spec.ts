@@ -268,10 +268,16 @@ test('REQ-FN-112 moving build to tier 2 on Settings Routing changes fixture F5 b
     // visit to Processes never saw Start: REQ-FN-112, 2026-11-30 fix cycle 1), press it, and wait for "stopped".
     // While the run is busy with the step handed to the agent, the page's Stop is disabled and the handed step's own Stop
     // (the same question) is the one to press.
+    // Where the dead provider is refused at once (Windows, WSL), the run has already stopped itself on step 1 ("check
+    // failed") before Stop is drawn; where it hangs (a Mac's 127.0.0.2), Stop is pressed. Either way the run ends stopped
+    // (Windows run, 30 Nov 2026).
     const vStopAny = page.getByTestId('stop-run').and(page.locator(':enabled')).or(page.getByTestId('handed-step-stop').and(page.locator(':enabled')));
-    await expect(vStopAny.first()).toBeVisible({ timeout: 30_000 });
-    await vStopAny.first().click();
-    await page.getByTestId('stop-run-confirm').click();
+    const vStoppedAlready = page.getByTestId('run-state').filter({ hasText: 'stopped' });
+    await expect(vStopAny.first().or(vStoppedAlready)).toBeVisible({ timeout: 30_000 });
+    if (!(await vStoppedAlready.isVisible())) {
+      await vStopAny.first().click();
+      await page.getByTestId('stop-run-confirm').click();
+    }
     await expect(page.getByTestId('run-state')).toContainText('stopped', { timeout: 30_000 });
 
     // Move build to tier 2 on Routing; no restart.
