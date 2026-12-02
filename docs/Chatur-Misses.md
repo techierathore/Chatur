@@ -3,17 +3,78 @@
 | | |
 |---|---|
 | App | Chatur |
-<<<<<<< Updated upstream
-| Count | 1110 logged: 280 open, 830 fixed, 0 will not fix |
+| Count | 1178 logged: 327 open, 851 fixed, 0 will not fix |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-11-29 |
+| Updated | 2026-11-30 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
-## Open (280)
+## Open (327)
 
 | Miss | Found | Whose gap | What went wrong |
 |---|---|---|---|
+| MISS-Chatur-20261130-68 (REQ-UI-136) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-67 (REQ-FN-556) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-66 (REQ-UI-135) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-65 (REQ-UI-134) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-64 (REQ-FN-312) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-63 (REQ-FN-009) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-62 (REQ-FN-007) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-61 (REQ-UI-113) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-59 (REQ-FN-324) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-58 (REQ-UI-121) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-57 (REQ-FN-305) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-56 (REQ-FN-116) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-55 (REQ-UI-090) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-54 (REQ-FN-114) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-53 (REQ-FN-113) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-51 (REQ-FN-111) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-50 (REQ-FN-110) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-49 (REQ-FN-109) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-48 (REQ-UI-086) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-47 (REQ-FN-108) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-46 (REQ-FN-107) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-45 (REQ-UI-083) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-43 (REQ-FN-105) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-42 (REQ-FN-103) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-41 (REQ-FN-099) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-40 (REQ-FN-098) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-39 (REQ-FN-097) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-38 (REQ-FN-102) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-37 (REQ-FN-101) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-36 (REQ-FN-096) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-35 (REQ-FN-095) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-34 (REQ-FN-094) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-33 (REQ-FN-093) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-32 (REQ-FN-092) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-31 (REQ-FN-100) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-30 (REQ-FN-090) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-29 (REQ-FN-088) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-28 (REQ-FN-087) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-27 (REQ-FN-086) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-26 (REQ-FN-085) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-25 (REQ-FN-084) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-24 (REQ-UI-075) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-23 (REQ-FN-055) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-22 (REQ-UI-048) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-21 (REQ-FN-054) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-20 (REQ-UI-047) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-19 (REQ-FN-053) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-18 (REQ-FN-052) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-17 (REQ-FN-051) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-16 (REQ-FN-050) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-15 (REQ-UI-046) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-14 (REQ-UI-045) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-13 (REQ-FN-049) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-12 (REQ-FN-047) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-11 (REQ-UI-044) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-10 (REQ-UI-043) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-09 (REQ-UI-042) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-07 (REQ-UI-035) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-06 (REQ-FN-043) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-04 (REQ-FN-041) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-02 (REQ-FN-024) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261130-01 (REQ-FN-007) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-99 (REQ-FN-304) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-98 (REQ-UI-101) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-97 (REQ-UI-096) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
@@ -88,9 +149,7 @@
 | MISS-Chatur-20261129-28 (REQ-UI-041) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-27 (REQ-FN-044) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-26 (REQ-UI-039) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261129-25 (REQ-FN-042) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261129-24 (REQ-FN-041) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261129-23 (REQ-FN-040) | 2026-11-29 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261129-22 (REQ-FN-036) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-21 (REQ-FN-035) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-20 (REQ-FN-034) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
@@ -148,78 +207,6 @@
 | MISS-Chatur-20261129-03 (REQ-FN-008) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-02 (REQ-FN-007) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261129-01 (REQ-UI-008) | 2026-11-29 by gate | not sorted | no sentence recorded (regression, src) |
-=======
-| Count | 1037 logged: 206 open, 831 fixed, 0 will not fix |
-| Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-11-30 |
-
-**Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
-
-## Open (206)
-
-| Miss | Found | Whose gap | What went wrong |
-|---|---|---|---|
-| MISS-Chatur-20261130-61 (REQ-UI-113) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-59 (REQ-FN-324) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-58 (REQ-UI-121) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-57 (REQ-FN-305) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-56 (REQ-FN-116) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-55 (REQ-UI-090) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-54 (REQ-FN-114) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-53 (REQ-FN-113) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-52 (REQ-FN-112) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-51 (REQ-FN-111) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-50 (REQ-FN-110) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-49 (REQ-FN-109) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-48 (REQ-UI-086) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-47 (REQ-FN-108) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-46 (REQ-FN-107) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-45 (REQ-UI-083) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-44 (REQ-NFR-010) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-43 (REQ-FN-105) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-42 (REQ-FN-103) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-41 (REQ-FN-099) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-40 (REQ-FN-098) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-39 (REQ-FN-097) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-38 (REQ-FN-102) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-37 (REQ-FN-101) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-36 (REQ-FN-096) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-35 (REQ-FN-095) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-34 (REQ-FN-094) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-33 (REQ-FN-093) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-32 (REQ-FN-092) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-31 (REQ-FN-100) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-30 (REQ-FN-090) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-29 (REQ-FN-088) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-28 (REQ-FN-087) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-27 (REQ-FN-086) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-26 (REQ-FN-085) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-25 (REQ-FN-084) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-24 (REQ-UI-075) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-23 (REQ-FN-055) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-22 (REQ-UI-048) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-21 (REQ-FN-054) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-20 (REQ-UI-047) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-19 (REQ-FN-053) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-18 (REQ-FN-052) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-17 (REQ-FN-051) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-16 (REQ-FN-050) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-15 (REQ-UI-046) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-14 (REQ-UI-045) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-13 (REQ-FN-049) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-12 (REQ-FN-047) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-11 (REQ-UI-044) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-10 (REQ-UI-043) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-09 (REQ-UI-042) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-08 (REQ-UI-036) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-07 (REQ-UI-035) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-06 (REQ-FN-043) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-05 (REQ-FN-042) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-04 (REQ-FN-041) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-03 (REQ-FN-040) | 2026-11-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261130-02 (REQ-FN-024) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261130-01 (REQ-FN-007) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
->>>>>>> Stashed changes
 | MISS-Chatur-20261128-68 (REQ-FN-324) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-67 (REQ-UI-121) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-66 (REQ-FN-307) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
@@ -238,7 +225,6 @@
 | MISS-Chatur-20261128-53 (REQ-UI-092) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-52 (REQ-FN-116) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-51 (REQ-FN-114) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261128-50 (REQ-FN-112) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-49 (REQ-FN-111) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-48 (REQ-FN-110) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-47 (REQ-FN-109) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
@@ -257,12 +243,9 @@
 | MISS-Chatur-20261128-34 (REQ-UI-044) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-33 (REQ-UI-043) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-32 (REQ-UI-042) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261128-31 (REQ-UI-036) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-30 (REQ-UI-035) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-29 (REQ-FN-043) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261128-28 (REQ-FN-042) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-27 (REQ-FN-041) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261128-26 (REQ-FN-040) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-25 (REQ-UI-020) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-24 (REQ-UI-019) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-23 (REQ-FN-017) | 2026-11-28 by gate | not sorted | no sentence recorded (regression, src) |
@@ -280,7 +263,6 @@
 | MISS-Chatur-20261126-07 (REQ-FN-045) | 2026-11-26 by owner | the check was too weak | Two extra buttons beside Save (open in your own editor, open with the default application) were not asked for and defeat the purpose of Chatur as the editor: remove them wherever they appear, with their rows and tests |
 | MISS-Chatur-20261123-21 (REQ-NFR-013) | 2026-11-23 by owner | the check was too weak | Your owner's test 6 says 'Solution folder already reads EmptyOne' and passed, and I still got this |
 | MISS-Chatur-20261123-18 (REQ-UI-112) | 2026-11-23 by owner | the app's spec | The dialog's folder fields are confusing: with a folder open the folder was a field to type, and nothing showed the paths that would exist |
-| MISS-Chatur-20261123-01 (REQ-FN-313) | 2026-11-23 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261120-41 (REQ-UI-095) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261120-40 (REQ-UI-090) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261120-39 (REQ-UI-089) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
@@ -320,16 +302,9 @@
 | MISS-Chatur-20261118-11 (REQ-UI-054) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-10 (REQ-FN-058) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-09 (REQ-UI-053) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261118-08 (REQ-UI-038) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261118-07 (REQ-UI-037) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-06 (REQ-FN-023) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261118-05 (REQ-FN-021) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-04 (REQ-FN-020) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261118-03 (REQ-FN-019) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261118-02 (REQ-FN-018) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-01 (REQ-UI-018) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261113-07 (REQ-UI-038) | 2026-11-13 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261113-06 (REQ-UI-037) | 2026-11-13 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261022-38 | 2026-10-22 by agent-review | not sorted | OpenCode Go models stream reasoning_content before content and TechieRag drops those deltas, so each Go chat/completions model was probed with a one-line prompt; minimax-m3 was the first whose first delta carried content, and the test provider was switched to it. |
 | MISS-Chatur-20261021-38 (REQ-FN-002) | 2026-10-21 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261021-36 (REQ-FN-001) | 2026-10-21 by gate | not sorted | no sentence recorded (partial-implementation, src) |
@@ -345,7 +320,6 @@
 | MISS-Chatur-20261019-90 (REQ-FN-083) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-89 (REQ-FN-082) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-88 (REQ-FN-081) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
-| MISS-Chatur-20261019-87 (REQ-UI-068) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-86 (REQ-FN-080) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-85 (REQ-FN-079) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-84 (REQ-FN-078) | 2026-10-19 by gate | not sorted | no sentence recorded (partial-implementation, src) |
@@ -367,11 +341,22 @@
 | MISS-Chatur-20261002-02 | 2026-10-02 by agent-review | not sorted | The Start mockup draws four active Get started buttons, but the app keeps them disabled and no row says which is right. |
 | MISS-Chatur-20260930-36 (REQ-FN-012) | 2026-09-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 
-## Fixed (831)
+## Fixed (851)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
 | MISS-Chatur-20261130-60 (REQ-NFR-012) | 2026-11-30 by owner | 2026-11-30 by log-miss | the check was too weak | On the Mac the installed app drew a blank window after sign-in on the owner's real data: Chatur kept its files loose in ~/Library and the per-account folder accounts is macOS's protected ~/Library/Accounts. |
+| MISS-Chatur-20261130-52 (REQ-FN-112) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-44 (REQ-NFR-010) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-08 (REQ-UI-036) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-05 (REQ-FN-042) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261130-03 (REQ-FN-040) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-25 (REQ-FN-042) | 2026-11-29 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261129-23 (REQ-FN-040) | 2026-11-29 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261128-50 (REQ-FN-112) | 2026-11-28 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261128-31 (REQ-UI-036) | 2026-11-28 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261128-28 (REQ-FN-042) | 2026-11-28 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261128-26 (REQ-FN-040) | 2026-11-28 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261128-12 (REQ-FN-024) | 2026-11-28 by owner | 2026-11-28 by log-miss | the check was too weak | A brand-new account's chat said Continuing after Analyst's last session |
 | MISS-Chatur-20261128-11 (REQ-UI-037) | 2026-11-28 by owner | 2026-11-28 by log-miss | the check was too weak | The theme button showed a sun on Sign in but a moon in the main window in light mode |
 | MISS-Chatur-20261128-10 (REQ-UI-005) | 2026-11-28 by owner | 2026-11-28 by log-miss | the check was too weak | A long path was cut mid-name in the Project folders dialog |
@@ -413,6 +398,7 @@
 | MISS-Chatur-20261123-04 (REQ-FN-315) | 2026-11-23 by self-smoke | 2026-11-23 by build-phase | not sorted | Agents had no way to list a folder, so *day1-brownfield could not find the code it had to read. |
 | MISS-Chatur-20261123-03 (REQ-FN-317) | 2026-11-23 by self-smoke | 2026-11-23 by build-phase | not sorted | In *research-prompt the Analyst announced a step and made no tool call, so the reply ended with nothing written. |
 | MISS-Chatur-20261123-02 (REQ-UI-122) | 2026-11-23 by self-smoke | 2026-11-23 by build-phase | not sorted | *develop-end-to-end with a brief under 40 characters threw an ArgumentException that froze the chat instead of answering in the reply. |
+| MISS-Chatur-20261123-01 (REQ-FN-313) | 2026-11-23 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261122-09 (REQ-UI-008) | 2026-11-22 by owner | 2026-11-22 by triage-and-fix | the app's spec | Nothing is open yet offers Open folder, Open a solution and Open a file but no New project, so the owner's test 1 could not be followed |
 | MISS-Chatur-20261122-08 (REQ-NFR-013) | 2026-11-22 by owner | 2026-11-22 by triage-and-fix | the app's spec | The owner's test and its tests start from the two states a person really meets |
 | MISS-Chatur-20261122-07 (REQ-FN-312) | 2026-11-22 by owner | 2026-11-22 by triage-and-fix | the app's spec | In an empty folder the Analyst brainstorms with the person and writes the brief |
@@ -453,6 +439,11 @@
 | MISS-Chatur-20261118-16 (REQ-UI-094) | 2026-11-18 by owner | 2026-11-18 by triage-and-fix | the check was too weak | On the project list, Open a file then picking a file stopped Chatur |
 | MISS-Chatur-20261118-15 (REQ-FN-006) | 2026-11-18 by owner | 2026-11-18 by triage-and-fix | the check was too weak | Every start since stops at the same line, because Chatur reopens the last project and the files panel reads its tree again with nothing to catch the failure |
 | MISS-Chatur-20261118-14 (REQ-UI-039) | 2026-11-18 by owner | 2026-11-18 by triage-and-fix | the check was too weak | Open a file then picking a file stopped Chatur at FileActions.cs line 82 (Directory.EnumerateDirectories in BuildNodes): the tree read every folder below the opened one at once and a folder Windows will not list threw out of it |
+| MISS-Chatur-20261118-08 (REQ-UI-038) | 2026-11-18 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261118-07 (REQ-UI-037) | 2026-11-18 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261118-05 (REQ-FN-021) | 2026-11-18 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261118-03 (REQ-FN-019) | 2026-11-18 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261118-02 (REQ-FN-018) | 2026-11-18 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261117-04 (REQ-UI-095) | 2026-11-17 by owner | 2026-11-18 by triage-and-fix | the check was too weak | In the two-account walk, the Model providers window the first account opened stayed open after its sign-out and still listed the first account's provider when the second account signed in. Cause: the second window keeps the page it loaded under the account that opened it; nothing closes or reloads i |
 | MISS-Chatur-20261117-03 (REQ-NFR-010) | 2026-11-17 by owner | 2026-11-18 by triage-and-fix | the check was too weak | The desktop test proves the owner's database is untouched by reading that database's own timestamp in the owner's data folder, so every desktop test, REQ-FN-017's among them, opens a folder the owner says is never opened. |
 | MISS-Chatur-20261117-02 (REQ-UI-014) | 2026-11-17 by owner | 2026-11-18 by triage-and-fix | the check was too weak | The first Run after approving a change showed the dotnet run line twice in the Output strip. Cause: a cancelled output subscription still delivers a line it had already read; neither the stream nor the strip checks the subscription is current before adding it. |
@@ -506,6 +497,8 @@
 | MISS-Chatur-20261113-10 (REQ-FN-056) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261113-09 (REQ-UI-050) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261113-08 (REQ-UI-049) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261113-07 (REQ-UI-038) | 2026-11-13 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261113-06 (REQ-UI-037) | 2026-11-13 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261113-05 (REQ-FN-023) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261113-04 (REQ-FN-021) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261113-03 (REQ-FN-020) | 2026-11-13 by gate | 2026-11-15 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
@@ -799,6 +792,7 @@
 | MISS-Chatur-20261019-94 (REQ-UI-046) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261019-93 (REQ-UI-045) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261019-92 (REQ-FN-049) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261019-87 (REQ-UI-068) | 2026-10-19 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261019-72 (REQ-FN-091) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261019-71 (REQ-FN-089) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261019-70 (REQ-UI-061) | 2026-10-19 by gate | 2026-11-10 by triage-and-fix | not sorted | no sentence recorded (regression, src) |

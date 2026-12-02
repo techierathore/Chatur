@@ -339,25 +339,16 @@ Added 2026-11-20: five checklist rows (REQ-UI-079 to REQ-UI-082, REQ-NFR-010) we
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-11-30.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P3-Checklist.md`.
+**Snapshot as of 2026-12-01.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P3-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
-<<<<<<< Updated upstream
 | End-to-end run | 12 | 0 | 12 | In progress |
 | Run queue | 6 | 0 | 6 | In progress |
 | Run report | 7 | 0 | 7 | In progress |
 | Settings | 8 | 7 | 1 | Partial |
 | Process run | 22 | 0 | 22 | In progress |
 | Workbench | 19 | 1 | 18 | Partial |
-=======
-| End-to-end run | 12 | 12 | 0 | Done |
-| Run queue | 6 | 6 | 0 | Done |
-| Run report | 7 | 7 | 0 | Done |
-| Settings | 8 | 8 | 0 | Done |
-| Process run | 22 | 22 | 0 | Done |
-| Workbench | 19 | 16 | 3 | Partial |
->>>>>>> Stashed changes
 | Start | 11 | 11 | 0 | Done |
 | Processes | 9 | 0 | 9 | In progress |
 

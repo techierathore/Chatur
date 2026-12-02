@@ -276,14 +276,13 @@ Added 2026-11-30 from the owner's request: "A choice of browser for web projects
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-11-30.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
+**Snapshot as of 2026-12-01.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
 | Feedback and issues | 4 | 4 | 0 | Done |
 | Licence | 4 | 4 | 0 | Done |
-<<<<<<< Updated upstream
-| All projects | 4 | 0 | 4 | In progress |
+| All projects | 4 | 4 | 0 | Done |
 | Worktrees | 3 | 3 | 0 | Done |
 | Integrations | 4 | 4 | 0 | Done |
 | The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 3 | 9 | Partial |
@@ -291,18 +290,7 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Measurements | 11 | 10 | 1 | Partial |
 | Measurements across projects | 1 | 1 | 0 | Done |
 | Settings | 1 | 1 | 0 | Done |
-| Workbench | 18 | 1 | 17 | Partial |
-=======
-| All projects | 4 | 4 | 0 | Done |
-| Worktrees | 3 | 3 | 0 | Done |
-| Integrations | 4 | 4 | 0 | Done |
-| The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 7 | 5 | Partial |
-| The owner's test of 22 Nov (Start, Workbench) | 6 | 5 | 1 | Partial |
-| Measurements | 11 | 10 | 1 | Partial |
-| Measurements across projects | 1 | 1 | 0 | Done |
-| Settings | 1 | 0 | 1 | In progress |
-| Workbench | 22 | 20 | 2 | Partial |
->>>>>>> Stashed changes
+| Workbench | 22 | 1 | 21 | Partial |
 | Non-functional | 9 | 9 | 0 | Done |
 | Compare models | 6 | 6 | 0 | Done |
 

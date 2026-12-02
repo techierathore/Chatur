@@ -8,11 +8,7 @@
 
 ## Summary
 
-<<<<<<< Updated upstream
-49 entries: 2 open and not blocking (TF-053 part (2), TF-054), 19 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048, and TF-052 on 2026-11-28 in this project's `.tfcore/` from the framework update of 2026-11-29), 28 closed.
-=======
-50 entries: 4 open and not blocking (TF-052, TF-053, TF-054, TF-056), 18 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048), 28 closed (TF-049 to TF-051 re-checked and closed on 2026-11-21).
->>>>>>> Stashed changes
+53 entries: 6 open and not blocking (TF-053 part (2), TF-054, TF-055, TF-056, TF-057, TF-058; TF-055 to TF-058 filed 29–30 Nov), 19 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048, and TF-052 on 2026-11-28 in this project's `.tfcore/` from the framework update of 2026-11-29), 28 closed. On 30 Nov 2026 the Windows run merged the Mac and Windows copies of this file (the Mac commit carried unresolved merge markers) and renumbered the Mac's usage-guide entry from a second TF-055 to TF-058.
 
 Nothing is blocked. TF-052 (21 Nov 2026): late in a long verify the menu walk reads three chat-panel menus as "opens nothing"; they open by hand. TF-053 (23 Nov 2026): the walk clicks a trigger hidden at 390 px, and the mockup check counts icons of sample rows it dropped; REQ-FN-313 waits on the second. TF-054 (27 Nov 2026): TfLens has no gate value for a person's own right-or-wrong mark; Chatur writes `owner-mark`.
 
@@ -703,7 +699,6 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Workaround:** none needed in the app; Chatur's own copy of the list carries `owner-mark`.
 - **Suggested fix:** add `owner-mark` (or a name TechieFlow prefers, which Chatur will then write) to §3.2 as "Not a gate: a person's own verdict on a run", reported on its own row like `escaped`.
 
-<<<<<<< Updated upstream
 ### TF-055 — On Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"
 
 - **Status:** open
@@ -715,19 +710,6 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*verify all Chatur --phase all`, 29 Nov 2026 (Windows run).
 - **Workaround:** none; not fixed in the app or the mockup (owner: no fixes in this run).
 - **Suggested fix:** strip a trailing shortcut (`Ctrl|Shift|Alt|Cmd|⌘|⇧|⌥` joined by `+`, then one key) from both labels before `sameLabel`, or read the app item's label without its `[class*="shortcut"]` / `MenubarShortcut` child as the mockup side already does. Related, same run: a control a mockup draws for one platform only (Prerequisites `path-note`, the Mac's Finder/Homebrew note, which the app rightly hides on Windows) fails render on Windows; a mockup attribute such as `data-tf-platform="mac"` would let the check leave it out on another platform.
-=======
-### TF-055 — The usage guide has no place for the owner's own test at the top
-
-- **Status:** open
-- **Severity:** minor
-- **Blocks:** no — the Mac owner's test went first under "How to test, screen by screen" instead.
-- **Repro:** the owner asked (30 Nov 2026) for the 24 parts of the Mac owner's test to get a heading of their own at the top of `docs/Chatur-UsageGuide.md`, because they could not find them on 29 Nov. A `## Mac owner's test` section after the header table makes `tf-doc-check.sh` print `FAIL … section "Mac owner's test" is not in the template`.
-- **Expected:** a place in `app-usageguide-tmpl.md` for the owner's own walk-through (one per platform), near the top, so the owner finds it without reading the screen-by-screen entries.
-- **Actual:** the template allows only Test users, Execution guide, How to test, Automated tests, Known limitations and Platform notes. The owner's test is mixed in with the screen entries, and their words count against the Large word budget (8,640).
-- **Encountered in:** `*build-phase Chatur`, 30 Nov 2026.
-- **Workaround:** none in the app; the parts are the first entries of "How to test, screen by screen".
-- **Suggested fix:** an optional `Owner's test` section between Test users and Execution guide, with its own entries and its own word budget.
-
 ### TF-056 — The mockup check compares a screen's drawn sample rows with whatever data the app happens to open on
 
 - **Status:** open
@@ -751,7 +733,18 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*build-phase Chatur`, 30 Nov 2026, fix cycle 1.
 - **Workaround:** none in the app.
 - **Suggested fix:** run the screen's seed inside `tf-mockup-parity.sh` just before each screen, as `tf-verify-screens.sh` does, and seed routes with a value.
->>>>>>> Stashed changes
+### TF-058 — The usage guide has no place for the owner's own test at the top
+
+- **Status:** open
+- **Severity:** minor
+- **Blocks:** no — the Mac owner's test went first under "How to test, screen by screen" instead.
+- **Repro:** the owner asked (30 Nov 2026) for the 24 parts of the Mac owner's test to get a heading of their own at the top of `docs/Chatur-UsageGuide.md`, because they could not find them on 29 Nov. A `## Mac owner's test` section after the header table makes `tf-doc-check.sh` print `FAIL … section "Mac owner's test" is not in the template`.
+- **Expected:** a place in `app-usageguide-tmpl.md` for the owner's own walk-through (one per platform), near the top, so the owner finds it without reading the screen-by-screen entries.
+- **Actual:** the template allows only Test users, Execution guide, How to test, Automated tests, Known limitations and Platform notes. The owner's test is mixed in with the screen entries, and their words count against the Large word budget (8,640).
+- **Encountered in:** `*build-phase Chatur`, 30 Nov 2026.
+- **Workaround:** none in the app; the parts are the first entries of "How to test, screen by screen".
+- **Suggested fix:** an optional `Owner's test` section between Test users and Execution guide, with its own entries and its own word budget.
+
 
 ## Replies from TechieFlow
 
