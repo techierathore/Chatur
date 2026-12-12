@@ -17,7 +17,34 @@ public sealed class TestDbConnectionFactory : IDbConnectionFactory
     /// <param name="aConnectionString">A SQLite connection string, e.g. <c>Data Source=/tmp/x.db</c>.</param>
     public TestDbConnectionFactory(string aConnectionString)
     {
-        objConnectionString = aConnectionString;
+        objConnectionString = ScratchOnly(aConnectionString);
+    }
+
+    /// <summary>
+    /// Returns <paramref name="aConnectionString"/> unchanged when it names an in-memory database or a file inside this test
+    /// project's own build folder (<see cref="AppContext.BaseDirectory"/>, which holds <see cref="TestScratch.Root"/>); refuses anything else — above all the owner's own Chatur database under the
+    /// app-data folder — by throwing, so no test can open it. Every test that opens a SQLite file goes through this.
+    /// </summary>
+    /// <param name="aConnectionString">A SQLite connection string, e.g. <c>Data Source=/…/scratch/x.db</c>.</param>
+    /// <returns>The same connection string.</returns>
+    /// <exception cref="InvalidOperationException">The database is outside the test build folder.</exception>
+    public static string ScratchOnly(string aConnectionString)
+    {
+        var vBuilder = new SqliteConnectionStringBuilder(aConnectionString);
+        if (vBuilder.Mode == SqliteOpenMode.Memory || vBuilder.DataSource == ":memory:")
+        {
+            return aConnectionString;
+        }
+
+        var vFullPath = Path.GetFullPath(vBuilder.DataSource);
+        var vTestFolder = Path.GetFullPath(AppContext.BaseDirectory);
+        if (!vFullPath.StartsWith(vTestFolder, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"A test refused to open a database outside the test build folder ({vTestFolder}): {vFullPath}");
+        }
+
+        return aConnectionString;
     }
 
     /// <inheritdoc />

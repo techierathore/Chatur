@@ -17,7 +17,7 @@ public abstract class MigratedDatabaseFixture : IDisposable
     /// <summary>Migrates a fresh database before every test in a derived class.</summary>
     protected MigratedDatabaseFixture()
     {
-        ConnectionString = $"Data Source={objDatabasePath}";
+        ConnectionString = TestDbConnectionFactory.ScratchOnly($"Data Source={objDatabasePath}");
         var vResult = ChaturDbMigrator.Migrate(ConnectionString);
         Assert.True(vResult.Successful, vResult.Error?.Message);
     }
@@ -27,6 +27,14 @@ public abstract class MigratedDatabaseFixture : IDisposable
 
     /// <summary>Opens connections to <see cref="ConnectionString"/>, exactly as the real head would.</summary>
     protected IDbConnectionFactory CreateFactory() => new TestDbConnectionFactory(ConnectionString);
+
+    /// <summary>Opens the migrated database as a raw SQLite connection, for tests that read or write rows directly.</summary>
+    protected SqliteConnection OpenSqlite()
+    {
+        var vConnection = new SqliteConnection(ConnectionString);
+        vConnection.Open();
+        return vConnection;
+    }
 
     /// <summary>The <c>RoleId</c> seeded for a role's code, e.g. <c>"verifier"</c>.</summary>
     protected int RoleIdFor(string aCode)

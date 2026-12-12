@@ -1,6 +1,7 @@
 // Shared fixture + flows for the Workbench files / build acceptance specs (workbench-files.spec.ts,
 // workbench-build.spec.ts). The fixture is private: two tiny .NET projects under
 // tests/.artifacts/verify/fixtures/workbench-a/, opened through Start's own "Project folders" dialog.
+import { baseUrl } from './verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { mkdirSync, writeFileSync, existsSync, rmSync } from 'fs';
 import { join, resolve } from 'path';
@@ -14,7 +15,7 @@ export const PROJECT = join(ROOT, NAME);
 // The fixture program's process id, in this test project's own bin folder (owner, 20 Nov 2026: nothing outside the repository).
 export const PID_FILE = join(scratchDir('workbench-a'), 'wba-run.pid');
 // The booted app's own log follows the port of BASE_URL (5280 when none is set), as db.ts does for the database.
-export const APP_LOG = resolve(__dirname, `../../.artifacts/verify/app-${new URL(process.env.BASE_URL ?? 'http://localhost:5280').port || '5280'}.log`);
+export const APP_LOG = resolve(__dirname, `../../.artifacts/verify/app-${new URL(baseUrl('http://localhost:5280')).port || '5280'}.log`);
 export const SHOTS = resolve(__dirname, '../../.artifacts/verify/shots');
 
 export const PROGRAM_OK = `Console.WriteLine("WBA starting");

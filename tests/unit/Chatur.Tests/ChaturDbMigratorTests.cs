@@ -16,7 +16,7 @@ public sealed class ChaturDbMigratorTests : IDisposable
     [Fact]
     public void MigrateSeedsTheFourRoles()
     {
-        var vConnectionString = $"Data Source={objDatabasePath}";
+        var vConnectionString = Chatur.Tests.Support.TestDbConnectionFactory.ScratchOnly($"Data Source={objDatabasePath}");
 
         var vResult = ChaturDbMigrator.Migrate(vConnectionString);
 

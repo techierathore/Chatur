@@ -4,6 +4,7 @@
 // a desktop head over CDP (tf-verify-boot.sh --head windows → CDP_URL); against the web harness every
 // test here is skipped, never passed. The web harness's own specs carry each row's acceptance line;
 // these carry what the browser cannot show: that the desktop app reaches the screen at all.
+import { baseUrl, cdpUrl } from './support/verify-settings';
 import { test, expect, chromium, Browser, Page } from '@playwright/test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import * as path from 'path';
@@ -27,7 +28,7 @@ const windowsPath = (aPath: string): string =>
 // When this run began: the account's own database written by the chat test must be newer (REQ-NFR-010).
 const RUN_STARTED = Date.now();
 
-const CDP_URL = process.env.CDP_URL ?? '';
+const CDP_URL = cdpUrl();
 test.skip(!CDP_URL, '(Windows) desktop head only: boot it with tf-verify-boot.sh --head windows; the (Mac) variants of these rows run in desktop-head-mac.spec.ts');
 // Run in file order on one worker (playwright.config.ts) but not serial: a test that fails on the provider's key
 // must not skip the checks after it, REQ-NFR-010's among them.

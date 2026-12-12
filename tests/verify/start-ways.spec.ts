@@ -4,6 +4,7 @@
 // user 2 ('Owner'), who has a Chatur of their own (BRD-210). Everything is checked on the screen, except
 // what the harness only writes to its log (the picker request) and the restart, which is the harness process
 // stopped and started again (support/restart.ts).
+import { REPO_ROOT, baseUrl } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'fs';
 import { lockFolder, removeProjectsUnder, scratchDir, unlockFolder } from './support/cleanup';
@@ -14,8 +15,8 @@ import { restartHarness } from './support/restart';
 const STAMP = Date.now();
 const ROOT = resolve(__dirname, `../.artifacts/verify/fixtures/start-ways-${STAMP}`);
 const SHOTS = resolve(__dirname, '../.artifacts/verify/shots');
-const PORT = new URL(process.env.BASE_URL ?? 'http://localhost:9263').port;
-const APP_LOG = resolve(process.env.REPO || process.cwd(), `tests/.artifacts/verify/app-${PORT}.log`);
+const PORT = new URL(baseUrl('http://localhost:9263')).port;
+const APP_LOG = resolve(REPO_ROOT, `tests/.artifacts/verify/app-${PORT}.log`);
 
 test.describe.configure({ timeout: 240_000 });
 

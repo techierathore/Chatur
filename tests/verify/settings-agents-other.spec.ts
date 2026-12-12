@@ -6,6 +6,7 @@
 //    only where the acceptance line itself is about the database (REQ-UI-025) or where nothing in the UI can
 //    create the state (a Correction row, a RefusedWrite row). Every verdict is read back through the UI.
 //  - Shared state other writers also use (the selected project, the Appearance settings) is put back at the end.
+import { REPO_ROOT } from './support/verify-settings';
 import { test, expect, Page, Locator } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import * as path from 'path';
@@ -18,7 +19,7 @@ import { APP_LOG } from './support/workbench-a';
 
 // Tests are independent (each restores what it changed); run with --workers=1 because the harness has one session store.
 
-const REPO = process.env.REPO || path.resolve('.');
+const REPO = REPO_ROOT;
 const FIXTURES = `${REPO}/tests/.artifacts/verify/fixtures`;
 const SETTINGS_B = `${FIXTURES}/settings-b`;
 const SHOTS = `${REPO}/tests/.artifacts/verify/settings-b-shots`;

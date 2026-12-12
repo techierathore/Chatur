@@ -2,6 +2,7 @@
 // REQ-FN-087, REQ-FN-088; mockups/process-run.html). Black-box, web harness. The model is the stub of support/stub-model.ts: its
 // choice (one edit-file call, then a sentence) is fixed so the hand-over, the agent's rights and the check that judges the
 // disk run the same way every time; everything else - the provider row, the agent loop, the guards, the engine - is real.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -14,7 +15,7 @@ let page: Page;
 let stub: StubModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startStubModel('edit-file', { path: 'src/stub-note.md', content: 'A note the agent wrote.' });
   await ensureStubProvider(page, stub);

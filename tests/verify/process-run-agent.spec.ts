@@ -3,6 +3,7 @@
 // The UI cannot make an agent work by itself, so the handed session's own rows are seeded (as the failed-check case in
 // process-run.spec.ts seeds a failed check): the session, its events and the run step's hand-over record, in the shapes
 // Chatur.Core writes. Everything the tests assert goes through the screen.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -15,7 +16,7 @@ let runId = 0;
 let sessionId = 0;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => { await page.close(); });

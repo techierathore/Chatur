@@ -3,16 +3,24 @@
 | | |
 |---|---|
 | App | Chatur |
-| Count | 1178 logged: 327 open, 851 fixed, 0 will not fix |
+| Count | 1189 logged: 335 open, 854 fixed, 0 will not fix |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-11-30 |
+| Updated | 2026-12-10 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
-## Open (327)
+## Open (335)
 
 | Miss | Found | Whose gap | What went wrong |
 |---|---|---|---|
+| MISS-Chatur-20261210-08 (REQ-FN-057) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-07 (REQ-UI-052) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-06 (REQ-UI-051) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-05 (REQ-FN-056) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-04 (REQ-UI-050) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-03 (REQ-UI-049) | 2026-12-10 by gate | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-Chatur-20261210-02 (REQ-UI-038) | 2026-12-10 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261210-01 (REQ-UI-037) | 2026-12-10 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261130-68 (REQ-UI-136) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261130-67 (REQ-FN-556) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261130-66 (REQ-UI-135) | 2026-11-30 by gate | not sorted | no sentence recorded (regression, src) |
@@ -296,7 +304,7 @@
 | MISS-Chatur-20261120-08 (REQ-UI-021) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261120-07 (REQ-UI-016) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261120-04 (REQ-UI-013) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-Chatur-20261120-03 (REQ-UI-012) | 2026-11-20 by gate | not sorted | no sentence recorded (regression, src) |
+| MISS-Chatur-20261120-03 (REQ-UI-012) | 2026-11-20 by gate | the check was too weak | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-13 (REQ-FN-060) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-12 (REQ-FN-059) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
 | MISS-Chatur-20261118-11 (REQ-UI-054) | 2026-11-18 by gate | not sorted | no sentence recorded (regression, src) |
@@ -341,10 +349,13 @@
 | MISS-Chatur-20261002-02 | 2026-10-02 by agent-review | not sorted | The Start mockup draws four active Get started buttons, but the app keeps them disabled and no row says which is right. |
 | MISS-Chatur-20260930-36 (REQ-FN-012) | 2026-09-30 by gate | not sorted | no sentence recorded (partial-implementation, src) |
 
-## Fixed (851)
+## Fixed (854)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
+| MISS-Chatur-20261210-11 (REQ-UI-042) | 2026-12-10 by owner | 2026-12-10 by log-miss | the check was too weak | The Repository seed did not run on the Mac: its here-document inside a command substitution is a syntax error for the Mac's own bash 3.2, so Repository rendered empty |
+| MISS-Chatur-20261210-10 (REQ-FN-052) | 2026-12-10 by owner | 2026-12-10 by log-miss | the check was too weak | The REQ-FN-052 test relied on a phase 2 checklist another spec leaves in the fixture; run in order on the Mac it read docs/WbA-Checklist.md and failed |
+| MISS-Chatur-20261210-09 (REQ-FN-010) | 2026-12-10 by owner | 2026-12-10 by log-miss | the check was too weak | Build ran a project file that no longer existed: a folder project kept a stored run target whose file was gone (WaySolution.sln under WbAFilesApp) and Chatur offered it and failed with MSB1009, where a solution's targets are already read again |
 | MISS-Chatur-20261130-60 (REQ-NFR-012) | 2026-11-30 by owner | 2026-11-30 by log-miss | the check was too weak | On the Mac the installed app drew a blank window after sign-in on the owner's real data: Chatur kept its files loose in ~/Library and the per-account folder accounts is macOS's protected ~/Library/Accounts. |
 | MISS-Chatur-20261130-52 (REQ-FN-112) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
 | MISS-Chatur-20261130-44 (REQ-NFR-010) | 2026-11-30 by gate | 2026-11-30 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |

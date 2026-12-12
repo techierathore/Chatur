@@ -25,17 +25,17 @@
 
 ---
 project: Chatur
-last_updated: 2026-12-01
-current_phase: Phase 3 of 4 (End to end and unattended) · Build — 1 not built, 74 to fix, 19 of 94 verified
+last_updated: 2026-12-12
+current_phase: Phase 1 of 4 (Workbench) · Build — 1 not built, 76 of 96 verified, 2 not applicable
 last_verified_build: PASS
-last_verified_date: 2026-12-01
+last_verified_date: 2026-12-12
 ---
 
 # Chatur — Status
 
 ## Where I am
 
-Phase 3 of 4 (End to end and unattended). Every phase was verified on Windows on 30 Nov night: 125 of 300 rows Verified (phase 1 54, phase 2 0, phase 3 19, phase 4 52). Unit tests pass. 168 open rows pass every test and fail only TF-055's misread of "Stop Ctrl+Shift+R" or the Mac-only Homebrew note. The installed Windows app is the current code; browser choice and Save as zip pass on it.
+Phase 1 of 4 (Workbench). All four phases verified on 12 Dec 2026 with the Mac start check: 254 of 300 rows read Verified, 195 proved again today. Only the first screen is checked inside the Mac app; other screens are graded on the web head. Today's build is in Applications and starts without errors.
 
 ## Next command to run
 
@@ -47,7 +47,7 @@ OpenCode:
 ```
 /flow-master *build-phase Chatur
 ```
-Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-061, REQ-UI-055, REQ-FN-062, REQ-UI-056, REQ-FN-063, REQ-FN-064 …; working docs/Chatur-P3-Checklist.md.
+Why: 1 rows are not built yet: REQ-FN-002; working docs/Chatur-Checklist.md.
 
 ## Open requirements
 
@@ -55,30 +55,26 @@ Why: 1 rows are not built yet: REQ-UI-073; 74 rows carry a defect (⚠ in Remark
 |---|---|
 | Not Started | 0 |
 | In Progress | 0 |
-| Implemented | 0 |
-| Needs re-verify | 74 |
+| Implemented | 2 |
+| Needs re-verify | 42 |
 | Blocked | 0 |
-| FAIL | 1 |
+| FAIL | 2 |
 
-- [ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL)
-- [ ] REQ-FN-061 — A brief in, the whole chain run (Needs re-verify)
-- [ ] REQ-FN-062 — It stops at the acceptance test (Needs re-verify)
-- [ ] REQ-FN-063 — Step by step is untouched (Needs re-verify)
-- [ ] REQ-FN-064 — A limit is waited out (Needs re-verify)
-- [ ] REQ-FN-065 — A stall or a crash is survived (Needs re-verify)
-- [ ] REQ-FN-066 — Never complete while work is open (Needs re-verify)
-- [ ] REQ-FN-067 — Queue a run (Needs re-verify)
-- [ ] REQ-FN-068 — Pause and start again (Needs re-verify)
-- [ ] REQ-FN-069 — Take one out (Needs re-verify)
-- (65 more open rows in docs/Chatur-P3-Checklist.md)
+- [ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL, TR-025)
+- [ ] REQ-FN-002 — The installation names its device (FAIL, hand check with a proxy)
+- [ ] REQ-FN-001 — The password never leaves the machine as text (Implemented)
+- [ ] REQ-UI-130 — needs a real OpenRouter or DeepSeek key (Implemented)
+- [ ] REQ-UI-037, REQ-UI-038 — Appearance rows, wait on a Windows-only test (Needs re-verify)
+- [ ] 40 more rows (phase 1: 16, phase 3: REQ-FN-106, phase 4: 23) — wait on Windows-only tests (Needs re-verify)
+- (every row with its reason in the Remarks of the four checklists)
 
 ## Known blockers
 
-- TF-055: on Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"; 163 rows fail render on it alone, their tests passing. The framework copy here is still the one from 28 Nov.
-- Prerequisites' Mac-only Homebrew note (path-note) fails render on Windows for 5 rows; the check has no way to mark a control as one platform's.
-- TR-025: at 390 px the View ▸ Zoom list sits 3.4 px from the window edge instead of 8 (REQ-UI-073).
+- TR-025: at 390 px the View ▸ Zoom list sits too close to the window edge (REQ-UI-073).
+- REQ-FN-002 needs a hand check with an HTTPS proxy.
+- Windows-only desktop tests need a verify run on the Windows machine.
 - REQ-UI-130 needs a real OpenRouter or DeepSeek key.
-- TR-030: TrBlazeUI 2.2.8 stalls a precompiled Mac app.
+- TF-064: the Mac start check needs both heads on the same data (worked round by hand).
 
 ## Verification log
 
@@ -86,26 +82,27 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-11-28 | build-phase | 88/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
-| 2026-11-29 | *verify all Chatur --phase all | 59/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
-| 2026-11-29 | *verify all Chatur --phase all | 19/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
-| 2026-11-30 | build-phase | 64/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
-| 2026-12-01 | triage-and-fix | 19/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
+| 2026-12-10 | *verify all Chatur --phase 4 | 63/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
+| 2026-12-12 | *verify all Chatur --phase 1 | 76/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
+| 2026-12-12 | *verify all Chatur --phase 2 | 23/23 Verified | docs/Chatur-P2-Checklist.md#requirements-status |
+| 2026-12-12 | *verify all Chatur --phase 3 | 92/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
+| 2026-12-12 | *verify all Chatur --phase 4 | 63/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
 - AppManager: 1 open · 1 closed — docs/Chatur-AppManager-Feedback.md
-- TechieFlow: 6 open · 19 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 28 closed — docs/Chatur-TechieFlow-Feedback.md
+- TechieFlow: 5 open · 23 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 31 closed — docs/Chatur-TechieFlow-Feedback.md
 - TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
 - TrBlazeUI: 4 open · 26 closed — docs/Chatur-TrBlazeUI-Feedback.md
 
 ## Standards compliance
 
-- Last check 2026-10-22: 68 findings, see the checklist Remarks.
+- Last check 2026-12-12: 0 findings (the standards gate passed before every verify).
 
 ## Deferred / future
 
-- No BRD row: Settings ▸ Account content, hiding output, merging or creating a branch.
+- No BRD row: Settings ▸ Account content, merging or creating a branch, an interactive terminal.
 - Worktrees: the "Give the next run its own copy" box is not built.
 - Chat sessions carry no cost in `sessions.jsonl`.
 - The run queue moves only while its tab is open.
+- Mac zoom: the build warns the Mac head has no operating-system zoom rule.

@@ -43,7 +43,9 @@ POINTER="$(dirname "$DB")/accounts/current.txt"
 if [ -s "$POINTER" ]; then DB="$(dirname "$DB")/accounts/$(tr -d '\r\n' < "$POINTER")/chatur.db"; fi
 [[ -f "$DB" ]] || { echo "no database for the app at $BASE_URL (looked for $DB)"; exit 1; }
 
-REPO="$(python3 - "$DB" "$ROOT" "$(dirname "${BASH_SOURCE[0]}")" <<'PY'
+# A function, not a here-document inside $( ): the Mac's own bash 3.2 cannot parse that (verify of 10 Dec 2026).
+open_project_path() {
+python3 - "$DB" "$ROOT" "$(dirname "${BASH_SOURCE[0]}")" <<'PY'
 import sqlite3, sys
 sys.path.insert(0, sys.argv[3])
 import _seedlib
@@ -52,7 +54,8 @@ _seedlib.ensure_artifact_selection(c, sys.argv[2])  # a menu walk may have left 
 row = c.execute("SELECT p.Path FROM Setting s JOIN Project p ON p.ProjectId = CAST(s.Value AS INTEGER) WHERE s.Key = 'SelectedProjectId'").fetchone()
 print(row[0] if row else "")
 PY
-)"
+}
+REPO="$(open_project_path)"
 # A solution's project path is its .sln (or .slnx) file; its repository is the folder around it (BRD-227, 18 Nov).
 [[ -f "$REPO" ]] && REPO="$(dirname "$REPO")"
 [[ -n "$REPO" && -d "$REPO" ]] || { echo "the app at $BASE_URL has no project open"; exit 1; }

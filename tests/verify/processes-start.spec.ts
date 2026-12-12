@@ -1,5 +1,6 @@
 // Acceptance tests: Processes (REQ-FN-049, REQ-FN-050, REQ-FN-051; mockups/processes.html). Black-box, web harness.
 // The project is the private workbench fixture, opened through Start's own flow.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { readdirSync } from 'fs';
 import { join } from 'path';
@@ -18,7 +19,7 @@ let page: Page;
 let stub: StubModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startStubModel('read-file', { path: `docs/${NAME}-P2-Checklist.md` });
   await ensureStubProvider(page, stub);

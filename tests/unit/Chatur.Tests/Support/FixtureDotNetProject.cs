@@ -73,11 +73,9 @@ public static class FixtureDotNetProject
 
     private static string NuGetConfig()
     {
-        var vCache = Environment.GetEnvironmentVariable("NUGET_PACKAGES");
-        if (string.IsNullOrWhiteSpace(vCache))
-        {
-            vCache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
-        }
+        // NuGet's default package folder; when it is absent the fixture falls back to nuget.org below. Never an
+        // environment variable (framework standards scan, rule 1).
+        var vCache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
 
         var vText = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<configuration>\n  <packageSources>\n    <clear />\n");
         vText.Append(Directory.Exists(vCache)

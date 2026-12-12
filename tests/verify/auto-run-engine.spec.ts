@@ -3,6 +3,7 @@
 // checklist that has open requirements. The chain really runs through the process engine (verify-phase really
 // builds the fixture), so the budgets are honest. A work step is handed to its process's agent (REQ-FN-084), so a
 // scripted model service (tests/verify/support/stub-model.ts) answers every agent turn the same way each time.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { rmSync } from 'fs';
 import { join } from 'path';
@@ -25,7 +26,7 @@ let page: Page;
 let stub: StubModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startStubModel('read-file', { path: 'Program.cs' });
   await ensureStubProvider(page, stub);

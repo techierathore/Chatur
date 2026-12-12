@@ -2,6 +2,7 @@
 // tests/.artifacts/verify/fixtures/step-work/, opened through Start's own "Project folders" dialog, a process started
 // from Processes, and a run driven to its end (the owner stops answered yes) or to the check that stops it.
 // Fixture documents are the shapes the TechieFlow commands write, so the checks read what they would read in a real project.
+import { nugetPackages } from './verify-settings';
 import { Locator, Page, expect } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
@@ -38,7 +39,7 @@ export class Fixture {
   /** A real, tiny .NET test project (xunit from the machine's own package cache, so it builds without a network). */
   dotnet(aName: string): this {
     this.write('Directory.Build.props', '<Project />\n');
-    const vCache = process.env.NUGET_PACKAGES ?? join(process.env.HOME ?? '', '.nuget', 'packages');
+    const vCache = nugetPackages();
     this.write(
       'nuget.config',
       `<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n  <packageSources>\n    <clear />\n    <add key="cache" value="${vCache}" />\n  </packageSources>\n</configuration>\n`,

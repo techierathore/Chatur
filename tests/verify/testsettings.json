@@ -1,0 +1,9 @@
+{
+  "_about": "Committed verify settings with no secrets. testsettings.Local.json (git-ignored) is laid over it. Chatur keeps one SQLite file per account under the app-data folder; tests only ever open files inside the unit-test scratch folder (TestDbConnectionFactory.ScratchOnly refuses anything else).",
+  "Verify": {
+    "Db": {
+      "Engine": "sqlite",
+      "OwnerDatabases": [ "chatur" ]
+    }
+  }
+}

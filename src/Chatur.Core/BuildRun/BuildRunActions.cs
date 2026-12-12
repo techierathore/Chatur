@@ -87,23 +87,35 @@ public sealed class BuildRunActions : IBuildRunActions
             }
         }
 
+        else if (!vIsSolution && vRows.Count > 0 && Directory.Exists(vProjectPath)
+            && vRows.Any(r => SpecOf(r).Path.Length > 0 && !File.Exists(Path.Combine(vProjectPath!, SpecOf(r).Path))))
+        {
+            // A folder's stored target whose project file is gone (renamed, deleted, another branch) is read
+            // again, as a solution's is above, instead of building a file that does not exist (verify of
+            // 10 Dec 2026: "MSB1009: Project file does not exist"). The chosen one is kept by its name.
+            vRememberedName = vRows.FirstOrDefault(r => r.IsLastUsed)?.Name;
+            await vConnection.ExecuteAsync("DELETE FROM RunTarget WHERE ProjectId = @aProjectId", new { aProjectId }).ConfigureAwait(false);
+            vRows = [];
+        }
+
         if (vRows.Count == 0 && !string.IsNullOrEmpty(vProjectPath))
         {
             if (vIsSolution)
             {
                 vRows = await StoreTargetsAsync(vConnection, aProjectId, DiscoverSolutionTargets(vProjectPath!)).ConfigureAwait(false);
-                if (vRows.FirstOrDefault(r => r.Name == vRememberedName) is { } vRemembered)
-                {
-                    await vConnection.ExecuteAsync(
-                        "UPDATE RunTarget SET IsLastUsed = CASE WHEN RunTargetId = @RunTargetId THEN 1 ELSE 0 END WHERE ProjectId = @aProjectId",
-                        new { vRemembered.RunTargetId, aProjectId }).ConfigureAwait(false);
-                    vRemembered.IsLastUsed = true;
-                    vRows = [vRemembered, .. vRows.Where(r => r != vRemembered)];
-                }
             }
             else if (Directory.Exists(vProjectPath))
             {
                 vRows = await StoreTargetsAsync(vConnection, aProjectId, DiscoverTargets(vProjectPath)).ConfigureAwait(false);
+            }
+
+            if (vRows.FirstOrDefault(r => r.Name == vRememberedName) is { } vRemembered)
+            {
+                await vConnection.ExecuteAsync(
+                    "UPDATE RunTarget SET IsLastUsed = CASE WHEN RunTargetId = @RunTargetId THEN 1 ELSE 0 END WHERE ProjectId = @aProjectId",
+                    new { vRemembered.RunTargetId, aProjectId }).ConfigureAwait(false);
+                vRemembered.IsLastUsed = true;
+                vRows = [vRemembered, .. vRows.Where(r => r != vRemembered)];
             }
         }
 

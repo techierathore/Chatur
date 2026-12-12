@@ -2,6 +2,7 @@
 // The screen is opened from the Project menu as a tab. A run that is going is SEEDED as a paused run (the
 // only going state nothing carries on by itself), because the chain cannot be made to reach a given role on
 // demand; the start button is exercised for real in the last test.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -12,7 +13,7 @@ import { test, NAME, resetFixture, openProject, SHOTS } from './support/workbenc
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => { await page.close(); });

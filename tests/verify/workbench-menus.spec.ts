@@ -1,6 +1,7 @@
 // Acceptance tests: the Workbench menu bar and the panels it shows and hides (REQ-UI-073, REQ-UI-074),
 // and the conversation drawing each step where it happened (REQ-UI-023). Black-box, web harness: every
 // menu item is clicked and its effect looked at (a file on disk, a panel gone and back, a page reached).
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
@@ -17,7 +18,7 @@ const STAMP = Date.now();
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(120_000);
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL, permissions: ['clipboard-read', 'clipboard-write'] });
+  const vContext = await browser.newContext({ baseURL: baseUrl(), permissions: ['clipboard-read', 'clipboard-write'] });
   page = await vContext.newPage();
   await signIn(page, 'Owner');
 });

@@ -3,13 +3,14 @@
 // harness-data/chatur.db. tf-verify-boot.sh start cannot be used for this: it publishes a fresh copy and
 // with it a fresh database. The new process is written into boot-<port>.json, so the boot script's own
 // stop still stops it.
+import { REPO_ROOT, baseUrl } from './verify-settings';
 import { execFileSync, spawn } from 'child_process';
 import { existsSync, openSync, readFileSync, writeFileSync } from 'fs';
 
-const ROOT = process.env.REPO || process.cwd();
+const ROOT = REPO_ROOT;
 
 function port(): number {
-  const vBase = process.env.BASE_URL;
+  const vBase = baseUrl();
   if (!vBase) throw new Error('BASE_URL is not set: start the harness with tf-verify-boot.sh first.');
   return Number(new URL(vBase).port);
 }

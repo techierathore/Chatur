@@ -1,5 +1,6 @@
 // Verify-phase acceptance tests for Prerequisites (Doctor): REQ-FN-011, REQ-UI-017, REQ-UI-018,
 // REQ-FN-012, REQ-FN-013. Black-box: the page is driven through the real signed-in UI only.
+import { REPO_ROOT, verifyPort } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { existsSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { createServer, Server } from 'http';
@@ -7,7 +8,7 @@ import * as path from 'path';
 import { credentials } from './support/auth';
 import { openFoldersDialog } from './support/start';
 
-const REPO = process.env.REPO || path.resolve('.');
+const REPO = REPO_ROOT;
 
 // REQ-UI-017: a project whose files make Doctor require a tool this machine really lacks. A .csproj with
 // <UseMaui>true</UseMaui> makes Doctor probe the MAUI workload; `dotnet workload list` here lists only
@@ -17,7 +18,7 @@ const FIXTURE_PROJECT = path.join(FIXTURE_ROOT, 'MauiFixture');
 
 // REQ-FN-013: a local stand-in for GitHub's releases API. The app under test must have been started with
 // Chatur__Releases__ApiBaseAddress=http://localhost:<STUB_PORT>/ (the app's own configuration setting).
-const RELEASE_STUB_PORT = Number(process.env.CHATUR_RELEASE_STUB_PORT ?? 18952);
+const RELEASE_STUB_PORT = verifyPort('ReleaseStub', 18952);
 
 // The sign-in form can be submitted natively before Blazor has made it interactive (empty fields,
 // URL "/sign-in?"), so wait for the circuit and retry once instead of trusting one click.

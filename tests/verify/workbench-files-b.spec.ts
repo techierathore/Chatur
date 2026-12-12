@@ -1,6 +1,7 @@
 // Acceptance tests for the Workbench files / branch / menu rows made on 18 Nov (REQ-UI-096, REQ-UI-101,
 // REQ-FN-304, REQ-UI-102, REQ-UI-103, REQ-FN-305). Black-box, web harness: each test makes its own fixture,
 // opens it through Start's own dialog and looks only at the screen (and at the fixture on disk).
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { existsSync } from 'fs';
 import { join } from 'path';
@@ -15,7 +16,7 @@ let page: Page;
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(120_000);
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await browser.newContext({ baseURL: baseUrl() });
   page = await vContext.newPage();
   await signIn(page, 'Owner');
 });
@@ -216,7 +217,7 @@ test('REQ-UI-103 dot-named files and .vs stay hidden until View > Show hidden fi
     await openMenu(page, 'view');
     await expect(page.getByTestId('menu-view-hidden')).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
-    const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+    const vContext = await browser.newContext({ baseURL: baseUrl() });
     try {
       const vOther = await vContext.newPage();
       await signIn(vOther, 'Owner');

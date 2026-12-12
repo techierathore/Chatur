@@ -1,5 +1,6 @@
 // Verification of the Workbench build / run / output / open-externally / sign-out rows (verify-phase step 4).
 // Black-box: drives the running web harness only; one signed-in page is shared except for the sign-out test.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { readFileSync, rmSync } from 'fs';
 import { join } from 'path';
@@ -22,7 +23,7 @@ function isAlive(aPid: number): boolean {
 }
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Yolo');
 });
 test.afterAll(async () => { await page.close(); });
@@ -116,7 +117,7 @@ test('REQ-UI-015 stopping ends every program the run started and Run shows it as
 
 // Signs out for every window of the shared app, so it is the last test in the file and uses its own context.
 test('REQ-FN-009 signing out returns to Sign in and the stored token no longer opens the app', async ({ browser }) => {
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await browser.newContext({ baseURL: baseUrl() });
   const vPage = await vContext.newPage();
   try {
     await signIn(vPage, 'Yolo');
@@ -128,7 +129,7 @@ test('REQ-FN-009 signing out returns to Sign in and the stored token no longer o
     }).toPass({ timeout: 30_000 });
     await vPage.getByTestId('sign-out').click();
     await expect(vPage).toHaveURL(/\/sign-in/, { timeout: 30_000 });
-    const vFresh = await browser.newContext({ baseURL: process.env.BASE_URL });
+    const vFresh = await browser.newContext({ baseURL: baseUrl() });
     try {
       const vFreshPage = await vFresh.newPage();
       await vFreshPage.goto('/');

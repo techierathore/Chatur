@@ -3,6 +3,7 @@
 // harness. The fixture is fixture F1 of docs/Chatur-P3-BRD.md (five build-phase runs on REQ-FN rows outside the phase),
 // written on disk as a private project, EstF1App, beside the Workbench fixtures: its docs/metrics/runs.jsonl and a
 // phase-2 checklist of REQ-FN-301..303. Nothing here starts real model work; the one queued run is removed at the end.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { mkdirSync } from 'fs';
 import { join, resolve } from 'path';
@@ -19,7 +20,7 @@ const BRIEF = 'Add a notes summary to the fixture program. Follow the BRD, tag e
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => {

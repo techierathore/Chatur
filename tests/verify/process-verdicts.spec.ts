@@ -3,6 +3,7 @@
 // test carrying the requirement's id passed (owner decision 1 = option A, 2026-10-07). Black-box, web
 // harness, against a private fixture project that is a real .NET test project: Chatur builds it and runs
 // its tests for real, so one run proves both outcomes (a passing id, a failing id, an id no test carries).
+import { baseUrl, nugetPackages } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'fs';
 import { homedir } from 'os';
@@ -37,7 +38,7 @@ public class RequirementTests
 
 /** Writes the fixture: a tiny real test project restored from this machine's package cache, and its checklist. */
 function resetVerdictProject() {
-  const vCache = process.env.NUGET_PACKAGES ?? join(homedir(), '.nuget', 'packages');
+  const vCache = nugetPackages();
   write(join(PROJECT, 'Directory.Build.props'), '<Project />\n');
   write(join(PROJECT, 'nuget.config'),
     '<?xml version="1.0" encoding="utf-8"?>\n<configuration><packageSources><clear />' +
@@ -52,7 +53,7 @@ function resetVerdictProject() {
 
 let page: Page;
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => { await page.close(); });

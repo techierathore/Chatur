@@ -5,6 +5,7 @@
 // SmokeProj). Black-box, web harness, signed in through the real App Manager. Where a state cannot be made
 // through the screens — data kept before accounts had files of their own, or an account that has opened
 // nothing — it is seeded into the database file, and every check is made on the screen.
+import { baseUrl } from './support/verify-settings';
 import { test, expect, Browser, Page } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, rmSync, writeFileSync } from 'fs';
@@ -23,7 +24,7 @@ const SHOTS = resolve(__dirname, '../.artifacts/verify/shots');
 test.describe.configure({ timeout: 180_000 });
 
 async function signedIn(aBrowser: Browser, aUser: 'Owner' | 'Second' = 'Owner'): Promise<Page> {
-  const vContext = await aBrowser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await aBrowser.newContext({ baseURL: baseUrl() });
   const vPage = await vContext.newPage();
   await signIn(vPage, aUser);
   return vPage;

@@ -2,6 +2,7 @@
 // needs a run that kept an estimate. No run in the test data did, so the panel could not be seen. tests/verify/seed/process-run.sh
 // now writes run 9087 (verify-phase, 34 rows, the mockup's figures) with its kept estimate; this spec runs that seed against the
 // app under test and checks the panel shows the figures. Black-box, web harness.
+import { baseUrl } from './support/verify-settings';
 import { execFileSync } from 'child_process';
 import { join } from 'path';
 import { expect, test } from '@playwright/test';
@@ -15,7 +16,7 @@ const SEED_RUN = 9087;
  */
 test('REQ-UI-087 a run that kept an estimate shows the so-far panel with its figures', async ({ page }) => {
   await signIn(page, 'Owner');
-  const vBase = process.env.BASE_URL ?? 'http://localhost:5280';
+  const vBase = baseUrl('http://localhost:5280');
   execFileSync('bash', [join(__dirname, 'seed/process-run.sh')], { env: { ...process.env, TF_BASE: vBase }, stdio: 'pipe' });
   await page.goto(`${vBase}/processes/${SEED_RUN}/run`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('run-against-estimate')).toBeVisible({ timeout: 60_000 });

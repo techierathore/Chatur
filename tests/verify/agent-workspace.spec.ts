@@ -2,6 +2,7 @@
 // mockups/agent-workspace.html). It opens from Project > Agent workspace... as a tab in the main window,
 // the conversation still on the right. Black-box: drives the running web harness only. The fixture project gets its own checklist so the
 // open-work table has known rows.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -25,7 +26,7 @@ const CHECKLIST = `# WbA Checklist
 `;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Yolo');
 });
 test.afterAll(async () => { await page.close(); });

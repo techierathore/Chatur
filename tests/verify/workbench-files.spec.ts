@@ -1,5 +1,6 @@
 // Verification of the Workbench project/files/editor/conversation-start rows (verify-phase step 4).
 // Black-box: drives the running web harness only; one signed-in page is shared by the tests in this file.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { readFileSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
@@ -12,7 +13,7 @@ import {
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Yolo');
 });
 test.afterAll(async () => { await page.close(); });

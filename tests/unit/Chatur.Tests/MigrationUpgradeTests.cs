@@ -24,7 +24,7 @@ public sealed class MigrationUpgradeTests : IDisposable
 
     public MigrationUpgradeTests()
     {
-        objConnectionString = $"Data Source={objDatabasePath}";
+        objConnectionString = Chatur.Tests.Support.TestDbConnectionFactory.ScratchOnly($"Data Source={objDatabasePath}");
     }
 
     /// <summary>

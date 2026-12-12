@@ -3,6 +3,7 @@
 // "going" is SEEDED as a run waiting out a usage limit (a going state nothing drives forward by itself), because a
 // real chain cannot be held still for a test; ending it is done in the database, which is what the acceptance line
 // is about (the next row must not start until the one before it ended).
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -13,7 +14,7 @@ import { test, NAME, resetFixture, openProject, SHOTS } from './support/workbenc
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => { await page.close(); });

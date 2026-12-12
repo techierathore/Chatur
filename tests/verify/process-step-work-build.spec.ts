@@ -4,6 +4,7 @@
 // The model is the scripted one of support/script-model.ts: for each handed step it makes the tool calls the step's wording
 // asks for (write the code, write the tests, record the rows) or leaves one thing out. The provider row, the agent loop, the
 // agent's rights, the hand-over, Chatur's own `dotnet build` and `dotnet test`, the checks and the run's page are real.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -16,7 +17,7 @@ let page: Page;
 let stub: ScriptedModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startScriptedModel(() => null);
   await ensureStubProvider(page, stub);

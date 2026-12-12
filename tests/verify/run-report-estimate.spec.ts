@@ -10,6 +10,7 @@
 //     tokens, 720 / 900 / 1,080 s; the other lines have no precedent);
 //   - the database: one finished AutoRun with its eight AutoRunProcess / ProcessRun rows, and the RunEstimate row the app
 //     keeps for it (RunKind auto, the batch's ts, the snapshot), exactly as ConfirmAsync would have left it.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
@@ -32,7 +33,7 @@ const CHAIN = ['day1-greenfield', 'split-brd', 'mockups', 'deploy-checklist', 'b
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 // Another Playwright run on the same artifacts folder can remove a trace file under this page; closing is best effort.

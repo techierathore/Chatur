@@ -1,6 +1,7 @@
 // Acceptance tests: Process run while it goes, while it waits, and after a restart (REQ-FN-052, REQ-FN-053,
 // REQ-FN-055; mockups/process-run.html). Black-box, web harness. A run is started from Project ▸ Processes,
 // and the restart stops the harness process and starts the same copy again on the same database.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -8,13 +9,13 @@ import { query } from './support/db';
 import { openProcessesTab, startProcess, tab } from './support/phase2-tabs';
 import { restartHarness } from './support/restart';
 import { ensureStubProvider, removeStubProvider, startStubModel, StubModel } from './support/stub-model';
-import { test, resetFixture, openProject, SHOTS } from './support/workbench-a';
+import { test, resetFixture, openProject, SHOTS, write, NAME, PROJECT } from './support/workbench-a';
 
 let page: Page;
 let stub: StubModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startStubModel('read-file', { path: 'docs/WbAFilesApp-P2-Checklist.md' });
   await ensureStubProvider(page, stub);
@@ -28,6 +29,16 @@ test.beforeEach(async () => {
   // verify-phase builds and tests the fixture project for real, about a minute; the restart adds one more
   test.setTimeout(480_000);
   resetFixture();
+  // The run reads the newest checklist in docs/; this spec's own phase 2 checklist, written here rather than left
+  // by another spec (verify of 10 Dec 2026: run alone in order, step 1 read docs/WbA-Checklist.md instead).
+  write(
+    join(PROJECT, 'docs', `${NAME}-P2-Checklist.md`),
+    `# ${NAME} — Checklist\n\n## Requirements Status\n\n| ID | Requirement | Status | % | Remarks | Details |\n|----|-------------|--------|---|---------|---------|\n| REQ-UI-999 | Sample requirement | Implemented | 100% | | |\n\n## Page: Main\n\n- **REQ-UI-999** — Sample requirement. *BRD:* BRD-1\n  - *Acceptance:* It works.\n`,
+  );
+  write(
+    join(PROJECT, 'docs', `${NAME}-P2-BRD.md`),
+    `# ${NAME} — BRD\n\n- **BRD-1** — Sample requirement. *Screen:* Main\n  - *Acceptance:* It works.\n`,
+  );
 });
 
 type StepRow = { Position: number; State: string; Result: string | null; FinishedUtc: string | null };

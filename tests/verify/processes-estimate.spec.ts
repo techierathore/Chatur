@@ -10,6 +10,7 @@
 // database (support/db.ts) and every other provider is set not-connected for the test; both are put back afterwards from a
 // snapshot. The fixture provider's address is a local counting server (or a closed port), so a run that is started after a
 // confirm cannot reach a real model, and the count of requests proves no model is asked for an estimate (REQ-FN-110).
+import { baseUrl, verifyPort } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { createServer, Server } from 'http';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
@@ -27,7 +28,7 @@ const SONNET = 'claude-sonnet-5-5';
 const PROJECT = join(STEP_ROOT, NAME);
 const SISTER_ROOT = resolve(__dirname, '../.artifacts/verify/fixtures/estimate-sisters');
 const SHOT = resolve(__dirname, '../.artifacts/verify/screens/processes-estimate.png');
-const COUNT_PORT = Number(process.env.CHATUR_ESTIMATE_COUNT_PORT ?? 18991);
+const COUNT_PORT = verifyPort('EstimateCount', 18991);
 const PROVIDER = 'Estimate fixture provider';
 
 let page: Page;
@@ -178,7 +179,7 @@ test.beforeAll(async ({ browser }) => {
     aRes.end(JSON.stringify({ error: { message: 'estimate fixture: no model here' } }));
   });
   await new Promise<void>((ok, bad) => { counter.once('error', bad); counter.listen(COUNT_PORT, '127.0.0.1', () => ok()); });
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => {

@@ -5,6 +5,7 @@
 // keyboard shortcut work, and that the data stays under tests/.artifacts. That the page opens in a window of its own
 // is proved only by the (Windows) tests, and the title of each (Mac) test says it runs in the same tab.
 // Runs whenever CDP_URL is empty (a desktop head, when named, is run by desktop-head.spec.ts instead).
+import { REPO_ROOT, baseUrl, cdpUrl } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { existsSync, statSync } from 'fs';
 import * as path from 'path';
@@ -12,7 +13,7 @@ import { signIn } from './support/auth';
 import { ROOT as FIXTURE_ROOT, NAME as FIXTURE_PROJECT, openProject, resetFixture } from './support/workbench-a';
 import { HARNESS_DATA, INSTALL_DB, dbPath } from './support/db';
 
-test.skip(!!process.env.CDP_URL, 'a desktop head is named in CDP_URL: its own (Windows) tests run in desktop-head.spec.ts');
+test.skip(!!cdpUrl(), 'a desktop head is named in CDP_URL: its own (Windows) tests run in desktop-head.spec.ts');
 test.describe.configure({ timeout: 180_000 });
 
 const PAGES: { ids: string; menu: string; item: string; route: string; title: string }[] = [
@@ -29,7 +30,7 @@ const PAGES: { ids: string; menu: string; item: string; route: string; title: st
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   resetFixture();
 });
@@ -76,7 +77,7 @@ test('REQ-FN-106 the secondary page closes with its Close button and the main wi
 test('REQ-NFR-010 the harness under test keeps its database under tests/.artifacts and writes the signed-in account there (Mac)', async () => {
   // The owner's application-data folder is never opened, not even to read a timestamp: where the app writes is shown
   // by where this run's own sign-in and project were written.
-  const vArtifacts = path.resolve(process.env.REPO || '.', 'tests', '.artifacts') + path.sep;
+  const vArtifacts = path.resolve(REPO_ROOT, 'tests', '.artifacts') + path.sep;
   expect(HARNESS_DATA.startsWith(vArtifacts), `harness data ${HARNESS_DATA} is under ${vArtifacts}`).toBe(true);
   expect(existsSync(INSTALL_DB), `the install database ${INSTALL_DB} exists`).toBe(true);
   const vAccountDb = dbPath();

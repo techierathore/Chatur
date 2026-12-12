@@ -4,11 +4,12 @@
 // a real model sometimes declines, explains, or asks first, and then the guard is never reached.
 // Everything else - the provider row, the model picker, the agent loop, TechieRag's streaming client, the guards and
 // the activity panel - is the real thing; only the model's choice is fixed.
+import { baseUrl, verifyPort } from './verify-settings';
 import { createServer, IncomingMessage, Server } from 'http';
 import { Page, expect } from '@playwright/test';
 import { query, run } from './db';
 
-export const STUB_PORT = Number(process.env.CHATUR_STUB_PORT ?? 18951);
+export const STUB_PORT = verifyPort('Stub', 18951);
 export const STUB_PROVIDER_NAME = 'Stub edit model';
 export const STUB_MODEL = 'stub-edit-model';
 

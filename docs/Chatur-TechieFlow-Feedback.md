@@ -4,13 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TechieFlow |
-| Updated | 2026-11-28 (TF-052 and TF-053 (1) fixed upstream, TF-053 (2) named but not re-created, in this project's `.tfcore/` from the framework update of 2026-11-29) · 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
+| Updated | 2026-12-12 (TF-064 filed; TF-061, TF-062 and TF-063 closed) · 2026-12-10 (TF-059 to TF-063 filed; TF-055 not seen in four verifies) · 2026-12-05 (TF-054, TF-056 and TF-057 fixed upstream, in this project's `.tfcore/` from the framework update of the same day) · 2026-11-28 (TF-052 and TF-053 (1) fixed upstream, TF-053 (2) named but not re-created, in this project's `.tfcore/` from the framework update of 2026-11-29) · 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
 
 ## Summary
 
-53 entries: 6 open and not blocking (TF-053 part (2), TF-054, TF-055, TF-056, TF-057, TF-058; TF-055 to TF-058 filed 29–30 Nov), 19 fixed upstream and not yet re-checked here (TF-008, TF-010, TF-013 to TF-019, TF-021, TF-024, TF-025, TF-037 to TF-039, TF-046 to TF-048, and TF-052 on 2026-11-28 in this project's `.tfcore/` from the framework update of 2026-11-29), 28 closed. On 30 Nov 2026 the Windows run merged the Mac and Windows copies of this file (the Mac commit carried unresolved merge markers) and renumbered the Mac's usage-guide entry from a second TF-055 to TF-058.
-
-Nothing is blocked. TF-052 (21 Nov 2026): late in a long verify the menu walk reads three chat-panel menus as "opens nothing"; they open by hand. TF-053 (23 Nov 2026): the walk clicks a trigger hidden at 390 px, and the mockup check counts icons of sample rows it dropped; REQ-FN-313 waits on the second. TF-054 (27 Nov 2026): TfLens has no gate value for a person's own right-or-wrong mark; Chatur writes `owner-mark`.
+59 entries. Open and not blocking on 12 Dec 2026: TF-064 (Mac start check compares heads holding different data), TF-053 part (2), TF-055, TF-058, TF-059 (secrets guard) and TF-060 (standards scan and NUGET_PACKAGES). TF-061, TF-062 and TF-063 were re-checked and closed on 12 Dec. Nothing is blocked. Older fixed entries waiting for a re-check are listed by `tf-feedback.sh Chatur --waiting`.
 
 ## Entries
 
@@ -689,7 +687,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 
 ### TF-054 — TfLens's `gate` list has no value for a person's own right or wrong on a run
 
-- **Status:** open
+- **Status:** fixed upstream 2026-12-05; in this project's `.tfcore/` from the framework update of 2026-12-05; not yet re-checked here.
 - **Severity:** minor
 - **Blocks:** no — Chatur writes `owner-mark` in its own schema copy (docs/Chatur-Metrics-Schema.md) and carries on.
 - **Repro:** Chatur's Compare models (BRD-295, BRD-296) lets the owner mark each model's answer right or wrong, and keeps the mark in the project's `docs/metrics/gates.jsonl` with `run_id` = that model's run `started`. `.tfcore/telemetry/SCHEMA.md` §3.2 lists `gate` as build, test-users, acceptance, render, assets, visual, mockup-parity, perf, standards and escaped: each is a check a verify runs. None is a person looking at a result and judging it.
@@ -698,6 +696,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*build-phase Chatur`, 27 Nov 2026 (REQ-UI-133, REQ-FN-330).
 - **Workaround:** none needed in the app; Chatur's own copy of the list carries `owner-mark`.
 - **Suggested fix:** add `owner-mark` (or a name TechieFlow prefers, which Chatur will then write) to §3.2 as "Not a gate: a person's own verdict on a run", reported on its own row like `escaped`.
+- **Reply (TechieFlow team, 2026-12-05):** Fixed upstream with the name you chose: `owner-mark` is in `.tfcore/telemetry/SCHEMA.md` §3.2 as "Not a gate: a person's own verdict on a run". `tf-metrics.sh` takes a record with `gate: "owner-mark"`, or `gates_run: ["owner-mark"]` alone, out of the first-pass rate, the catch distribution and the escape rate, and prints it on a line of its own ("owner's own marks: N, M wrong"). Keep writing what you write now. Case `ch_054`.
 
 ### TF-055 — On Windows the menu check reads "Stop Ctrl+Shift+R" as a different item from the mockup's "Stop ⇧⌘R"
 
@@ -712,7 +711,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Suggested fix:** strip a trailing shortcut (`Ctrl|Shift|Alt|Cmd|⌘|⇧|⌥` joined by `+`, then one key) from both labels before `sameLabel`, or read the app item's label without its `[class*="shortcut"]` / `MenubarShortcut` child as the mockup side already does. Related, same run: a control a mockup draws for one platform only (Prerequisites `path-note`, the Mac's Finder/Homebrew note, which the app rightly hides on Windows) fails render on Windows; a mockup attribute such as `data-tf-platform="mac"` would let the check leave it out on another platform.
 ### TF-056 — The mockup check compares a screen's drawn sample rows with whatever data the app happens to open on
 
-- **Status:** open
+- **Status:** fixed upstream 2026-12-05; in this project's `.tfcore/` from the framework update of 2026-12-05; not yet re-checked here.
 - **Severity:** minor
 - **Blocks:** no — each row involved has passing tests; the findings below are a data difference, not a layout fault, and Chatur's own seeds put the screens it can in the drawn state.
 - **Repro:** `tf-mockup-parity.sh --list tests/.artifacts/verify/list.json` on a Mac against a fresh harness. (1) Processes: the mockup draws `verify-phase` open (7 steps, `kind-2` is "step · check" with no icon); the app opens the first process it lists, `day1-greenfield`, whose `kind-2` is "owner stops" with an icon. (2) Settings ▸ Measurements: the mockup's `misses-refused` is 1 in warning colour; the app, with no refused record, shows 0 in the neutral colour.
@@ -721,10 +720,11 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** verify of 29 Nov 2026 (REQ-FN-049, REQ-UI-045, REQ-FN-050, REQ-FN-043, REQ-UI-035, REQ-UI-036 and others).
 - **Workaround:** a `tests/verify/seed/` script for the screen (Settings ▸ Measurements has one and passes); Processes has no way to open a named process from the route the list names.
 - **Suggested fix:** let a mockup box name the state it draws (`data-tf-sample` plus the data it needs) and leave it out when the app does not draw that same state.
+- **Reply (TechieFlow team, 2026-12-05):** Fixed upstream in `tf-mockup-parity.mjs`, for the icon half: inside a box the mockup marks `data-tf-sample`, an icon the app adds is its own row's data (another step kind), not a finding. A sample row drawn without the mockup's icon still fails. The colour half is not a code fault: `misses-refused` in `settings-measurements.html` is not marked as sample data, so its colour is graded; mark it `data-tf-sample` or keep its seed. Case `ch_056`.
 
 ### TF-057 — The mockup check does not run a screen's seed just before measuring it
 
-- **Status:** open
+- **Status:** fixed upstream 2026-12-05; in this project's `.tfcore/` from the framework update of 2026-12-05; not yet re-checked here.
 - **Severity:** minor
 - **Blocks:** no — the rows involved pass when the seed runs just before the check; they read "Needs re-verify" until this is fixed.
 - **Repro:** verify of 30 Nov 2026, All projects (REQ-FN-076, REQ-FN-077, REQ-FN-078, REQ-UI-067). `tests/verify/seed/all-projects.sh` dates six projects as opened. Every other screen's seed opens its own project, which clears the other projects' opened dates, and the screen check clicks every File ▸ Recent projects item. By the time `tf-mockup-parity.sh` measures All projects, MyDiary and Xpenser read "not opened" (neutral) where the mockup draws amber. With the seed run by hand just before, the screen passes (764 boxes). Keeping the dates instead empties Measurements and Repository, because the menu walk then opens one of those projects.
@@ -733,6 +733,8 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*build-phase Chatur`, 30 Nov 2026, fix cycle 1.
 - **Workaround:** none in the app.
 - **Suggested fix:** run the screen's seed inside `tf-mockup-parity.sh` just before each screen, as `tf-verify-screens.sh` does, and seed routes with a value.
+- **Reply (TechieFlow team, 2026-12-05):** Fixed upstream as you suggested: `tf-mockup-parity.mjs` (through a new `tf-mockup-seed.mjs`) runs each listed screen's `tests/verify/seed/<mockup>.sh` just before it measures that screen, under `tf-test-guard.sh`, and records it as `seed` in parity.json; a failing seed is printed. A listed route that takes a value (`/processes/{Id}/run`) is driven when the list gives the value (`route_values`, at its top or on the screen). Case `ch_057`.
+
 ### TF-058 — The usage guide has no place for the owner's own test at the top
 
 - **Status:** open
@@ -745,8 +747,95 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Workaround:** none in the app; the parts are the first entries of "How to test, screen by screen".
 - **Suggested fix:** an optional `Owner's test` section between Test users and Execution guide, with its own entries and its own word budget.
 
+### TF-059 — The secrets guard lets an agent print a project's own secrets file when its name is not `testsettings*.json`
+
+- **Status:** open
+- **Severity:** major (a leak of passwords and a model key into the session transcript)
+- **Blocks:** no — the run carried on; the owner is told to rotate what was shown.
+- **Repro:** `*triage-and-fix Chatur`, 10 Dec 2026, on the Mac. `head -60 tests/verify/test-settings.json` ran and printed the three test users' passwords and the test provider's API key. The same session's `python3 … testsettings.Local.json` was refused ("a file that holds secrets"). Chatur's verify tests have kept their passwords in `tests/verify/test-settings.json` since 4 Nov 2026 (`.gitignore` line 33, `support/settings.ts`), before the framework settled on `testsettings.json` + `testsettings.Local.json`.
+- **Expected:** the guard refuses reading any file that holds secrets: every git-ignored JSON file under `tests/verify/` that has a key such as `password`, `key`, `token` or `secret`, or every file whose `.gitignore` comment says it holds passwords, not only the framework's own file names.
+- **Actual:** only `testsettings.Local.json` (and user secrets) are matched by name; `test-settings.json` is read freely.
+- **Encountered in:** `*triage-and-fix Chatur`, 10 Dec 2026, step 1 (looking for where `Verify:Db:Engine` is read).
+- **Workaround:** none in the app. The agent did not read the file again.
+- **Suggested fix:** in the secrets hook, treat a git-ignored file under `tests/` as a secrets file when its text has a key matching `(?i)password|apikey|^key$|token|secret`; and let `tf-db-reach.py` / `tf-testsettings.py` say when a project keeps its test secrets under another name, so it can be moved into `testsettings.Local.json`.
+
+### TF-060 — The new standards scan refuses NUGET_PACKAGES, which is the toolchain's own setting, not a test setting
+
+- **Status:** open
+- **Severity:** minor
+- **Blocks:** no — Chatur's three readers now take NuGet's default folder (`~/.nuget/packages`) or `Verify:NuGetPackages`, and fall back to nuget.org when the folder is absent.
+- **Repro:** `tf-verify-list.sh Chatur all --phase all`, 10 Dec 2026 (framework of 9 Dec): `FAIL test code reads its settings from the test settings file, never from the environment` for `tests/unit/Chatur.Tests/Support/FixtureDotNetProject.cs:76`, `tests/verify/support/step-work.ts:41` and `tests/verify/process-verdicts.spec.ts:40` reading `NUGET_PACKAGES`.
+- **Expected:** `NUGET_PACKAGES` is set (when at all) by the machine for `dotnet` itself, as `PATH` and `HOME` are; a test that builds a fixture project must find the same package folder `dotnet` uses, so it belongs in the scan's allowed list.
+- **Actual:** it is reported as a test setting read from the environment, and the verify does not start.
+- **Encountered in:** `*triage-and-fix Chatur`, 10 Dec 2026.
+- **Workaround:** the reads were moved to the settings file as above. On a machine where `NUGET_PACKAGES` points elsewhere, `Verify:NuGetPackages` must be set in `testsettings.Local.json` by hand.
+- **Suggested fix:** add `NUGET_PACKAGES` (and `DOTNET_ROOT`) to `ALLOWED` in `tf-standards-scan.py`.
+
+### TF-061 — The mockup check says the Appearance Reset button has no icon; the app draws one
+
+> ✅ **Closed 2026-12-12** — re-checked here: 12 Dec, four-phase verify: the mockup check passed Settings Appearance, the Requirements board and All projects with no icon finding; the six board rows are Verified
+
+- **Status:** open
+- **Severity:** major (a false mockup failure that holds two Verified rows below Verified)
+- **Blocks:** no — REQ-UI-037 and REQ-UI-038 pass every other check; they are written with this finding and this entry. The same finding, on the same kind of control, holds the Requirements board: `icon on filter-reset … mockup carries an icon here; the app does not`, phase 2 verify of the same day, where `Board.razor` line 82 draws `<LucideIcon Name="refresh-cw" Size="14" />` inside the button. Both are an outline `Button` whose only text is "Reset". A third case, phase 4 of the same day: `icon on projects-controls … mockup carries an icon here; the app does not` on All projects, where `AllProjects.razor` line 28 draws `<LucideIcon Name="search" Size="14" />` inside `projects-controls`. There the likely cause differs: the mockup draws its Sort picker as `<button class="pick">…<svg>` (its chevron counts as an icon), while the app's picker is a `role="combobox"`, whose arrow the tool rightly ignores (TF-027); the mockup side should ignore a `.pick` button's trailing chevron the same way.
+- **Repro:** `bash .tfcore/utils/tf-mockup-parity.sh --base http://localhost:5280 --screen settings-appearance=/settings/appearance --list tests/.artifacts/verify/list.json --json-out tests/.artifacts/tmp/parity-appearance.json` on the Mac web harness, 10 Dec 2026 (framework of 9 Dec). Four findings, every time: `icon reset-appearance: mockup carries an icon here; the app does not` at 1280 and 390, light and dark. On 1 Dec (Windows, framework of 5 Dec) the same screen passed.
+- **Expected:** no finding: the app's button holds the icon.
+- **Actual:** the finding above. A Playwright probe on the same harness, same account, same route, read the button's `outerHTML`: `<button … data-testid="reset-appearance"><svg width="14" height="14" … class="lucide-icon" aria-hidden="true">…</svg> Reset</button>`. The parity tool's own predicates run in that page (`ICON` selector, `glyph`, `closest(STATE)`, `closest(PAINTED)`) give, at 1280: `{"tag":"svg","rects":1,"box":{"x":1179.5,"y":81,"width":14,"height":14},"state":false,"painted":false,"display":"block"}`, and the same at 390. So the icon is visible and qualifies; the tool must be measuring the button in another state of the page than a plain load gives.
+- **Encountered in:** `*triage-and-fix Chatur`, 10 Dec 2026, phase 1 verify.
+- **Workaround:** none in the app or the mockup.
+- **Suggested fix:** print, with an icon finding, the app element's `outerHTML` (first 300 characters) and the page's scroll position, and check whether the 9 Dec change measures the app after a theme or mode change that re-renders the header.
+
+### TF-063 — The Mac app screen check never signs in, so every page behind sign-in is "unreachable"
+
+> ✅ **Closed 2026-12-12** — re-checked here: 12 Dec: the Mac start check signed out and signed in as the test owner in the app window in every phase
+
+- **Status:** open
+- **Severity:** major (the Mac app half of a verify grades 2 of 12 phase 1 screens)
+- **Blocks:** no — the same screens are graded on the web host, which runs the same ChaturUI and Chatur.Core; the Mac rows are written as not measured on the Mac.
+- **Repro:** 10 Dec 2026, Mac mini. `tf-verify-boot.sh start --head maccatalyst --env CHATUR_TEST_DATA=<repo>/tests/.artifacts/app-data/mac-verify` → `BOOTED … mode=appium … webview=yes (control names not measured)`; the boot window (`tests/.artifacts/verify/boot-4723-window.png`) is the Sign in page. Then `tf-verify-screens.sh --list tests/.artifacts/verify/list.json --appium http://localhost:4723` → `render 2 OK / 0 failed / 10 unreachable`: Sign in and Register OK; Start, Workbench, Prerequisites, the six Settings pages and Repository each "no control reaches …". The test settings name a test user with a password (`TestUsers:<n>`, used by the browser specs), but there is no `Verify:Login`, and the Appium path does not sign in through the form as `tf-login.mjs` does on the web host.
+- **Expected:** on a webview head with a Sign in page, the screen check types the test user's email and password into the form (by its labels, inside the app's own window) and goes on signed in, or reports every page behind sign-in as `not measured: not signed in` rather than unreachable.
+- **Actual:** each page is reported UNREACHABLE (a failure word) and the Mac half of the verify gives no evidence for any signed-in page.
+- **Encountered in:** `*triage-and-fix Chatur`, 10 Dec 2026, Mac app verify of phase 1 (the later phases were not run on the Mac for the same reason).
+- **Workaround:** none in the app.
+- **Suggested fix:** use the same sign-in as `tf-login.mjs` (`Verify:Login:TestUser`, else the first test user of the owner role) on an Appium webview head.
+
+### TF-062 — A sample row is still graded on its icon when the app's row holds other data (TF-056, the half left open)
+
+> ✅ **Closed 2026-12-12** — re-checked here: 12 Dec, phase 3 verify: Processes passed the mockup check; the nine rows REQ-UI-083, FN-107 to 111, FN-114, UI-090, FN-116 are Verified
+
+- **Status:** open
+- **Severity:** major (nine phase 3 rows held below Verified by a data difference)
+- **Blocks:** no — the rows pass their tests, render and visual checks; they are written with this finding and this entry.
+- **Repro:** the same day, same seed (`tests/verify/seed/processes.sh`: "verify-phase running now (run 9088)… so Processes opens its steps"), same screen `processes=/processes`. Phase 2 verify (seeded onto project 7): Processes passes the mockup check. Phase 3 verify (seeded onto project 8): `icon on kind-3 @1280: mockup carries an icon here; the app does not` (and `kind-5`), mockup text `check`, app text `step · check`. The mockup's rows are `data-tf-state="sample-data" data-tf-sample`. The app labels a step that also runs a check "step · check" with no icon and a pure check "check" with the check icon (`Processes.razor` lines 190–199), so which label a row gets follows the data, not the layout.
+- **Expected:** inside a `data-tf-sample` box, a row whose text differs from the mockup's is a different row of data and is not graded on its icon (the 5 Dec reply covers only an icon the app adds, not one the app's other data has none of).
+- **Actual:** graded, and the row fails whenever the seed lands on a project whose step 3 is a step with a check.
+- **Encountered in:** `*triage-and-fix Chatur`, 10 Dec 2026, phase 3 verify (REQ-UI-083, REQ-FN-107 to REQ-FN-111, REQ-FN-114, REQ-UI-090, REQ-FN-116).
+- **Workaround:** none in the app or the mockup.
+- **Suggested fix:** in a `data-tf-sample` box, compare icons only between rows whose text matches; otherwise report the row under `coverage.not_measured`.
+
+### TF-064 — The Mac start check compares the Mac app's first screen with a web head that holds different data
+
+- **Status:** open
+- **Severity:** major (the first Mac start check fails on a correct app, and every screen of the phase is graded as failed)
+- **Blocks:** no — passed once both heads held the same data.
+- **Repro:** `tf-verify-screens.sh --list … --appium http://localhost:4723` after the web head's run. The web harness plants a "DefaultApp" project; the Mac app on new test data opens on "Nothing is open yet".
+- **Expected:** both heads hold the same data, or the check says "different data" without failing the phase.
+- **Actual:** twice: `Start's controls differ from the web head's: missing on the Mac "search", "close the project list"…`, then `the window shows no screen the web head drew`. Also, on a new web copy the screen check does not sign in without `--login-path /sign-in`.
+- **Encountered in:** `*triage-and-fix Chatur`, 12 Dec 2026, phase 1 verify.
+- **Workaround:** the web Workbench recorded on a new copy (`--start-check`), and its account database copied into the Mac test data. All four checks then passed.
+- **Suggested fix:** boot both heads for the start check from one seeded data folder.
 
 ## Replies from TechieFlow
+
+### Resolution status (TechieFlow team, 2026-12-05)
+
+TF-054, TF-056 and TF-057 are fixed upstream, each with a case; the reply is under each entry above. In Chatur's `.tfcore/` from the framework update of the same day. The `misses-refused` colour finding of TF-056 is not changed by the fix: that cell is not marked as sample data in `settings-measurements.html`, so its colour is still graded; mark it `data-tf-sample`, or keep the seed that puts the drawn value there.
+
+| ID | Fix | Case | Check it here |
+|---|---|---|---|
+| TF-054 | `owner-mark` is in SCHEMA.md §3.2 as "not a gate"; `tf-metrics.sh` counts the marks on their own line, out of the first-pass rate, the catch distribution and the escape rate. | `ch_054` | `bash .tfcore/telemetry/tf-metrics.sh --report .`: an "owner's own marks" line |
+| TF-056 | Inside a box marked `data-tf-sample` an icon the app adds is the data's, not a finding; a sample row missing the mockup's icon still fails. | `ch_056` | the mockup check on Processes: no `icon on kind-2` finding |
+| TF-057 | The mockup check runs each listed screen's seed just before it measures that screen, and drives a route with a value when the list gives one (`route_values`). | `ch_057` | the mockup check with `--list`: All projects reads opened; the screen's `seed` is in parity.json |
 
 ### Resolution status (TechieFlow team, 2026-11-28)
 

@@ -7,6 +7,7 @@
 // none. The screen check looks about two seconds after it opens a screen.
 // This test leaves closed pages behind, changes the project the way the seed does, and opens End-to-end run
 // by its address: the screen must be drawn within the time the screen check gives it.
+import { baseUrl } from './support/verify-settings';
 import { expect } from '@playwright/test';
 import { signIn } from './support/auth';
 import { query, run } from './support/db';
@@ -23,7 +24,7 @@ test('REQ-UI-055 End-to-end run opens by its address in time when closed pages a
 
   // The pages a test run leaves: each one a signed-in main window, closed without telling the server.
   for (let vIndex = 0; vIndex < CLOSED_PAGES; vIndex++) {
-    const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+    const vContext = await browser.newContext({ baseURL: baseUrl() });
     const vLeft = await vContext.newPage();
     await signIn(vLeft, 'Owner');
     if (vIndex === 0) await openProject(vLeft, NAME);
@@ -32,7 +33,7 @@ test('REQ-UI-055 End-to-end run opens by its address in time when closed pages a
     await vContext.close();
   }
 
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL, viewport: { width: 1280, height: 800 } });
+  const vContext = await browser.newContext({ baseURL: baseUrl(), viewport: { width: 1280, height: 800 } });
   const vPage = await vContext.newPage();
   try {
     await signIn(vPage, 'Owner');

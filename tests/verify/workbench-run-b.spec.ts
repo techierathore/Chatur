@@ -1,6 +1,7 @@
 // Acceptance tests for the Workbench Stop / run-target rows made on 18 Nov (REQ-UI-104, REQ-UI-105,
 // REQ-UI-106). Black-box, web harness: the solution fixture is made fresh, opened through Start's Open a
 // solution dialog (typing the .sln path), and what runs is read from the Output panel.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { rmSync } from 'fs';
@@ -15,7 +16,7 @@ const SHOTS = join(__dirname, '../.artifacts/verify/shots');
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(120_000);
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await browser.newContext({ baseURL: baseUrl() });
   page = await vContext.newPage();
   await signIn(page, 'Owner');
 });

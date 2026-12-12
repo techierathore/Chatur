@@ -1,5 +1,6 @@
 // Verify-phase acceptance tests for Start: REQ-UI-005..009 and REQ-FN-006 (mockups/start.html).
 // Black-box: only data-testid selectors from the mockup / real Start + ProjectFoldersDialog markup.
+import { baseUrl } from './support/verify-settings';
 import { test, expect, Page, Browser } from '@playwright/test';
 import { mkdirSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
@@ -96,7 +97,7 @@ async function nameRoot(aPage: Page, aPath = ROOT): Promise<void> {
 }
 
 async function signedInContext(aBrowser: Browser) {
-  const vContext = await aBrowser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await aBrowser.newContext({ baseURL: baseUrl() });
   const vPage = await vContext.newPage();
   await signIn(vPage, 'Owner');
   return { vContext, vPage };

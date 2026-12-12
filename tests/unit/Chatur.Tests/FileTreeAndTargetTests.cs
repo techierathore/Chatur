@@ -225,6 +225,27 @@ public sealed class FileTreeAndTargetTests : MigratedDatabaseFixture
         Assert.Equal("Source/Shop.Tool/Shop.Tool.csproj", vAfter[0].ProjectFile);
     }
 
+    /// <summary>
+    /// When a folder's stored run target names a project file that is no longer there (renamed or deleted since),
+    /// then the targets are read again from the folder, so Build never runs a file that does not exist
+    /// (verify of 10 Dec 2026: "MSB1009: Project file does not exist").
+    /// </summary>
+    [Fact(DisplayName = "REQ-FN-010 a folder target whose project file is gone is read again")]
+    public async Task FolderTargetWhoseFileIsGoneIsReadAgain()
+    {
+        var vOld = Path.Combine(objRoot, "Old.csproj");
+        File.WriteAllText(vOld, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        var vProjectId = CreateProject("Folder", objRoot);
+        var vBefore = await new BuildRunActions(CreateFactory(), new NoLauncher()).TargetsAsync(vProjectId);
+        Assert.All(vBefore, aTarget => Assert.Equal("Old.csproj", aTarget.ProjectFile));
+
+        File.Move(vOld, Path.Combine(objRoot, "New.csproj"));
+        var vAfter = await new BuildRunActions(CreateFactory(), new NoLauncher()).TargetsAsync(vProjectId);
+
+        Assert.NotEmpty(vAfter);
+        Assert.All(vAfter, aTarget => Assert.Equal("New.csproj", aTarget.ProjectFile));
+    }
+
     /// <summary>When the solution is the newer XML .slnx, then its runnable projects are offered the same way (BRD-227).</summary>
     [Fact(DisplayName = "REQ-UI-105 an .slnx solution offers its runnable projects")]
     public async Task SlnxSolutionOffersItsRunnableProjects()

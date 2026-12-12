@@ -3,6 +3,7 @@
 // The right is read where the owner reads rights (Settings > Agents, Agent workspace) and proven where it acts: a
 // handed step on Process run, with the scripted model of support/script-model.ts making the tool calls. Everything else
 // - the provider row, the agent loop, the guard, the session record, the hand-over, the page - is real.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -17,7 +18,7 @@ let page: Page;
 let stub: ScriptedModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startScriptedModel(() => null);
   await ensureStubProvider(page, stub);

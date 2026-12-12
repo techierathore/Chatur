@@ -6,6 +6,7 @@
 // The model is a scripted OpenAI-compatible service that answers every handed step with a sentence and REPORTS USAGE, so what
 // Chatur counts after each model call is controlled: 1,500 output tokens on the first call, then 3,000 on the second (held
 // back so the 1,500 can be read while the run is still going), then none - 4,500 in all.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { createServer, IncomingMessage, Server } from 'http';
 import { join } from 'path';
@@ -101,7 +102,7 @@ async function startUsageModel(): Promise<UsageModel> {
 }
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   model = await startUsageModel();
   await ensureStubProvider(page, model);

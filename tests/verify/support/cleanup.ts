@@ -42,7 +42,7 @@ function projectTables(aDb: DatabaseSync): string[] {
 }
 
 /** Deletes these projects and everything recorded against them from one account's database. */
-function deleteProjects(aDb: DatabaseSync, aIds: number[]): void {
+export function deleteProjects(aDb: DatabaseSync, aIds: number[]): void {
   if (aIds.length === 0) return;
   const vList = aIds.join(',');
   aDb.exec('BEGIN');

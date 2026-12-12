@@ -1,6 +1,7 @@
 // Acceptance tests: Process run (REQ-UI-047, REQ-UI-048; mockups/process-run.html). Black-box, web harness.
 // A run is started through Processes' own Start link; the failed-check case seeds the run's own rows,
 // because the UI cannot make a check fail by itself.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -11,7 +12,7 @@ import { test, NAME, PROJECT, resetFixture, openProject, write, SHOTS } from './
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
 });
 test.afterAll(async () => { await page.close(); });

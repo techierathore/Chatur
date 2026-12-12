@@ -7,6 +7,7 @@
 // requires every one to open within a second — no retry, no second click.
 // Scratch data (the 200 project folders) lives under this test project's own bin folder and is deleted, with
 // every project row it added, when the test ends.
+import { baseUrl } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'fs';
 import { SCRATCH, removeProjectsUnder } from './support/cleanup';
@@ -58,7 +59,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
-  page = await (await browser.newContext({ baseURL: process.env.BASE_URL })).newPage();
+  page = await (await browser.newContext({ baseURL: baseUrl() })).newPage();
   await signIn(page, 'Owner');
   seedProjects();
   resetFixture();

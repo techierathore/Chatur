@@ -5,12 +5,13 @@
 //   NIGHTLY_VERSION the release's version (e.g. 0.1.0-nightly)
 //   NIGHTLY_COMMIT  the commit the release was built from (full sha)
 // Without NIGHTLY_CDP there is no published build to drive, and the test skips with that reason.
+import { verifySetting } from './support/verify-settings';
 import { test, expect, chromium } from '@playwright/test';
 import { testUser } from './support/settings';
 
-const CDP = process.env.NIGHTLY_CDP ?? '';
-const VERSION = process.env.NIGHTLY_VERSION ?? '';
-const COMMIT = process.env.NIGHTLY_COMMIT ?? '';
+const CDP = verifySetting('Nightly:Cdp') ?? '';
+const VERSION = verifySetting('Nightly:Version') ?? '';
+const COMMIT = verifySetting('Nightly:Commit') ?? '';
 
 test.setTimeout(180_000);
 

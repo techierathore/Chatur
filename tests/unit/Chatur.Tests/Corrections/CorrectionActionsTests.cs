@@ -79,8 +79,7 @@ public sealed class CorrectionActionsTests : MigratedDatabaseFixture
 
     private int InsertCorrection(string aTarget, string aBefore, string aAfter, string aWhy)
     {
-        using var vConnection = new SqliteConnection(ConnectionString);
-        vConnection.Open();
+        using var vConnection = OpenSqlite();
         using var vCommand = vConnection.CreateCommand();
         vCommand.CommandText =
             "INSERT INTO Correction (Target, Before, After, Why, Status, CreatedUtc) VALUES (@Target, @Before, @After, @Why, 'Proposed', @CreatedUtc); SELECT last_insert_rowid();";
@@ -94,8 +93,7 @@ public sealed class CorrectionActionsTests : MigratedDatabaseFixture
 
     private string ReadStatus(int aCorrectionId)
     {
-        using var vConnection = new SqliteConnection(ConnectionString);
-        vConnection.Open();
+        using var vConnection = OpenSqlite();
         using var vCommand = vConnection.CreateCommand();
         vCommand.CommandText = "SELECT Status FROM Correction WHERE CorrectionId = @Id;";
         vCommand.Parameters.AddWithValue("@Id", aCorrectionId);
@@ -104,8 +102,7 @@ public sealed class CorrectionActionsTests : MigratedDatabaseFixture
 
     private string ReadRoleWording(string aCode)
     {
-        using var vConnection = new SqliteConnection(ConnectionString);
-        vConnection.Open();
+        using var vConnection = OpenSqlite();
         using var vCommand = vConnection.CreateCommand();
         vCommand.CommandText = "SELECT Wording FROM Role WHERE Code = @Code;";
         vCommand.Parameters.AddWithValue("@Code", aCode);

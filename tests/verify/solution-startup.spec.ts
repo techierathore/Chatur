@@ -4,6 +4,7 @@
 // whole file view asks about unsaved files like closing one; the chat moves to the newest message; and Chatur is the
 // editor, so no button hands a file to another program. Black-box, web harness, signed in as the 'Owner' test user.
 // Every fixture is made fresh under tests/.artifacts and deleted with its projects when the test ends.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import { join, resolve } from 'path';
@@ -23,7 +24,7 @@ test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(120_000);
   mkdirSync(SHOTS, { recursive: true });
-  const vContext = await browser.newContext({ baseURL: process.env.BASE_URL });
+  const vContext = await browser.newContext({ baseURL: baseUrl() });
   page = await vContext.newPage();
   await signIn(page, 'Owner');
 });

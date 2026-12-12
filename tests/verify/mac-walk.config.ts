@@ -1,3 +1,4 @@
+import { verifySetting } from './support/verify-settings';
 import { defineConfig } from '@playwright/test';
 
 // The Mac screen walk (tests/verify/support/mac-walk.sh starts the harness on 9244 against a local App Manager
@@ -11,5 +12,5 @@ export default defineConfig({
   reporter: 'line',
   workers: 1,
   timeout: 1_800_000,
-  use: { baseURL: process.env.CHATUR_WALK_URL ?? 'http://localhost:9244', headless: true, screenshot: 'off', trace: 'off' },
+  use: { baseURL: verifySetting('MacWalk:Url') ?? 'http://localhost:9244', headless: true, screenshot: 'off', trace: 'off' },
 });

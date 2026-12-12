@@ -32,7 +32,7 @@ public sealed class SecretHandlingTests : IDisposable
     [Fact]
     public void ProviderTableHasNoColumnForTheSecretItself()
     {
-        var vConnectionString = $"Data Source={objDatabasePath}";
+        var vConnectionString = Chatur.Tests.Support.TestDbConnectionFactory.ScratchOnly($"Data Source={objDatabasePath}");
         var vMigrationResult = ChaturDbMigrator.Migrate(vConnectionString);
         Assert.True(vMigrationResult.Successful, vMigrationResult.Error?.Message);
 
@@ -64,7 +64,7 @@ public sealed class SecretHandlingTests : IDisposable
         const string cSecret = "sk-live-4f9a2c7e1b3d4a5f8901ffea";
         const string cSecretName = "provider:openai:api-key";
 
-        var vConnectionString = $"Data Source={objDatabasePath}";
+        var vConnectionString = Chatur.Tests.Support.TestDbConnectionFactory.ScratchOnly($"Data Source={objDatabasePath}");
         var vMigrationResult = ChaturDbMigrator.Migrate(vConnectionString);
         Assert.True(vMigrationResult.Successful, vMigrationResult.Error?.Message);
 

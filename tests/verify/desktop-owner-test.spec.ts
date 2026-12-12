@@ -3,6 +3,7 @@
 // drawn as formatted text (REQ-FN-308, REQ-FN-311, REQ-UI-114). Against the web harness every test here is skipped,
 // never passed. The desktop head keeps its own database under tests/.artifacts/app-data/desktop (REQ-NFR-010); the
 // folder these tests make lives under this test project's bin folder and goes, with its projects, when they end.
+import { cdpUrl } from './support/verify-settings';
 import { test, expect, chromium, Browser, Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
@@ -12,7 +13,7 @@ import { removeProjectsUnder, whoHolds } from './support/cleanup';
 const windowsPath = (aPath: string): string =>
   aPath.replace(/^\/mnt\/([a-z])\//, (_m, aDrive: string) => `${aDrive.toUpperCase()}:\\`).replace(/\//g, '\\');
 
-const CDP_URL = process.env.CDP_URL ?? '';
+const CDP_URL = cdpUrl();
 test.skip(!CDP_URL, 'desktop head only — boot it with tf-verify-boot.sh --head windows');
 test.describe.configure({ mode: 'serial', timeout: 300_000 });
 

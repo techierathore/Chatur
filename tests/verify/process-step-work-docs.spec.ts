@@ -10,6 +10,7 @@
 // Analyst (day1-greenfield, amend-docs) and Verifier (triage-issues, metrics-report) hold "writes documents" and no
 // edit-file right (owner decision 2026-10-09), so their documents under docs/ are written for real and both outcomes
 // are proven live like the other processes.
+import { baseUrl } from './support/verify-settings';
 import { Page, expect } from '@playwright/test';
 import { join } from 'path';
 import { signIn } from './support/auth';
@@ -23,7 +24,7 @@ let page: Page;
 let stub: ScriptedModel;
 
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: process.env.BASE_URL });
+  page = await browser.newPage({ baseURL: baseUrl() });
   await signIn(page, 'Owner');
   stub = await startScriptedModel(() => null);
   await ensureStubProvider(page, stub);

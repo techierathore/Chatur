@@ -4,6 +4,7 @@
 // "allprojspec-b" holds one checklist with a single open requirement.
 // Row anchors follow the mockup: project-row-<slug>, open-<slug>; cells in column order Project, Folder, Phase, Reqs,
 // Open, Verified, Last worked, State, (open link). The previously selected project is restored at the end.
+import { baseUrl } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { mkdirSync, rmSync, writeFileSync } from 'fs';
 import * as path from 'path';
@@ -85,7 +86,7 @@ function projectRow(aPage: Page, aName: string) {
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   buildFixture();
-  const vPage = await browser.newPage({ baseURL: process.env.BASE_URL ?? 'http://localhost:5290' });
+  const vPage = await browser.newPage({ baseURL: baseUrl('http://localhost:5290') });
   try {
     await signIn(vPage, 'Owner');
     await vPage.goto('/', { waitUntil: 'networkidle' });
@@ -262,7 +263,7 @@ test.afterAll(async ({ browser }) => {
   test.setTimeout(180_000);
   // Put the previously selected project back (the selection is one shared server-side value), then remove what this
   // spec made: the fixture projects' rows, the named root folder's row, and the folders on disk.
-  const vPage = await browser.newPage({ baseURL: process.env.BASE_URL ?? 'http://localhost:5290' });
+  const vPage = await browser.newPage({ baseURL: baseUrl('http://localhost:5290') });
   try {
     await signIn(vPage, 'Owner');
     if (objPrevious && objPrevious !== NAME_A && objPrevious !== NAME_B) await selectProject(vPage, objPrevious);

@@ -1,5 +1,6 @@
 // Acceptance tests: Settings > Model providers and Routing
 // (REQ-FN-014..017, REQ-UI-019, REQ-UI-020, REQ-FN-018..023). Black-box, web harness.
+import { baseUrl } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
 import { signIn } from './support/auth';
 import { openFoldersDialog } from './support/start';
@@ -90,7 +91,7 @@ test.beforeEach(async ({ page }) => {
 
 test.afterAll(async ({ browser }) => {
   if (!created.length && !createdReal) return;
-  const vPage = await browser.newPage({ baseURL: process.env.BASE_URL });
+  const vPage = await browser.newPage({ baseURL: baseUrl() });
   try {
     await signIn(vPage, 'Owner');
     await openProviders(vPage);

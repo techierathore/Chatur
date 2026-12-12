@@ -3,12 +3,13 @@
 // (support/appmanager-standin.py) as a made-up user. Run it with: bash tests/verify/support/mac-walk.sh
 // Each shot lands in tests/.artifacts/mac-walk/<screen>-<theme>-<width>.png; every finding in results.json.
 // Black-box: it reads only what a person would see, plus the browser console and network.
+import { verifySetting } from './support/verify-settings';
 import { test, expect, Page, ConsoleMessage, Request, Response } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
 
 // CHATUR_WALK_OUT keeps a re-run's shots apart from an earlier walk's.
-const OUT = process.env.CHATUR_WALK_OUT ? path.resolve(process.env.CHATUR_WALK_OUT) : path.resolve(__dirname, '..', '.artifacts', 'mac-walk');
+const OUT = verifySetting('MacWalk:Out') ? path.resolve(verifySetting('MacWalk:Out')!) : path.resolve(__dirname, '..', '.artifacts', 'mac-walk');
 const EMAIL = 'mac-walk@example.invalid';
 // Any password: the stand-in accepts every one, and this one is never sent anywhere else.
 const PASSWORD = 'Stand-in-only-1!';
