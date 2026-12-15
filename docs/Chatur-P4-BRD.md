@@ -276,7 +276,7 @@ Added 2026-11-30 from the owner's request: "A choice of browser for web projects
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-12-12.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
+**Snapshot as of 2026-12-15.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/Chatur-P4-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
@@ -287,12 +287,12 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Integrations | 4 | 4 | 0 | Done |
 | The owner's evening test, 21 Nov (Workbench, Settings) | 12 | 4 | 8 | Partial |
 | The owner's test of 22 Nov (Start, Workbench) | 6 | 2 | 4 | Partial |
-| Measurements | 11 | 10 | 1 | Partial |
+| Measurements | 11 | 9 | 2 | Partial |
 | Measurements across projects | 1 | 1 | 0 | Done |
 | Settings | 1 | 1 | 0 | Done |
-| Workbench | 22 | 11 | 11 | Partial |
-| Non-functional | 9 | 9 | 0 | Done |
-| Compare models | 6 | 6 | 0 | Done |
+| Workbench | 22 | 7 | 15 | Partial |
+| Non-functional | 9 | 8 | 1 | Partial |
+| Compare models | 6 | 3 | 3 | Partial |
 
 ## 6. Where the rest lives
 

@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>Chatur — Status</h1>
-    <div class="sub">Last rendered: 2026-12-12</div>
+    <div class="sub">Last rendered: 2026-12-15</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,7 +121,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>Chatur — Status</h1>
-    <div class="subtitle">Rendered 2026-12-12 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-15 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
       <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">/TechieFlow:agents:flow-master *build-phase Chatur</div>
@@ -142,58 +142,68 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
     </div>
 <hr>
 <p>project: Chatur
-last_updated: 2026-12-12
-current_phase: Phase 1 of 4 (Workbench) · Build — 1 not built, 76 of 96 verified, 2 not applicable
+last_updated: 2026-12-15
+current_phase: Phase 1 of 4 (Workbench) · Build — 6 not built, 34 to fix, 35 of 96 verified, 2 not applicable
 last_verified_build: PASS
-last_verified_date: 2026-12-12
+last_verified_date: 2026-12-15
 ---</p>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>Phase 1 of 4 (Workbench). All four phases verified on 12 Dec 2026 with the Mac start check: 254 of 300 rows read Verified, 195 proved again today. Only the first screen is checked inside the Mac app; other screens are graded on the web head. Today's build is in Applications and starts without errors.</p>
+<p>Phase 1 of 4 (Workbench). The four checklists show 204 of 300 Verified. The focused check passed 29 of 55 rows; 26 lacked complete evidence. The Mac and web copies matched all 23 Workbench controls with the same starting project. The test app opened 11 of 12 Mac screens. Local model tests proved streaming, edits, refusals and session history without paid calls. The open counts are not a count of confirmed product defects. Evidence: <code>tests/.artifacts/build-dec15-1802/</code>.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>/TechieFlow:agents:flow-master *build-phase Chatur</code></pre>
 <p>OpenCode:</p>
 <pre><code>/flow-master *build-phase Chatur</code></pre>
-<p>Why: 1 rows are not built yet: REQ-FN-002; working docs/Chatur-Checklist.md.</p>
+<p>Why: 6 rows are not built yet: REQ-FN-016, REQ-FN-021, REQ-UI-034, REQ-FN-040, REQ-FN-041, REQ-FN-042; 34 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-007, REQ-FN-008, REQ-UI-010, REQ-FN-009, REQ-UI-011, REQ-UI-012 …; working docs/Chatur-Checklist.md.</p>
 <h2 id="open-requirements">Open requirements<a class="anchor-link" href="#open-requirements">#</a></h2>
 <table>
 <thead><tr><th>Status</th><th>Count</th></tr></thead>
 <tbody>
 <tr><td>Not Started</td><td>0</td></tr>
 <tr><td>In Progress</td><td>0</td></tr>
-<tr><td>Implemented</td><td>2</td></tr>
-<tr><td>Needs re-verify</td><td>42</td></tr>
+<tr><td>Implemented</td><td>0</td></tr>
+<tr><td>Needs re-verify</td><td>55</td></tr>
 <tr><td>Blocked</td><td>0</td></tr>
-<tr><td>FAIL</td><td>2</td></tr>
+<tr><td>FAIL</td><td>6</td></tr>
 </tbody>
 </table>
 <ul>
-<li>[ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL, TR-025)
+<li>[ ] REQ-FN-016 — Sign in to a ChatGPT subscription (FAIL)
 </li>
-<li>[ ] REQ-FN-002 — The installation names its device (FAIL, hand check with a proxy)
+<li>[ ] REQ-FN-021 — A limited model steps aside (FAIL)
 </li>
-<li>[ ] REQ-FN-001 — The password never leaves the machine as text (Implemented)
+<li>[ ] REQ-FN-040 — The five files (FAIL)
 </li>
-<li>[ ] REQ-UI-130 — needs a real OpenRouter or DeepSeek key (Implemented)
+<li>[ ] REQ-FN-041 — Chatur signs its work (FAIL)
 </li>
-<li>[ ] REQ-UI-037, REQ-UI-038 — Appearance rows, wait on a Windows-only test (Needs re-verify)
+<li>[ ] REQ-FN-042 — What was not measured stays empty (FAIL)
 </li>
-<li>[ ] 40 more rows (phase 1: 16, phase 3: REQ-FN-106, phase 4: 23) — wait on Windows-only tests (Needs re-verify)
+<li>[ ] REQ-UI-034 — A correction is written down (FAIL)
 </li>
-<li>(every row with its reason in the Remarks of the four checklists)
+<li>[ ] REQ-FN-001 — The password never leaves the machine as text (Needs re-verify)
+</li>
+<li>[ ] REQ-FN-002 — The installation names its device (Needs re-verify)
+</li>
+<li>[ ] REQ-FN-007 — What the selected project is (Needs re-verify)
+</li>
+<li>[ ] REQ-FN-008 — Straight into the work (Needs re-verify)
+</li>
+<li>(51 more open rows in docs/Chatur-Checklist.md)
 </li>
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>TR-025: at 390 px the View ▸ Zoom list sits too close to the window edge (REQ-UI-073).
+<li>Five earlier failures remain because Windows checks were skipped, despite local passes for fallback, corrections and measurements. Subscription sign-in (REQ-FN-016) still lacks a successful account check.
 </li>
-<li>REQ-FN-002 needs a hand check with an HTTPS proxy.
+<li>TF-064: compare a fresh web view and its exact database copy before menu clicks. Older rows still describe mismatched projects.
 </li>
-<li>Windows-only desktop tests need a verify run on the Windows machine.
+<li>Repository setup creates commits. Live provider calls, installation, separate windows on Windows, nightly downloads and two sign-in checks were outside this run.
 </li>
-<li>REQ-UI-130 needs a real OpenRouter or DeepSeek key.
+<li>The earlier account check found no licence. The web licence is simulated. Last run selected a different process example.
 </li>
-<li>TF-064: the Mac start check needs both heads on the same data (worked round by hand).
+<li>Web Copy was empty and narrow Zoom missed its margin (TR-025). Neither was retested in phase 1.
+</li>
+<li>The Mac build reports four packaging warnings. The test copy shares the installed app identifier; macOS changed four settings/cache files.
 </li>
 </ul>
 <h2 id="verification-log">Verification log<a class="anchor-link" href="#verification-log">#</a></h2>
@@ -201,11 +211,11 @@ last_verified_date: 2026-12-12
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-12-10</td><td>*verify all Chatur --phase 4</td><td>63/87 Verified</td><td>docs/Chatur-P4-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-12</td><td>*verify all Chatur --phase 1</td><td>76/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-12</td><td>*verify all Chatur --phase 2</td><td>23/23 Verified</td><td>docs/Chatur-P2-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-12</td><td>*verify all Chatur --phase 3</td><td>92/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-12</td><td>*verify all Chatur --phase 4</td><td>63/87 Verified</td><td>docs/Chatur-P4-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-15</td><td>*verify all Chatur --phase 1</td><td>6/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-15</td><td>*verify all Chatur --phase 2</td><td>23/23 Verified</td><td>docs/Chatur-P2-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-15</td><td>*verify all Chatur --phase 3</td><td>92/94 Verified</td><td>docs/Chatur-P3-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-15</td><td>*verify all Chatur --phase 4</td><td>54/87 Verified</td><td>docs/Chatur-P4-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-15</td><td>*build-phase Chatur</td><td>35/96 Verified, 2 N/A</td><td>docs/Chatur-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
@@ -221,7 +231,7 @@ last_verified_date: 2026-12-12
 </ul>
 <h2 id="standards-compliance">Standards compliance<a class="anchor-link" href="#standards-compliance">#</a></h2>
 <ul>
-<li>Last check 2026-12-12: 0 findings (the standards gate passed before every verify).
+<li>Last check 2026-12-15: 0 findings in the test settings and database safety checks. No full coding standards review.
 </li>
 </ul>
 <h2 id="deferred-future"><a id="deferred--future"></a>Deferred / future<a class="anchor-link" href="#deferred-future">#</a></h2>

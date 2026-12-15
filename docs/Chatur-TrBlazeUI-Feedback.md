@@ -346,15 +346,15 @@ entry below carries the control that now does the job and the Chatur requirement
 
 ### TR-025 — At 390px the pulled-back submenu sits 3.5 px inside the window, not 8 px, when its items wrap
 
-- **Status:** open. Filed 2026-11-13. Reproduced on TrBlazeUI 2.2.8 on the Mac (30 Nov) and on Windows (30 Nov night, WSL web harness, run alone and in the full suite).
+- **Status:** open. Filed 2026-11-13. Reproduced on TrBlazeUI 2.2.8 on Mac and Windows web tests, 30 Nov.
 - **Severity:** minor
 - **Blocks:** no — the list stays inside the window and every item can be clicked; only the 8 px margin TR-024's fix promises is about 4.5 px short.
 - **Repro:** Chatur's main window at 390×800, View ▸ Zoom ▸. Test `REQ-UI-073 at 390px File ▸ Recent projects ▸ stays inside the window and View ▸ Zoom ▸ still opens to the left (TR-024)` in `tests/verify/workbench-menus.spec.ts`. First seen on 2.2.3 with File ▸ Recent projects ▸ and a recent name that wraps.
 - **Expected:** the list's right edge at most 382 (390 − 8).
-- **Actual:** `Expected: <= 382.5, Received: 386.640625`. The View list is x 68.6 to 260.6; the 128 px Zoom list is x 258.6 to 386.6. It cannot open to the left (it would start near −59), and it is not pulled back because its right edge is still inside the window: the margin is not part of the "does it fit" test. Wrapping is not the cause (no item wraps here). File ▸ Recent projects ▸ itself no longer shows it since the menus moved to a second row (screen-walk-fixes.spec.ts, PASS 29 Nov).
+- **Actual:** Web, twice on 15 Dec: `Expected: <= 382.5, Received: 386.640625`. No wrapping. Opening left would start at −59. Recent projects passed 29 Nov after menus moved to a second row. Mac app: Zoom opened right at x 198–298; all three actions worked. Proof: `tests/.artifacts/dec15-123912/p3/`.
 - **Encountered in:** `*triage-and-fix Chatur`, 2026-11-13, phase 3 verify
-- **Workaround:** none in the app (no `max-w`, no narrower menu to dodge it); REQ-UI-073 stays FAIL on this entry alone.
-- **Suggested fix:** count the 8 px margin in the "does it fit" test, and measure again after the items lay out, so the margin holds whatever the names are.
+- **Workaround:** none.
+- **Suggested fix:** include the 8 px margin when checking fit and measure again after layout.
 
 ### TR-026 — A Select's list can never be wider than its button, so long options wrap in a narrow picker
 

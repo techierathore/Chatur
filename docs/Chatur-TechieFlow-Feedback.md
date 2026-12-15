@@ -824,6 +824,7 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Encountered in:** `*triage-and-fix Chatur`, 12 Dec 2026, phase 1 verify.
 - **Workaround:** the web Workbench recorded on a new copy (`--start-check`), and its account database copied into the Mac test data. All four checks then passed.
 - **Suggested fix:** boot both heads for the start check from one seeded data folder.
+- **15 Dec 2026 (Blocks: no):** The web menu test changed the saved project after recording controls (SeedOpenApp to workbench-b, then vice versa). Both comparisons failed, affecting 75 rows. Proof: `tests/.artifacts/dec15-123912/p1/`. After full menu tests, recording the start separately with `--no-menus` before copying the database matched 23 controls in phases 2–4. Report a mismatch once.
 
 ## Replies from TechieFlow
 

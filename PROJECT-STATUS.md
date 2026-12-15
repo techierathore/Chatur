@@ -25,17 +25,17 @@
 
 ---
 project: Chatur
-last_updated: 2026-12-12
-current_phase: Phase 1 of 4 (Workbench) · Build — 1 not built, 76 of 96 verified, 2 not applicable
+last_updated: 2026-12-15
+current_phase: Phase 1 of 4 (Workbench) · Build — 6 not built, 34 to fix, 35 of 96 verified, 2 not applicable
 last_verified_build: PASS
-last_verified_date: 2026-12-12
+last_verified_date: 2026-12-15
 ---
 
 # Chatur — Status
 
 ## Where I am
 
-Phase 1 of 4 (Workbench). All four phases verified on 12 Dec 2026 with the Mac start check: 254 of 300 rows read Verified, 195 proved again today. Only the first screen is checked inside the Mac app; other screens are graded on the web head. Today's build is in Applications and starts without errors.
+Phase 1 of 4 (Workbench). The four checklists show 204 of 300 Verified. The focused check passed 29 of 55 rows; 26 lacked complete evidence. The Mac and web copies matched all 23 Workbench controls with the same starting project. The test app opened 11 of 12 Mac screens. Local model tests proved streaming, edits, refusals and session history without paid calls. The open counts are not a count of confirmed product defects. Evidence: `tests/.artifacts/build-dec15-1802/`.
 
 ## Next command to run
 
@@ -47,7 +47,7 @@ OpenCode:
 ```
 /flow-master *build-phase Chatur
 ```
-Why: 1 rows are not built yet: REQ-FN-002; working docs/Chatur-Checklist.md.
+Why: 6 rows are not built yet: REQ-FN-016, REQ-FN-021, REQ-UI-034, REQ-FN-040, REQ-FN-041, REQ-FN-042; 34 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-007, REQ-FN-008, REQ-UI-010, REQ-FN-009, REQ-UI-011, REQ-UI-012 …; working docs/Chatur-Checklist.md.
 
 ## Open requirements
 
@@ -55,26 +55,31 @@ Why: 1 rows are not built yet: REQ-FN-002; working docs/Chatur-Checklist.md.
 |---|---|
 | Not Started | 0 |
 | In Progress | 0 |
-| Implemented | 2 |
-| Needs re-verify | 42 |
+| Implemented | 0 |
+| Needs re-verify | 55 |
 | Blocked | 0 |
-| FAIL | 2 |
+| FAIL | 6 |
 
-- [ ] REQ-UI-073 — The menu bar's menus do their jobs (FAIL, TR-025)
-- [ ] REQ-FN-002 — The installation names its device (FAIL, hand check with a proxy)
-- [ ] REQ-FN-001 — The password never leaves the machine as text (Implemented)
-- [ ] REQ-UI-130 — needs a real OpenRouter or DeepSeek key (Implemented)
-- [ ] REQ-UI-037, REQ-UI-038 — Appearance rows, wait on a Windows-only test (Needs re-verify)
-- [ ] 40 more rows (phase 1: 16, phase 3: REQ-FN-106, phase 4: 23) — wait on Windows-only tests (Needs re-verify)
-- (every row with its reason in the Remarks of the four checklists)
+- [ ] REQ-FN-016 — Sign in to a ChatGPT subscription (FAIL)
+- [ ] REQ-FN-021 — A limited model steps aside (FAIL)
+- [ ] REQ-FN-040 — The five files (FAIL)
+- [ ] REQ-FN-041 — Chatur signs its work (FAIL)
+- [ ] REQ-FN-042 — What was not measured stays empty (FAIL)
+- [ ] REQ-UI-034 — A correction is written down (FAIL)
+- [ ] REQ-FN-001 — The password never leaves the machine as text (Needs re-verify)
+- [ ] REQ-FN-002 — The installation names its device (Needs re-verify)
+- [ ] REQ-FN-007 — What the selected project is (Needs re-verify)
+- [ ] REQ-FN-008 — Straight into the work (Needs re-verify)
+- (51 more open rows in docs/Chatur-Checklist.md)
 
 ## Known blockers
 
-- TR-025: at 390 px the View ▸ Zoom list sits too close to the window edge (REQ-UI-073).
-- REQ-FN-002 needs a hand check with an HTTPS proxy.
-- Windows-only desktop tests need a verify run on the Windows machine.
-- REQ-UI-130 needs a real OpenRouter or DeepSeek key.
-- TF-064: the Mac start check needs both heads on the same data (worked round by hand).
+- Five earlier failures remain because Windows checks were skipped, despite local passes for fallback, corrections and measurements. Subscription sign-in (REQ-FN-016) still lacks a successful account check.
+- TF-064: compare a fresh web view and its exact database copy before menu clicks. Older rows still describe mismatched projects.
+- Repository setup creates commits. Live provider calls, installation, separate windows on Windows, nightly downloads and two sign-in checks were outside this run.
+- The earlier account check found no licence. The web licence is simulated. Last run selected a different process example.
+- Web Copy was empty and narrow Zoom missed its margin (TR-025). Neither was retested in phase 1.
+- The Mac build reports four packaging warnings. The test copy shares the installed app identifier; macOS changed four settings/cache files.
 
 ## Verification log
 
@@ -82,11 +87,11 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-12-10 | *verify all Chatur --phase 4 | 63/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
-| 2026-12-12 | *verify all Chatur --phase 1 | 76/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
-| 2026-12-12 | *verify all Chatur --phase 2 | 23/23 Verified | docs/Chatur-P2-Checklist.md#requirements-status |
-| 2026-12-12 | *verify all Chatur --phase 3 | 92/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
-| 2026-12-12 | *verify all Chatur --phase 4 | 63/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
+| 2026-12-15 | *verify all Chatur --phase 1 | 6/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
+| 2026-12-15 | *verify all Chatur --phase 2 | 23/23 Verified | docs/Chatur-P2-Checklist.md#requirements-status |
+| 2026-12-15 | *verify all Chatur --phase 3 | 92/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
+| 2026-12-15 | *verify all Chatur --phase 4 | 54/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
+| 2026-12-15 | *build-phase Chatur | 35/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
@@ -97,7 +102,7 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 ## Standards compliance
 
-- Last check 2026-12-12: 0 findings (the standards gate passed before every verify).
+- Last check 2026-12-15: 0 findings in the test settings and database safety checks. No full coding standards review.
 
 ## Deferred / future
 

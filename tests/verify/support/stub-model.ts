@@ -38,6 +38,15 @@ const chunk = (aDelta: object, aFinish: string | null = null) =>
  * `calls` records what each request was answered with, so a test can say what the model was "asked" and "did".
  */
 export async function startStubModel(aTool: string, aArguments: object): Promise<StubModel> {
+  return startLocalModel(aTool, aArguments);
+}
+
+/** A text-only stream with two observable deltas and an explicit usage event, never a paid endpoint. */
+export async function startTextModel(): Promise<StubModel> {
+  return startLocalModel(null, {});
+}
+
+async function startLocalModel(aTool: string | null, aArguments: object): Promise<StubModel> {
   const calls: string[] = [];
   const systemPrompts: string[] = [];
   let vDelayMs = 0;
@@ -54,6 +63,19 @@ export async function startStubModel(aTool: string, aArguments: object): Promise
       const vMessages: { role: string; content?: unknown }[] = vBody.messages ?? [];
       const vSystem = vMessages.find((m) => m.role === 'system');
       systemPrompts.push(typeof vSystem?.content === 'string' ? vSystem.content : '');
+      if (aTool === null) {
+        calls.push('text');
+        aRes.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+        for (const vContent of ['First part', ' and second part']) {
+          aRes.write(chunk({ content: vContent }));
+          await new Promise((aDone) => setTimeout(aDone, 1000));
+        }
+        aRes.write(chunk({}, 'stop'));
+        const vUsage = { prompt_tokens: 11, completion_tokens: 7, total_tokens: 18 };
+        aRes.write(`data: ${JSON.stringify({ id: 'stub-1', model: STUB_MODEL, object: 'chat.completion.chunk', choices: [], usage: vUsage })}\n\n`);
+        aRes.end('data: [DONE]\n\n');
+        return;
+      }
       const vAfterTool = vMessages.length > 0 && vMessages[vMessages.length - 1].role === 'tool';
       calls.push(vAfterTool ? 'text' : `tool:${aTool}`);
       if (vBody.stream === false) {
