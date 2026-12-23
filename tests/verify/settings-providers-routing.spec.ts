@@ -5,7 +5,8 @@ import { test, expect, Page } from '@playwright/test';
 import { signIn } from './support/auth';
 import { openFoldersDialog } from './support/start';
 import { ensureTestProvider, testProvider } from './support/provider';
-import { startStubModel, ensureStubProvider, restoreOtherProviders, removeStubProvider } from './support/stub-model';
+import { startStubModel, startTextModel, ensureStubProvider, restoreOtherProviders, removeStubProvider, STUB_PORT, StubModel } from './support/stub-model';
+import { query, restore, snapshot } from './support/db';
 import { closedAddress } from './support/net';
 import { mkdirSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
@@ -29,6 +30,14 @@ async function ensureReal(aPage: Page): Promise<void> {
   const vListed = (await aPage.getByTestId('providers-table').getByText(vName, { exact: true }).count()) > 0;
   if (!vListed) createdReal = true;
   await ensureTestProvider(aPage);
+}
+
+/**
+ * Where testProvider is the local stub model (test-settings.json names the stub's own port), serves it for as long
+ * as a test needs a provider that answers; otherwise the owner's real provider answers and nothing is started.
+ */
+async function serveTestProvider(): Promise<StubModel | null> {
+  return testProvider().baseUrl.includes(`:${STUB_PORT}/`) ? startTextModel() : null;
 }
 
 function nameFor(aRow: string): string {
@@ -125,7 +134,12 @@ test('REQ-FN-014 a pasted-key provider is listed as connected with its models; a
   await page.getByTestId('dialog-cancel').click();
 
   // The real provider with its pasted key: listed as connected, and its models can be chosen in routing.
-  await ensureReal(page);
+  const vServed = await serveTestProvider();
+  try {
+    await ensureReal(page);
+  } finally {
+    await vServed?.close();
+  }
   const vReal = testProvider();
   const vKey = providerKey(vReal.name);
   await expect(page.getByTestId(`${vKey}-state`)).toContainText(/connected/i, { timeout: 15_000 });
@@ -160,11 +174,17 @@ test('REQ-FN-016 browser sign-in shows a sign-in code and Cancel saves nothing',
   await pick(page, 'field-connector-button', 'connector-openai');
   await pick(page, 'field-signin-button', 'signin-browser');
   await expect(page.getByTestId('signin-terms')).toBeVisible();
+  // The window Chatur opens for the sign-in page is answered here: nobody signs in, only the address is observed.
+  await page.context().route('https://auth.openai.com/**', (aRoute) => aRoute.fulfill({ contentType: 'text/html', body: '<p>sign-in page</p>' }));
+  const vBrowser = page.context().waitForEvent('page', { timeout: 60_000 });
   await page.getByTestId('dialog-add').click();
   const vCode = page.getByTestId('signin-code');
   await expect(vCode).toBeVisible({ timeout: 45_000 });
   expect((await vCode.innerText()).trim().length).toBeGreaterThan(3);
-  await expect(page.getByTestId('signin-waiting')).toBeVisible();
+  await expect(page.getByTestId('signin-waiting')).toContainText('auth.openai.com');
+  const vOpened = await vBrowser;
+  await expect.poll(() => vOpened.url()).toContain('https://auth.openai.com/');
+  await vOpened.close();
   await page.getByTestId('dialog-cancel').click();
   await expect(page.getByTestId('add-provider-dialog')).toBeHidden({ timeout: 15_000 });
   await openProviders(page);
@@ -173,9 +193,9 @@ test('REQ-FN-016 browser sign-in shows a sign-in code and Cancel saves nothing',
 });
 
 test('REQ-FN-017 a pasted key never appears on the page or in the providers table', async ({ page }) => {
-  // The key being filed in the OS store (Keychain / Credential Manager) and the database holding only
-  // the secret's name is proven by unit tests (ProviderActionsTests); the web harness has no OS store.
-  // Black-box here: the key never shows after a refused Add, nor anywhere in the settings page.
+  // The key being filed in the OS store (Keychain / Credential Manager) is not observable here: the web harness keeps
+  // secrets in memory. Observed: the key never shows on the page, and after a successful Add the account's database
+  // holds a secret name carrying the account and no copy of the key.
   await openProviders(page);
   await openDialog(page);
   await page.getByTestId('field-name').fill(nameFor('FN-017'));
@@ -191,6 +211,33 @@ test('REQ-FN-017 a pasted key never appears on the page or in the providers tabl
   await expect(page.getByTestId('secrets-panel')).toBeVisible();
   await expect(page.getByTestId('secret-windows')).toContainText('Credential Manager');
   await expect(page.getByTestId('secret-mac')).toContainText('Keychain');
+
+  // A successful Add, against the local stub so that the key is this test's own made-up one.
+  const vName = nameFor('FN-017k');
+  const vStub = await startTextModel();
+  try {
+    await openDialog(page);
+    await page.getByTestId('field-name').fill(vName);
+    await pick(page, 'field-connector-button', 'connector-compatible');
+    await page.getByTestId('field-address').fill(vStub.baseUrl);
+    await page.getByTestId('field-key').fill(FAKE_KEY);
+    await page.getByTestId('dialog-add').click();
+    await expect(page.getByTestId('add-provider-dialog')).toBeHidden({ timeout: 20_000 });
+    created.push(vName);
+  } finally {
+    await vStub.close();
+  }
+  const vRows = query('SELECT ProviderId, SecretName FROM Provider WHERE Name = ?', vName);
+  expect(vRows).toHaveLength(1);
+  // chatur.account.<account>.provider.<id>: the account's own name for it (BRD-212).
+  expect(String(vRows[0].SecretName)).toMatch(new RegExp(`^chatur\\.account\\.[^.]+\\.provider\\.${vRows[0].ProviderId}$`));
+  const vHolding: string[] = [];
+  for (const vTable of query("SELECT name FROM sqlite_master WHERE type = 'table'").map((r) => String(r.name)))
+    for (const vColumn of query(`PRAGMA table_info("${vTable}")`).map((r) => String(r.name)))
+      if (Number(query(`SELECT COUNT(*) AS n FROM "${vTable}" WHERE instr(CAST("${vColumn}" AS TEXT), ?) > 0`, FAKE_KEY)[0].n) > 0)
+        vHolding.push(`${vTable}.${vColumn}`);
+  expect(vHolding, 'database columns holding the pasted key').toEqual([]);
+  await removeByName(page, vName);
 });
 
 test('REQ-UI-019 testing a provider shows on its row whether it answered, and the message when it did not', async ({ page }) => {
@@ -204,11 +251,17 @@ test('REQ-UI-019 testing a provider shows on its row whether it answered, and th
   await removeByName(page, vName);
 
   // A provider that does answer: its row says so.
-  await ensureReal(page);
-  const vKey = providerKey(testProvider().name);
-  await page.getByTestId(`test-${vKey}`).click();
-  await expect(page.getByTestId(`${vKey}-state`)).toContainText(/connected/i, { timeout: 60_000 });
-  await expect(page.getByTestId(`${vKey}-error`)).toHaveCount(0);
+  const vServed = await serveTestProvider();
+  try {
+    await ensureReal(page);
+    const vKey = providerKey(testProvider().name);
+    await page.getByTestId(`test-${vKey}`).click();
+    await expect(page.getByText(`${testProvider().name} answered.`).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId(`${vKey}-state`)).toContainText(/connected/i);
+    await expect(page.getByTestId(`${vKey}-error`)).toHaveCount(0);
+  } finally {
+    await vServed?.close();
+  }
 });
 
 test('REQ-UI-020 removing a provider takes it out of the list', async ({ page }) => {
@@ -398,9 +451,7 @@ test('REQ-FN-021 a limited model steps aside to the next in the chain and the re
   }
 });
 
-test('REQ-FN-022 repeated failed fixes climb a tier and record the move', async () => {
-  test.skip(true, 'Not honestly drivable through the UI: it needs an approved change followed by the build failing twice on a fixture project, and which change a real model proposes cannot be controlled. Covered by AgentActionsTests unit tests (RunBuildEscalatesTheWorkKindAfterRepeatedFailedBuildsFollowingAnApprovedChange).');
-});
+// REQ-FN-022 is proved through the real path in settings-routing-effects.spec.ts.
 
 test('REQ-FN-023 routing settings are as they were left after reopening Settings', async ({ page }) => {
   // The only UI way to leave a routing setting is a tier picker / chain control on the Routing page.
@@ -408,6 +459,7 @@ test('REQ-FN-023 routing settings are as they were left after reopening Settings
   const vPicker = page.getByTestId('chat-tier-button');
   await expect(vPicker, 'no work-kind tier picker on Routing, so no setting can be left and re-read').toBeVisible({ timeout: 5_000 });
   const vBefore = (await vPicker.innerText()).trim();
+  const vStored = snapshot(['RoutingEntry']); // no control returns a kind of work to "Agent's tier", so the row itself is put back
   const vTarget = vBefore.includes('3') ? '1' : '3';
   // A click made before the Blazor circuit attaches opens nothing, so the picker is opened again
   // until its list shows, and the choice is made again until the button reads it.
@@ -422,6 +474,5 @@ test('REQ-FN-023 routing settings are as they were left after reopening Settings
   await pickTier(vTarget);
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.getByTestId('chat-tier-button')).toContainText(vTarget);
-  // restore
-  await pickTier(vBefore.match(/[123]/)?.[0] ?? '2');
+  restore(vStored);
 });

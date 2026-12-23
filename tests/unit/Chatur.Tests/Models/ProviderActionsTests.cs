@@ -289,4 +289,30 @@ public sealed class ProviderActionsTests : MigratedDatabaseFixture
         Assert.DoesNotContain(await vActions.ListAsync(), aRow => aRow.ProviderId == vProvider.ProviderId);
         Assert.False(vSecrets.Contains(vSecretName));
     }
+
+    /// <summary>When the secret store refuses the key, then no provider is left listed as connected without one (REQ-FN-017, REQ-FN-014).</summary>
+    [Fact]
+    public async Task AddWithKeyAsyncSavesNothingWhenTheStoreRefuses()
+    {
+        var vActions = new ProviderActions(CreateFactory(), new InMemorySecretStore { Refuses = true }, new FakeLlmConnectionProbe(), new FakeSubscriptionSignIn());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => vActions.AddWithKeyAsync("My Anthropic", "Anthropic", "https://api.anthropic.com", "sk-ant-secret"));
+
+        Assert.Empty(await vActions.ListAsync());
+    }
+
+    /// <summary>When the secret store refuses the delete, then the provider stays listed so no secret is left unnamed (REQ-UI-020).</summary>
+    [Fact]
+    public async Task RemoveAsyncKeepsTheProviderWhenItsSecretCannotBeDeleted()
+    {
+        var vSecrets = new InMemorySecretStore();
+        var vActions = new ProviderActions(CreateFactory(), vSecrets, new FakeLlmConnectionProbe(), new FakeSubscriptionSignIn());
+        var vProvider = await vActions.AddWithKeyAsync("My Anthropic", "Anthropic", "https://api.anthropic.com", "sk-ant-secret");
+        vSecrets.Refuses = true;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => vActions.RemoveAsync(vProvider.ProviderId));
+
+        Assert.Single(await vActions.ListAsync());
+        Assert.NotEmpty(await vActions.ListModelsAsync());
+    }
 }

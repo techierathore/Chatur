@@ -20,12 +20,48 @@ public static class TestDataGuard
 
     private const string DevToolsSwitch = "--remote-debugging-port";
     private const string SolutionFile = "Chatur.sln";
+    private const string TestsFolder = "tests";
+    private const string ArtifactsFolder = ".artifacts";
 
     /// <summary>Whether this process was started by a test.</summary>
     /// <param name="aEnvironment">Reads an environment variable, e.g. <see cref="Environment.GetEnvironmentVariable(string)"/>.</param>
     public static bool IsUnderTest(Func<string, string?> aEnvironment) =>
         !string.IsNullOrWhiteSpace(aEnvironment(DataFolderVariable))
         || (aEnvironment(WebViewArgumentsVariable)?.Contains(DevToolsSwitch, StringComparison.OrdinalIgnoreCase) ?? false);
+
+    /// <summary>
+    /// Refuses a test start that names no data folder, before anything is opened. A copy of the app that lies under
+    /// <c>tests/.artifacts</c> was built for a test, and on a Mac nothing else marks its start as one: on 23 Dec 2026
+    /// such a copy, started without <see cref="DataFolderVariable"/>, opened the owner's own data folder.
+    /// </summary>
+    /// <param name="aEnvironment">Reads an environment variable.</param>
+    /// <param name="aBaseDirectory">Where the running app's files are.</param>
+    /// <exception cref="InvalidOperationException">A test copy of the app, started with no test data folder.</exception>
+    public static void RefuseUnnamedTestStart(Func<string, string?> aEnvironment, string aBaseDirectory)
+    {
+        if (!IsUnderTest(aEnvironment) && IsTestBuild(aBaseDirectory))
+        {
+            throw new InvalidOperationException(
+                $"Chatur did not start: this copy was built for a test and {DataFolderVariable} is not set. No data was opened. "
+                + $"Start it with {DataFolderVariable} naming a folder under tests/.artifacts.");
+        }
+    }
+
+    /// <summary>Whether the app's files lie under a <c>tests/.artifacts</c> folder, where every test build goes.</summary>
+    /// <param name="aBaseDirectory">Where the running app's files are.</param>
+    public static bool IsTestBuild(string aBaseDirectory)
+    {
+        for (var vDirectory = new DirectoryInfo(aBaseDirectory); vDirectory?.Parent is not null; vDirectory = vDirectory.Parent)
+        {
+            if (vDirectory.Name.Equals(ArtifactsFolder, StringComparison.OrdinalIgnoreCase)
+                && vDirectory.Parent.Name.Equals(TestsFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// The folder this process keeps its data in: the owner's own folder for an ordinary start, and for a
@@ -39,6 +75,7 @@ public static class TestDataGuard
     /// <exception cref="InvalidOperationException">A test run with no test folder, or one that resolves to the owner's folder.</exception>
     public static string ResolveDataFolder(string aOwnerFolder, Func<string, string?> aEnvironment, string aBaseDirectory, string aHead)
     {
+        RefuseUnnamedTestStart(aEnvironment, aBaseDirectory);
         if (!IsUnderTest(aEnvironment))
         {
             return aOwnerFolder;

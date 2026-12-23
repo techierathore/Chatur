@@ -63,7 +63,8 @@ function buildFixture(): void {
 async function openFixtureAsProject(aPage: Page): Promise<void> {
   // Start is reached on purpose with ?all=1 even while a project is selected (bare /start forwards, REQ-FN-006).
   await aPage.goto('/start?all=1', { waitUntil: 'networkidle' });
-  await expect(aPage.getByTestId('recent-side')).toBeVisible();
+  // The folders button is there with or without recent projects (a fresh install has no recent list).
+  await expect(aPage.getByTestId('manage-folders')).toBeVisible();
   const vDialog = await openFoldersDialog(aPage);
   await expect(vDialog).toBeVisible();
   if ((await vDialog.getByText(ROOT, { exact: true }).count()) === 0) {
@@ -199,6 +200,7 @@ test('REQ-UI-044 push and pull show the result and how far ahead or behind the b
 
   await page.getByTestId('push').click();
   await expect(page.getByTestId('ahead')).toHaveText('0 to push', { timeout: 30_000 });
+  await expect(page.getByText('Pushed to the server.')).toBeVisible();
   await expect(page.getByTestId('behind')).toHaveText('0 to pull');
   expect(git(REMOTE, 'log', '-1', '--format=%s', 'main')).toBe('[REQ-UI-043] verify check-in');
 
@@ -215,6 +217,7 @@ test('REQ-UI-044 push and pull show the result and how far ahead or behind the b
   await page.screenshot({ path: `${SHOTS}/repository-ui044-behind.png` });
   await page.getByTestId('pull').click();
   await expect(page.getByTestId('behind')).toHaveText('0 to pull', { timeout: 30_000 });
+  await expect(page.getByText('Pulled from the server.')).toBeVisible();
   await expect(page.getByTestId('ahead')).toHaveText('0 to push');
   expect(existsSync(path.join(REPO, 'from-elsewhere.txt'))).toBe(true);
 });
@@ -283,11 +286,73 @@ test('REQ-UI-042 history marks a check-in only a process branch holds with the p
   await expect(page.getByTestId('page-heading')).toContainText('Changes on main', { timeout: 30_000 });
 });
 
+test('REQ-UI-042 each file of a new folder is listed with its state and its text', async ({ page }) => {
+  await openFixtureAsProject(page);
+  mkdirSync(path.join(REPO, 'docs', 'new'), { recursive: true });
+  writeFileSync(path.join(REPO, 'docs', 'new', 'one.txt'), 'first of the new folder\n');
+  writeFileSync(path.join(REPO, 'docs', 'new', 'two.txt'), 'second of the new folder\n');
+
+  await openRepository(page);
+  await expect(page.getByTestId('change-state-docs/new/one.txt')).toHaveText('added');
+  await expect(page.getByTestId('change-state-docs/new/two.txt')).toHaveText('added');
+  await page.getByTestId('change-path-docs/new/two.txt').click();
+  await expect(page.getByTestId('diff-panel')).toContainText('second of the new folder');
+  rmSync(path.join(REPO, 'docs'), { recursive: true, force: true });
+});
+
+test('REQ-FN-047 unsaved changes go with the switch, and a switch that would overwrite them is refused', async ({ page }) => {
+  await openFixtureAsProject(page);
+  const vUnsaved = readFileSync(path.join(REPO, 'new-feature.txt'), 'utf8'); // a file neither branch holds
+  writeFileSync(path.join(REPO, 'new-feature.txt'), `${vUnsaved}unsaved\n`);
+  writeFileSync(path.join(REPO, 'board.txt'), 'mine, not checked in\n'); // feature/board holds its own board.txt
+  await openRepository(page);
+
+  await page.getByTestId('branch-current').click();
+  await page.getByTestId('branch-pop').getByTestId('branch-option-feature/board').click();
+  await expect(page.getByText('Could not switch branch')).toBeVisible();
+  await expect(page.getByTestId('page-heading')).toContainText('Changes on main');
+  await expect(page.getByTestId('change-path-board.txt')).toBeVisible();
+  expect(readFileSync(path.join(REPO, 'board.txt'), 'utf8')).toBe('mine, not checked in\n');
+
+  unlinkSync(path.join(REPO, 'board.txt'));
+  await openRepository(page);
+  await page.getByTestId('branch-current').click();
+  await page.getByTestId('branch-pop').getByTestId('branch-option-feature/board').click();
+  await expect(page.getByTestId('page-heading')).toContainText('Changes on feature/board');
+  await expect(page.getByTestId('change-state-new-feature.txt')).toHaveText('added');
+  await page.getByTestId('change-path-new-feature.txt').click();
+  await expect(page.getByTestId('diff-panel')).toContainText('+unsaved');
+
+  await page.getByTestId('branch-current').click();
+  await page.getByTestId('branch-pop').getByTestId('branch-option-main').click();
+  await expect(page.getByTestId('page-heading')).toContainText('Changes on main');
+  writeFileSync(path.join(REPO, 'new-feature.txt'), vUnsaved);
+});
+
+test('REQ-UI-044 a refused push says why and the screen keeps its counts', async ({ page }) => {
+  await openFixtureAsProject(page);
+  await openRepository(page);
+  // feature/board was never published, so the server has nowhere to take a push from it.
+  await page.getByTestId('branch-current').click();
+  await page.getByTestId('branch-pop').getByTestId('branch-option-feature/board').click();
+  await expect(page.getByTestId('page-heading')).toContainText('Changes on feature/board');
+
+  await page.getByTestId('push').click();
+  await expect(page.getByText('Could not push', { exact: true })).toBeVisible();
+  await expect(page.getByText(/no upstream branch/)).toBeVisible();
+  await expect(page.getByTestId('ahead')).toHaveText('0 to push');
+  await expect(page.getByTestId('behind')).toHaveText('0 to pull');
+
+  await page.getByTestId('branch-current').click();
+  await page.getByTestId('branch-pop').getByTestId('branch-option-main').click();
+  await expect(page.getByTestId('page-heading')).toContainText('Changes on main');
+});
+
 test('REQ-FN-048 an automatic check-in goes to its own branch', async () => {
   test.skip(
     true,
-    'No screen shows this: the commit happens by itself when an agent run finishes, not from a control on ' +
-      'Repository, so a browser cannot trigger or observe it. It is covered by the unit test ' +
+    'Nothing in Chatur checks in by itself: no process or run calls RunBranchCheckInAsync, so there is nothing for ' +
+      'a browser to drive. The branch and message rules of that method alone are covered by the unit test ' +
       'RunBranchCheckInCommitsOnlyToTheRunsOwnBranch.',
   );
 });

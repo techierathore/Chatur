@@ -106,7 +106,7 @@
                     </MenubarSubContent>
                 </MenubarSub>
                 <MenubarSeparator />
-                <MenubarItem Disabled="@(!CanSave)" OnClick="SaveAsync" data-testid="menu-file-save">Save</MenubarItem>
+                <MenubarItem Disabled="@(!CanSave)" OnClick="SaveAsync" data-testid="menu-file-save">Save<MenubarShortcut data-testid="menu-file-save-shortcut">@SaveShortcut</MenubarShortcut></MenubarItem>
                 <MenubarItem Disabled="@(!CanSaveAll)" OnClick="SaveAllAsync" data-testid="menu-file-save-all">Save all</MenubarItem>
                 <MenubarSeparator />
                 @* BRD-229: says what it closes, a solution or a folder; never "Close project". *@

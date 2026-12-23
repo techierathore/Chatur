@@ -1,3 +1,4 @@
+@using Chatur.Core.Files
 @* The open tabs and what the active one shows (UI Design "Screen: Workbench", regions `tabs` and `editor`;
    UI Design phase 2: Processes, Board, a Process run and the Agent workspace open as tabs in this same
    strip, the conversation still pinned to the right, `tool-area` in the mockups).
@@ -72,7 +73,9 @@
                     <span>Read-only while a change waits on this file — approve or reject it first.</span>
                 </div>
             }
-            <CodeEditor Value="@vFile.CurrentContent" ValueChanged="OnContentChanged" ReadOnly="@Workbench.HasPendingChange(vFile.RelativePath)" Rows="28" DebounceMilliseconds="200" Class="h-full" />
+            @* One editor per file, told of every keystroke: a delayed report landed in whichever tab was active by then,
+               and a save or close made before it arrived missed what had just been typed (REQ-UI-041, REQ-FN-044). *@
+            <CodeEditor @key="vFile.Id" Value="@LineEndings.ToEditor(vFile.CurrentContent)" ValueChanged="@((string? vText) => OnContentChanged(vFile.Id, vText))" ReadOnly="@Workbench.HasPendingChange(vFile.RelativePath)" Rows="28" Class="h-full" />
         }
         else
         {

@@ -11,16 +11,15 @@ namespace ChaturUI.Pages.Settings;
 /// </summary>
 public partial class SettingsRouting
 {
-    /// <summary>The kinds of work, with their label and why, as drawn in the mockup. The tier shown before
-    /// an owner chooses one is the mockup's own.</summary>
-    private static readonly (string Kind, string Label, string Why, int DefaultTier)[] WorkKinds =
+    /// <summary>The kinds of work, with their label and why, as drawn in the mockup.</summary>
+    private static readonly (string Kind, string Label, string Why)[] WorkKinds =
     [
-        ("write-code", "Write code", "The work the whole build rests on", 1),
-        ("review-code", "Review code", "A missed fault costs more than the tokens", 1),
-        ("plan", "Plan", "Short, and read by you before it runs", 2),
-        ("verify", "Verify", "Reads a result that is already written down", 2),
-        ("chat", "Chat", "Answers you wait for, so speed counts", 2),
-        ("summarise", "Summarise", "Cheap, frequent, and never leaves the machine", 3)
+        ("write-code", "Write code", "The work the whole build rests on"),
+        ("review-code", "Review code", "A missed fault costs more than the tokens"),
+        ("plan", "Plan", "Short, and read by you before it runs"),
+        ("verify", "Verify", "Reads a result that is already written down"),
+        ("chat", "Chat", "Answers you wait for, so speed counts"),
+        ("summarise", "Summarise", "Cheap, frequent, and never leaves the machine")
     ];
 
     private IReadOnlyList<RoutingTier>? objTiers;
@@ -42,8 +41,8 @@ public partial class SettingsRouting
     /// <param name="Kind">The kind of work, e.g. <c>write-code</c>.</param>
     /// <param name="Label">What it is called on screen.</param>
     /// <param name="Why">Why it sits where it does.</param>
-    /// <param name="Tier">The tier it uses now.</param>
-    private sealed record WorkRow(string Kind, string Label, string Why, int Tier);
+    /// <param name="Tier">The tier the owner set for it, or <see langword="null"/> when the agent's own tier applies.</param>
+    private sealed record WorkRow(string Kind, string Label, string Why, int? Tier);
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
@@ -74,7 +73,7 @@ public partial class SettingsRouting
             .Select(aRole => new AgentRow(aRole.RoleId, aRole.Code.Replace("-", string.Empty), aRole.Name, aRole.Tier, FirstModelOf(aRole.Tier)))
             .ToList();
         objWork = WorkKinds
-            .Select(aKind => new WorkRow(aKind.Kind, aKind.Label, aKind.Why, vWorkTiers.TryGetValue(aKind.Kind, out var vTier) ? vTier : aKind.DefaultTier))
+            .Select(aKind => new WorkRow(aKind.Kind, aKind.Label, aKind.Why, vWorkTiers.TryGetValue(aKind.Kind, out var vTier) ? vTier : null))
             .ToList();
     }
 

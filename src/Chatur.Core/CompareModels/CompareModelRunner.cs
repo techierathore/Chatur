@@ -100,6 +100,8 @@ public static class CompareModelRunner
         // A call's own usage usually carries no price; then TechieRag's price table gives it, as for the key's count (KeyUsageRecorder).
         // One call without a price makes the whole cost "no price", never a part of it.
         decimal? vCost = 0m;
+        // One call with no usage from the service (TechieRag then estimates) leaves the tokens and the cost not measured (REQ-FN-042).
+        var vUnmeasured = false;
 
         for (var vTurn = 0; vTurn < MaxTurns; vTurn++)
         {
@@ -114,6 +116,9 @@ public static class CompareModelRunner
                         break;
                     case LlmStreamEventKind.ToolCall when vEvent.ToolCall is not null:
                         vCalls.Add(vEvent.ToolCall);
+                        break;
+                    case LlmStreamEventKind.Completed when vEvent.Usage is null or { IsEstimated: true }:
+                        vUnmeasured = true;
                         break;
                     case LlmStreamEventKind.Completed when vEvent.Usage is not null:
                         vTokensIn = (vTokensIn ?? 0) + vEvent.Usage.InputTokens;
@@ -149,7 +154,7 @@ public static class CompareModelRunner
 
             if (vCalls.Count == 0)
             {
-                return new CompareModelOutcome(vAnswer.ToString().Trim(), vTokensIn, vTokensOut, vCost > 0m ? vCost : null);
+                return Outcome(vAnswer, vUnmeasured, vTokensIn, vTokensOut, vCost);
             }
 
             foreach (var vCall in vCalls)
@@ -160,8 +165,11 @@ public static class CompareModelRunner
 
         vAnswer.Append(vAnswer.Length > 0 ? "\n\n" : string.Empty)
             .Append($"(Stopped after {MaxTurns} turns without a final answer.)");
-        return new CompareModelOutcome(vAnswer.ToString().Trim(), vTokensIn, vTokensOut, vCost > 0m ? vCost : null);
+        return Outcome(vAnswer, vUnmeasured, vTokensIn, vTokensOut, vCost);
     }
+
+    private static CompareModelOutcome Outcome(StringBuilder aAnswer, bool aUnmeasured, long? aTokensIn, long? aTokensOut, decimal? aCost) =>
+        new(aAnswer.ToString().Trim(), aUnmeasured ? null : aTokensIn, aUnmeasured ? null : aTokensOut, !aUnmeasured && aCost > 0m ? aCost : null);
 
     /// <summary>Runs one tool call; a write on a question is refused here as well as never offered.</summary>
     private static async Task<string> RunToolAsync(CompareKind aKind, CompareWorkspace aWorkspace, ToolCall aCall, CancellationToken aCt)

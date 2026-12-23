@@ -223,13 +223,17 @@ public partial class AddProviderDialog
             await CloseAsync();
             await OnAdded.InvokeAsync();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (objSignInCts?.IsCancellationRequested == true)
         {
             // Cancel pressed while waiting for the sign-in: nothing was saved, the dialog is closing.
         }
         catch (SubscriptionSignInException vException)
         {
-            objErrorMessage = SignInMessage(vException);
+            // Refused before any code was shown: the owner has not signed in yet, so TechieRag's own words
+            // (which carry the service's answer, e.g. a rate limit) say what happened.
+            objErrorMessage = objPrompt is null && vException.Code == SubscriptionSignInException.CodeRejected
+                ? $"OpenAI would not give a sign-in code, so nothing was saved. {vException.Message}"
+                : SignInMessage(vException);
             objPrompt = null;
         }
         catch (Exception vException)

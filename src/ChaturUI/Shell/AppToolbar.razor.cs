@@ -49,7 +49,7 @@ public partial class AppToolbar : IDisposable
     /// <summary>What the picker shows: the project chosen to run, or how many start together (REQ-FN-324).</summary>
     private string TargetLabel => Workbench.HasMultipleStartup
         ? $"{Workbench.StartupTargets.Count} startup projects"
-        : objSelectedTarget?.Name ?? (ProjectId is null ? "No project open" : "No target found");
+        : objSelectedTarget?.Name ?? (ProjectId is null ? "No project open" : objTargets.Count > 0 ? "No target for this machine" : "No target found");
 
     /// <summary>Whether a target is ticked in the picker: the single project chosen, or one of the startup projects.</summary>
     private bool IsChosen(RunTarget aTarget) =>

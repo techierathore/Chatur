@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TechieRag |
-| Updated | 2026-11-27 (TR-RAG-011 filed and closed: Chatur moved to 1.2.1, which prices Claude 5.x calls) |
+| Updated | 2026-12-23 (TR-RAG-012 filed) · 2026-11-27 (TR-RAG-011 filed and closed: Chatur moved to 1.2.1, which prices Claude 5.x calls) |
 
 ## Summary
 
-Nothing is blocked. 11 entries: 1 open and not blocking (TR-RAG-010, 23 Nov 2026: a tool call cut off at the output limit is dropped without a word; Chatur asks again with a larger limit), 3 fixed upstream and not yet re-checked here (TR-RAG-006; TR-RAG-008 and TR-RAG-009, fixed 2026-10-29 for the next TechieRag release after 1.1.7), 7 closed (TR-RAG-011 closed 2026-11-27 on 1.2.1, which prices Claude 5.x calls).
+Nothing is blocked. 12 entries: 2 open and not blocking (TR-RAG-012, 23 Dec 2026: the ChatGPT sign-in cannot be tested against a stand-in; TR-RAG-010, 23 Nov 2026: a tool call cut off at the output limit is dropped without a word; Chatur asks again with a larger limit), 3 fixed upstream and not yet re-checked here (TR-RAG-006; TR-RAG-008 and TR-RAG-009, fixed 2026-10-29 for the next TechieRag release after 1.1.7), 7 closed (TR-RAG-011 closed 2026-11-27 on 1.2.1, which prices Claude 5.x calls).
 
 Chatur is on 1.2.1 since 2026-11-27 (1.1.7 from 2026-10-24, 1.1.5 from 2026-10-11). REQ-FN-071 and REQ-FN-072 are built on `ModelChooser` and Verified (2026-10-11).
 
@@ -188,6 +188,18 @@ unreachable through TechieRag. Everything else about Chatur's provider/routing/m
 - **Encountered in:** REQ-UI-131, REQ-FN-326 (`*build-phase Chatur`, 27 Nov 2026).
 - **Workaround:** `KeyUsageRecorder.PriceOf` prices each call through `TokenUsageTracker.RecordUsage`; a price of 0 with tokens, or estimated tokens, is stored as no price, never $0.
 - **Suggested fix:** put the price (or "price not known") on the call's own `TokenUsage` and on `LlmCompletionEventArgs`, so a host need not run a tracker per call.
+
+### TR-RAG-012 — The ChatGPT subscription sign-in cannot be tested against a stand-in service
+
+- **Status:** open. Filed 2026-12-23.
+- **Severity:** minor
+- **Blocks:** no. The dialog, the code it shows, cancelling and every failure message are tested; the finished sign-in needs the owner's own account.
+- **Repro:** TechieRag $(ChaturTechieRagVersion). Point `ChatGptSubscriptionOptions` at a local service, either by `Handler` or by an `Issuer` of `http://127.0.0.1:<port>`.
+- **Expected:** a host's tests can put a stand-in in place of the sign-in service.
+- **Actual:** `Handler` is internal, and an `Issuer` on this machine is refused.
+- **Encountered in:** REQ-FN-016, `*build-phase Chatur`, 23 Dec 2026.
+- **Workaround:** none; the last step is checked by hand.
+- **Suggested fix:** make `Handler` public, or allow a loopback `Issuer` when a test option is set.
 
 ## Replies from TechieRag
 

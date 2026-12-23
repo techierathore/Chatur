@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-30 (TR-025 reproduced again) · 2026-11-14 (TR-026 filed) · 2026-11-13 (TR-025 filed) · 2026-11-10 |
+| Updated | 2026-12-23 (TR-031 to TR-034 filed; TR-025 seen again) · 2026-11-30 (TR-025 reproduced again) · 2026-11-14 (TR-026 filed) · 2026-11-13 (TR-025 filed) · 2026-11-10 |
 
 ## Summary
 
-30 entries, none blocking. 4 open: TR-025 (re-checked 2026-11-29 on 2.2.8: not reproduced with the names; reproduced again 2026-11-30 with View ▸ Zoom ▸ at 390 px, 3.4 px inside the window instead of 8), TR-028 (`SelectSeparator` compiles on 2.2.8; its render check is pending), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 26 closed; TR-026 and TR-027 re-checked and closed 2026-11-29 on 2.2.8; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
+34 entries, none blocking. 8 open: TR-031 to TR-034 (filed 2026-12-23), TR-025 (seen again 2026-12-23 on 2.2.8, View ▸ Zoom ▸ at 390 px), TR-028 (`SelectSeparator` compiles on 2.2.8; its render check is pending), TR-029 (no read-only markdown view), TR-030 (Mac AOT stops at `LucideIcon`). 26 closed; TR-026 and TR-027 re-checked and closed 2026-11-29 on 2.2.8; TR-023 and TR-024 re-checked and closed 2026-11-10 on 2.2.3, which every Chatur project now uses.
 
 All ten were answered on 2026-09-22 and all ten have now been re-checked in Chatur against
 2.0.9. Six were fixed in code; four needed no code, because the control already existed. Each
@@ -420,6 +420,54 @@ entry below carries the control that now does the job and the Chatur requirement
 - **Encountered in:** the first Mac install of Chatur (`scripts/install-mac.sh`), 2026-11-27.
 - **Workaround:** `<UseInterpreter>true</UseInterpreter>` for Mac Catalyst Release in `src/Chatur/Chatur.csproj`. The app is larger and a little slower to start.
 - **Suggested fix:** build a Mac Catalyst Release sample with a `LucideIcon` and AOT; the icon table is likely a very large method or static initialiser that the AOT compiler leaves out or that fails without an exception. A smaller lookup (for example one generated method per icon, or a resource read once) would avoid it.
+
+### TR-031 — `CodeEditor` cannot be told to show a line
+
+- **Status:** open. Filed 2026-12-23.
+- **Severity:** major
+- **Blocks:** no. Choosing a build error opens the right file; the person scrolls to the line.
+- **Repro:** TrBlazeUI 2.2.8. A list of build errors, each with a file and a line. Open the file in `CodeEditor` and try to put line 300 on view.
+- **Expected:** a method or parameter such as `GoToLine(int)` that scrolls to the line and puts the caret there.
+- **Actual:** neither exists.
+- **Encountered in:** REQ-UI-016, Workbench output, `*build-phase Chatur`, 23 Dec 2026.
+- **Workaround:** none; only the file is opened.
+- **Suggested fix:** `Task GoToLineAsync(int line, int column = 1)` on `CodeEditor`.
+
+### TR-032 — `CodeEditor` can hand the last typed text to the wrong file
+
+- **Status:** open. Filed 2026-12-23.
+- **Severity:** major
+- **Blocks:** no. Chatur guards against it in its own editor area.
+- **Repro:** TrBlazeUI 2.2.8. Bind one `CodeEditor` to the open tab. Type, and change tab before the typing delay has passed.
+- **Expected:** text still waiting is delivered when the editor loses focus, when `Value` is changed from outside, and when it is disposed, always for the text it was typed into.
+- **Actual:** the waiting text arrives after the change, so it lands in the newly opened file, or is lost.
+- **Encountered in:** REQ-FN-044, Workbench editor, 23 Dec 2026.
+- **Workaround:** Chatur ties each change to the tab it was typed in (`src/ChaturUI/Shell/EditorArea.razor.cs`).
+- **Suggested fix:** flush the waiting value on blur, before a parameter change, and on dispose.
+
+### TR-033 — `DataTable` does not pass attributes to its table
+
+- **Status:** open. Filed 2026-12-23.
+- **Severity:** minor
+- **Blocks:** no. The Prerequisites list uses `Table`.
+- **Repro:** TrBlazeUI 2.2.8. Try to give the `<table>` inside `DataTable` a `data-testid` or an `aria-label`.
+- **Expected:** a `TableAttributes` parameter, as the head and rows have their own.
+- **Actual:** there is none.
+- **Encountered in:** REQ-FN-011, Prerequisites, 23 Dec 2026.
+- **Workaround:** `Table` with its own rows.
+- **Suggested fix:** add `TableAttributes`.
+
+### TR-034 — `EditorTabs` draws the unsaved dot before the file name only
+
+- **Status:** open. Filed 2026-12-23.
+- **Severity:** minor
+- **Blocks:** no. The mark shows and works; the tab was built with the dot before the name and the work carried on.
+- **Repro:** TrBlazeUI 2.2.8. Mark a tab unsaved.
+- **Expected:** a choice of side; Chatur's mockup draws the dot after the name.
+- **Actual:** always before the name.
+- **Encountered in:** REQ-UI-041, Workbench tabs, 23 Dec 2026.
+- **Workaround:** the dot stays before the name.
+- **Suggested fix:** a `DirtyMarkPosition` parameter.
 
 ## Replies from TrBlazeUI
 

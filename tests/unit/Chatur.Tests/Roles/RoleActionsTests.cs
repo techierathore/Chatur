@@ -116,6 +116,77 @@ public sealed class RoleActionsTests : MigratedDatabaseFixture
         Assert.Contains("A rule only the architect answers to.", vDetail.Rules);
     }
 
+    /// <summary>
+    /// When a role is saved with the shared rules still in the box, then they stay shared and are listed
+    /// once, and the version says what changed (REQ-UI-027, REQ-UI-029).
+    /// </summary>
+    [Fact(DisplayName = "REQ-UI-027 a save never copies the shared rules into the role")]
+    public async Task SaveKeepsSharedRulesShared()
+    {
+        var vActions = new RoleActions(CreateFactory());
+        var vRoleId = RoleIdFor("analyst");
+        var vStart = await vActions.RoleAsync(vRoleId);
+
+        var vOnce = await vActions.SaveAsync(vRoleId, vStart.Wording, vStart.Commands, [.. vStart.Rules, "Own rule."]);
+        var vTwice = await vActions.SaveAsync(vRoleId, LongEnoughWording, vOnce.Commands, vOnce.Rules);
+
+        Assert.Equal([.. vStart.Rules, "Own rule."], vTwice.Rules);
+        Assert.Equal("Changed the rules.", vOnce.History[0].WhatChanged);
+        Assert.Equal("Changed the wording.", vTwice.History[0].WhatChanged);
+    }
+
+    /// <summary>When a role is saved, then a command it keeps keeps its description (REQ-UI-029).</summary>
+    [Fact(DisplayName = "REQ-UI-029 a save keeps each command's description")]
+    public async Task SaveKeepsCommandDescriptions()
+    {
+        var vActions = new RoleActions(CreateFactory());
+        var vRoleId = RoleIdFor("verifier");
+        var vBefore = DescriptionOf("*verify-phase");
+
+        var vDetail = await vActions.RoleAsync(vRoleId);
+        await vActions.SaveAsync(vRoleId, LongEnoughWording, vDetail.Commands, vDetail.Rules);
+
+        Assert.NotEmpty(vBefore);
+        Assert.Equal(vBefore, DescriptionOf("*verify-phase"));
+    }
+
+    /// <summary>When the tier changes, then the history gains a version saying from what to what (REQ-UI-029).</summary>
+    [Fact(DisplayName = "REQ-UI-029 a tier change is its own version")]
+    public async Task TierChangeAddsAVersion()
+    {
+        var vActions = new RoleActions(CreateFactory());
+
+        var vDetail = await vActions.SetTierAsync(RoleIdFor("analyst"), 1);
+
+        Assert.Equal(2, vDetail.History.Count);
+        Assert.Equal("Changed the tier from 3 to 1.", vDetail.History[0].WhatChanged);
+    }
+
+    /// <summary>When a rule was removed on the first machine, then the import removes it on the second (REQ-FN-029).</summary>
+    [Fact(DisplayName = "REQ-FN-029 import leaves the same rules as the file")]
+    public async Task ImportDropsRulesTheFileDoesNotHave()
+    {
+        var vSource = new RoleActions(CreateFactory());
+        await vSource.SaveAsync(RoleIdFor("analyst"), LongEnoughWording, [], ["Kept rule."]);
+        var vJson = await vSource.ExportAsync();
+        using var vTarget = new SecondMigratedDatabase();
+        var vTargetActions = new RoleActions(vTarget.CreateFactory());
+        await vTargetActions.SaveAsync(vTarget.RoleIdFor("analyst"), LongEnoughWording, [], ["Stale rule."]);
+
+        await vTargetActions.ImportAsync(vJson);
+
+        var vExpected = (await vSource.RoleAsync(RoleIdFor("analyst"))).Rules;
+        Assert.Equal(vExpected, (await vTargetActions.RoleAsync(vTarget.RoleIdFor("analyst"))).Rules);
+    }
+
+    /// <summary>A file that is not JSON at all is refused the same way as any other wrong file (REQ-FN-029).</summary>
+    [Fact(DisplayName = "REQ-FN-029 a file that is not JSON is refused")]
+    public async Task ImportRefusesAFileThatIsNotJson()
+    {
+        var vActions = new RoleActions(CreateFactory());
+        await Assert.ThrowsAsync<FormatException>(() => vActions.ImportAsync("not json"));
+    }
+
     /// <summary>A file that is not a Chatur roles export is refused (REQ-FN-029).</summary>
     [Fact]
     public async Task ImportAsyncRefusesAnUnknownFormat()
@@ -168,6 +239,15 @@ public sealed class RoleActionsTests : MigratedDatabaseFixture
     {
         var vActions = new RoleActions(CreateFactory());
         await Assert.ThrowsAsync<InvalidOperationException>(() => vActions.MarkVerifiedAsync(1, RoleIdFor("flow-master")));
+    }
+
+    private string DescriptionOf(string aCommand)
+    {
+        using var vConnection = OpenSqlite();
+        using var vCommand = vConnection.CreateCommand();
+        vCommand.CommandText = "SELECT Description FROM RoleCommand WHERE Command = @Command;";
+        vCommand.Parameters.AddWithValue("@Command", aCommand);
+        return (string)vCommand.ExecuteScalar()!;
     }
 
     /// <summary>A second, independent migrated database — the "other machine" REQ-FN-029 imports onto.</summary>

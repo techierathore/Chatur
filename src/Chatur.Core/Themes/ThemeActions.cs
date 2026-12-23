@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Chatur.Core.Actions;
 using Chatur.Core.Data;
 using Dapper;
@@ -22,6 +23,10 @@ public sealed class ThemeActions : IThemeActions
     [
         "bg", "card", "fg", "dim", "faint", "line", "line2", "soft", "hover", "accent", "accentFg", "accentSoft"
     ];
+
+    private static readonly Regex ColourPattern = new(
+        @"^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(oklch|oklab|rgba?|hsla?|hwb|lab|lch)\([0-9a-z.%,\s/+-]*\))$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly IDbConnectionFactory objConnections;
     private readonly AppState objAppState;
@@ -142,6 +147,11 @@ public sealed class ThemeActions : IThemeActions
     {
         using JsonDocument vDoc = ParseOrThrow(aJson, aThemeName);
         var vRoot = vDoc.RootElement;
+        if (vRoot.ValueKind != JsonValueKind.Object)
+        {
+            throw new ArgumentException($"'{aThemeName}' is not a theme file: it must hold a \"light\" and a \"dark\" set of colour values.");
+        }
+
         ValidateSetOrThrow(vRoot, "light", aThemeName);
         ValidateSetOrThrow(vRoot, "dark", aThemeName);
     }
@@ -177,6 +187,27 @@ public sealed class ThemeActions : IThemeActions
             throw new ArgumentException(
                 $"'{aThemeName}' is missing its {aSetName} value{(vMissing.Count > 1 ? "s" : "")} for: {string.Join(", ", vMissing)}.");
         }
+
+        // Every value of a set is written into the page's style sheet, so anything that is not one colour is refused.
+        var vBad = vSet.EnumerateObject()
+            .Where(p => p.Value.ValueKind != JsonValueKind.String || !IsColour(p.Value.GetString()))
+            .Select(p => p.Name)
+            .ToList();
+
+        if (vBad.Count > 0)
+        {
+            throw new ArgumentException(
+                $"'{aThemeName}' has a {aSetName} value that is not a colour: {string.Join(", ", vBad)}.");
+        }
+    }
+
+    /// <summary>A hex colour, a CSS colour function such as <c>oklch(...)</c>, or a colour's own name.</summary>
+    private static bool IsColour(string? aValue)
+    {
+        var vValue = aValue?.Trim() ?? string.Empty;
+        return ColourPattern.IsMatch(vValue)
+            || vValue.Equals("transparent", StringComparison.OrdinalIgnoreCase)
+            || (vValue.All(char.IsAsciiLetter) && System.Drawing.Color.FromName(vValue) is { IsKnownColor: true, IsSystemColor: false });
     }
 
     private static ThemeSummary ToSummary(string aName, string aValuesJson, string aSource)
@@ -194,7 +225,10 @@ public sealed class ThemeActions : IThemeActions
             return new Dictionary<string, string>();
         }
 
-        return vSet.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString() ?? string.Empty);
+        // A row stored before files were checked value by value may hold something else; it is skipped, not thrown on.
+        return vSet.EnumerateObject()
+            .Where(p => p.Value.ValueKind == JsonValueKind.String)
+            .ToDictionary(p => p.Name, p => p.Value.GetString() ?? string.Empty);
     }
 
     private static async Task<string?> ReadSettingAsync(IDbConnection aConnection, string aKey, CancellationToken aCt) =>

@@ -570,7 +570,7 @@ public sealed class AgentActionsTests : IDisposable
     /// When the project's build fails, for the same session, the set number of times in a row right
     /// after an approved change — the honest reading of "the same fix failing" this fix chose (see
     /// this row's checklist Remark) — then the second failure reaches the threshold and
-    /// <see cref="AgentActions"/> actually climbs <c>"write-code"</c> to the next tier and records why
+    /// <see cref="AgentActions"/> actually climbs <c>"write-code"</c> to the next stronger tier and records why
     /// (REQ-FN-022), rather than the first failure alone (below the threshold) doing anything.
     /// </summary>
     [Fact(DisplayName = "REQ-FN-022 repeated failed builds after an approved change climb the work kind a tier and record why")]
@@ -584,6 +584,7 @@ public sealed class AgentActionsTests : IDisposable
 
         var vRouting = new RoutingActions(objDb);
         await vRouting.SetEscalationThresholdAsync(2);
+        await vRouting.SetRoleTierAsync(vRoleId, 2); // a tier with a stronger one above it
 
         objProcessLauncher.ExitCode = 1; // every build in this test fails
 
@@ -608,10 +609,10 @@ public sealed class AgentActionsTests : IDisposable
         var vEscalation = Assert.Single(ReadRoutingEscalations());
         Assert.Equal("write-code", vEscalation.WorkKind);
         Assert.Equal(2, vEscalation.FromTier);
-        Assert.Equal(3, vEscalation.ToTier);
+        Assert.Equal(1, vEscalation.ToTier);
 
         var vTiers = await vRouting.WorkTiersAsync();
-        Assert.Equal(3, vTiers["write-code"]);
+        Assert.Equal(1, vTiers["write-code"]);
     }
 
     /// <summary>

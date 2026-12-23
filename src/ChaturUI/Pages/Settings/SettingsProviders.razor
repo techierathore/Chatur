@@ -2,6 +2,7 @@
 @layout Layouts.SecondaryLayout
 @inject IProviderActions ProviderActions
 @inject ToastService Toast
+@using TrBlazeUI.Components.Table
 
 @* UI Design "Screen: Settings" ▸ Model providers — mockups/settings-providers.html. Cluster K wires
    IProviderActions; cluster L (this page) wires the table, test/remove buttons and the
@@ -33,60 +34,81 @@
                 <CardTitle>Providers<span class="ml-2"><Badge Variant="BadgeVariant.Secondary" data-testid="providers-count">@objProviders.Count</Badge></span></CardTitle>
             </CardHeader>
             <CardContent>
-                <DataTable TData="ModelProvider" Data="@objProviders" ShowPagination="false" MinWidth="800px" data-testid="providers-table"
-                           RowAttributes="@(p => new Dictionary<string, object> { ["data-testid"] = $"provider-{Key(p)}", ["class"] = "border-t" })">
-                    <Columns>
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.Name)" Header="Provider" CellClass="font-medium whitespace-nowrap" />
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.Connector)" Header="Connector" />
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.SignInMethod)" Header="Sign-in" />
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.BaseUrl)" Header="Web address" CellClass="font-mono text-xs break-all" />
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.Name)" Header="Models">
-                            <CellTemplate Context="provider">
-                                @{
-                                    var vModels = ModelsOf(provider);
-                                }
-                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-full border-transparent" data-testid="@($"{Key(provider)}-models")">@(vModels.Count == 0 ? "—" : vModels.Count.ToString())</Badge>
-                                <div class="mt-1 max-w-40 truncate text-xs text-muted-foreground" title="@string.Join(", ", vModels.Select(m => m.Identifier))" data-testid="@($"{Key(provider)}-model-names")">
-                                    @NamesOf(vModels)
-                                </div>
-                            </CellTemplate>
-                        </DataTableColumn>
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.State.ToString())" Header="State" Width="150px">
-                            <CellTemplate Context="provider">
-                                @if (testingIds.Contains(provider.ProviderId))
-                                {
-                                    <Spinner Size="SpinnerSize.Small" data-testid="@($"testing-{provider.ProviderId}")" />
-                                }
-                                else
-                                {
-                                    <Badge Variant="@StateVariant(provider.State)" Class="gap-1 rounded-full border-transparent" data-testid="@($"{Key(provider)}-state")">
-                                        @if (provider.State == ProviderState.Connected)
-                                        {
-                                            <LucideIcon Name="check" Size="11" />
-                                        }
-                                        @StateLabel(provider.State)
-                                    </Badge>
-                                }
-                                @if (objTestResults.TryGetValue(provider.ProviderId, out var vResult) && vResult is { Succeeded: false })
-                                {
-                                    <div class="text-xs text-destructive mt-1" data-testid="@($"{Key(provider)}-error")">@vResult.Message</div>
-                                }
-                            </CellTemplate>
-                        </DataTableColumn>
-                        <DataTableColumn TData="ModelProvider" TValue="string" Property="@(p => p.ProviderId.ToString())" Header="" Width="100px">
-                            <CellTemplate Context="provider">
-                                <div class="flex gap-1">
-                                    <Button Size="ButtonSize.IconSmall" Variant="ButtonVariant.Ghost" OnClick="() => TestAsync(provider)" AriaLabel="@($"Test {provider.Name}")" data-testid="@($"test-{Key(provider)}")">
-                                        <LucideIcon Name="refresh-cw" Size="14" />
-                                    </Button>
-                                    <Button Size="ButtonSize.IconSmall" Variant="ButtonVariant.Ghost" OnClick="() => RemoveAsync(provider)" AriaLabel="@($"Remove {provider.Name}")" data-testid="@($"remove-{Key(provider)}")">
-                                        <LucideIcon Name="trash-2" Size="14" />
-                                    </Button>
-                                </div>
-                            </CellTemplate>
-                        </DataTableColumn>
-                    </Columns>
-                </DataTable>
+                <Table Class="min-w-[800px]" data-testid="providers-table">
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Provider</TableHead>
+                            <TableHead>Connector</TableHead>
+                            <TableHead>Sign-in</TableHead>
+                            <TableHead Class="whitespace-nowrap">Web address</TableHead>
+                            <TableHead>Models</TableHead>
+                            <TableHead Class="w-36">State</TableHead>
+                            <TableHead Class="w-24"><span class="sr-only">Actions</span></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        @if (objProviders.Count == 0)
+                        {
+                            <TableRow>
+                                <TableCell colspan="7">
+                                    <Empty Title="No providers yet" Description="Add a provider to connect a model." Size="EmptySize.Small" />
+                                </TableCell>
+                            </TableRow>
+                        }
+                        @foreach (var provider in objProviders)
+                        {
+                            var vModels = ModelsOf(provider);
+                            <TableRow @key="provider.ProviderId" Class="border-t" data-testid="@($"provider-{Key(provider)}")">
+                                <TableCell Class="whitespace-nowrap font-medium">@provider.Name</TableCell>
+                                <TableCell>@ConnectorName(provider)</TableCell>
+                                <TableCell>
+                                    @SignInName(provider)
+                                    @if (provider.Connector == ChatGptConnector)
+                                    {
+                                        <div class="text-xs text-muted-foreground">ChatGPT subscription</div>
+                                    }
+                                </TableCell>
+                                <TableCell Class="break-all font-mono text-xs">@AddressOf(provider)</TableCell>
+                                <TableCell>
+                                    <Badge Variant="BadgeVariant.Secondary" Class="rounded-full border-transparent" data-testid="@($"{Key(provider)}-models")">@(vModels.Count == 0 ? "—" : vModels.Count.ToString())</Badge>
+                                    <div class="mt-1 max-w-40 text-xs text-muted-foreground" title="@string.Join(", ", vModels.Select(m => m.Identifier))" data-testid="@($"{Key(provider)}-model-names")">
+                                        @NamesOf(vModels)
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    @if (testingIds.Contains(provider.ProviderId))
+                                    {
+                                        <Spinner Size="SpinnerSize.Small" data-testid="@($"testing-{provider.ProviderId}")" />
+                                    }
+                                    else
+                                    {
+                                        <Badge Variant="@StateVariant(provider.State)" Class="gap-1 rounded-full border-transparent" data-testid="@($"{Key(provider)}-state")">
+                                            @if (provider.State == ProviderState.Connected)
+                                            {
+                                                <LucideIcon Name="check" Size="11" />
+                                            }
+                                            @StateLabel(provider.State)
+                                        </Badge>
+                                    }
+                                    @if (objTestResults.TryGetValue(provider.ProviderId, out var vResult) && vResult is { Succeeded: false })
+                                    {
+                                        <div class="mt-1 text-xs text-destructive" data-testid="@($"{Key(provider)}-error")">@vResult.Message</div>
+                                    }
+                                </TableCell>
+                                <TableCell>
+                                    <div class="flex gap-1">
+                                        <Button Size="ButtonSize.IconSmall" Variant="ButtonVariant.Ghost" OnClick="() => TestAsync(provider)" AriaLabel="@($"Test {provider.Name}")" data-testid="@($"test-{Key(provider)}")">
+                                            <LucideIcon Name="refresh-cw" Size="14" />
+                                        </Button>
+                                        <Button Size="ButtonSize.IconSmall" Variant="ButtonVariant.Ghost" OnClick="() => RemoveAsync(provider)" AriaLabel="@($"Remove {provider.Name}")" data-testid="@($"remove-{Key(provider)}")">
+                                            <LucideIcon Name="trash-2" Size="14" />
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        }
+                    </TableBody>
+                </Table>
             </CardContent>
         </Card>
     }

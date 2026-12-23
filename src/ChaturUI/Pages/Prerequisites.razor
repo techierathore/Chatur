@@ -2,6 +2,7 @@
 @layout Layouts.SecondaryLayout
 @inject IPrerequisiteActions PrerequisiteActions
 @inject AppState State
+@using TrBlazeUI.Components.Table
 
 @* UI Design "Screen: Prerequisites" — mockups/prerequisites.html. The real probes behind
    ProbeAsync/NewerBuildAsync (REQ-FN-011 through REQ-FN-013) are cluster I's; this whole page shell,
@@ -9,12 +10,12 @@
    are cluster J's. Every call below falls back to an honest empty state instead of crashing while a
    cluster I method still throws NotImplementedException. *@
 <div class="flex flex-col gap-4">
-    <div class="flex items-center justify-between" data-testid="page-heading">
+    <div class="flex items-center justify-between gap-3" data-testid="page-heading">
         <div>
             <h1 class="text-lg font-semibold">Project prerequisites</h1>
             <p class="text-sm text-muted-foreground">@Subtitle</p>
         </div>
-        <Button Class="rounded-full" Variant="ButtonVariant.Outline" OnClick="CheckAgainAsync" Disabled="objIsLoading" data-testid="check-again">
+        <Button Class="shrink-0 whitespace-nowrap rounded-full" Variant="ButtonVariant.Outline" OnClick="CheckAgainAsync" Disabled="objIsLoading" data-testid="check-again">
             <LucideIcon Name="refresh-cw" Size="14" />
             Check again
         </Button>
@@ -56,45 +57,46 @@
             }
             else
             {
-                <DataTable TData="ToolCheck" Data="@objTools" ShowPagination="false" MinWidth="640px" data-testid="tools-table"
-                           RowAttributes="@(aTool => new Dictionary<string, object> { ["class"] = "border-t" })">
-                    <Columns>
-                        <DataTableColumn TData="ToolCheck" TValue="string" Property="@(aTool => aTool.ToolName)"
-                                         Header="Tool" CellClass="whitespace-nowrap font-medium" HeaderClass="whitespace-nowrap" />
-                        <DataTableColumn TData="ToolCheck" TValue="string" Property="@(aTool => aTool.NeededVersion)" Header="Needed">
-                            <CellTemplate Context="vTool">
-                                <span class="text-muted-foreground">@(vTool.NeededVersion ?? "any")</span>
-                            </CellTemplate>
-                        </DataTableColumn>
-                        <DataTableColumn TData="ToolCheck" TValue="string" Property="@(aTool => aTool.FoundVersion)"
-                                         Header="Found" CellClass="whitespace-nowrap">
-                            <CellTemplate Context="vTool">
-                                <span class="font-mono @(vTool.FoundVersion is null ? "text-destructive" : null)">@(vTool.FoundVersion ?? "not found")</span>
-                            </CellTemplate>
-                        </DataTableColumn>
-                        <DataTableColumn TData="ToolCheck" TValue="string" Property="@(aTool => aTool.State.ToString())" Header="State">
-                            <CellTemplate Context="vTool">
-                                <Badge Variant="@StateVariant(vTool.State)" Class="@StateClass(vTool.State)">
-                                    @if (vTool.State == ToolCheckState.Ready)
+                <Table Class="min-w-[640px]" data-testid="tools-table">
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead Class="whitespace-nowrap">Tool</TableHead>
+                            <TableHead>Needed</TableHead>
+                            <TableHead>Found</TableHead>
+                            <TableHead>State</TableHead>
+                            <TableHead Class="min-w-[220px]">Fix</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        @foreach (var vTool in objTools)
+                        {
+                            <TableRow Class="border-t">
+                                <TableCell Class="whitespace-nowrap font-medium">@vTool.ToolName</TableCell>
+                                <TableCell><span class="text-muted-foreground">@(vTool.NeededVersion ?? "any")</span></TableCell>
+                                <TableCell Class="whitespace-nowrap">
+                                    <span class="font-mono @(vTool.FoundVersion is null ? "text-destructive" : null)">@(vTool.FoundVersion ?? "not found")</span>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge Variant="@StateVariant(vTool.State)" Class="@StateClass(vTool.State)">
+                                        @if (vTool.State == ToolCheckState.Ready)
+                                        {
+                                            <LucideIcon Name="check" Size="11" />
+                                        }
+                                        @StateLabel(vTool.State)
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>
+                                    @if (!string.IsNullOrWhiteSpace(vTool.FixCommand))
                                     {
-                                        <LucideIcon Name="check" Size="11" />
+                                        <CodeBlock Code="@vTool.FixCommand" ShowCopyButton="true"
+                                                   Class="rounded-md border-0 bg-transparent p-0 text-xs"
+                                                   data-testid="@($"copy-fix-{Slug(vTool.ToolName)}")" />
                                     }
-                                    @StateLabel(vTool.State)
-                                </Badge>
-                            </CellTemplate>
-                        </DataTableColumn>
-                        <DataTableColumn TData="ToolCheck" TValue="string" Property="@(aTool => aTool.FixCommand)" Header="Fix" MinWidth="220px">
-                            <CellTemplate Context="vTool">
-                                @if (!string.IsNullOrWhiteSpace(vTool.FixCommand))
-                                {
-                                    <CodeBlock Code="@vTool.FixCommand" ShowCopyButton="true"
-                                               Class="rounded-md border-0 bg-transparent p-0 text-xs"
-                                               data-testid="@($"copy-fix-{Slug(vTool.ToolName)}")" />
-                                }
-                            </CellTemplate>
-                        </DataTableColumn>
-                    </Columns>
-                </DataTable>
+                                </TableCell>
+                            </TableRow>
+                        }
+                    </TableBody>
+                </Table>
             }
         </CardContent>
     </Card>

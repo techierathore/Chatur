@@ -108,7 +108,8 @@ public sealed class WorkbenchState : IDisposable
     {
         RunTargets = aTargets;
         StartupTargets = [];
-        SelectedRunTarget = aTargets.FirstOrDefault(t => t.IsAvailableOnThisMachine) ?? aTargets.FirstOrDefault();
+        // Only a target this machine can build is ever chosen: with none, nothing is, and Run and Build stay off (REQ-UI-011).
+        SelectedRunTarget = aTargets.FirstOrDefault(t => t.IsAvailableOnThisMachine);
         RaiseChanged();
     }
 

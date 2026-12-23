@@ -1,8 +1,9 @@
 // Verify-phase acceptance tests for Prerequisites (Doctor): REQ-FN-011, REQ-UI-017, REQ-UI-018,
 // REQ-FN-012, REQ-FN-013. Black-box: the page is driven through the real signed-in UI only.
-import { REPO_ROOT, verifyPort } from './support/verify-settings';
+import { REPO_ROOT, baseUrl, verifyPort } from './support/verify-settings';
 import { test, expect, Page } from '@playwright/test';
-import { existsSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import { execFileSync, spawn } from 'child_process';
+import { cpSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { createServer, Server } from 'http';
 import * as path from 'path';
 import { credentials } from './support/auth';
@@ -10,9 +11,9 @@ import { openFoldersDialog } from './support/start';
 
 const REPO = REPO_ROOT;
 
-// REQ-UI-017: a project whose files make Doctor require a tool this machine really lacks. A .csproj with
-// <UseMaui>true</UseMaui> makes Doctor probe the MAUI workload; `dotnet workload list` here lists only
-// maui-android, which cannot build Chatur's own desktop heads, so the row is honestly "not found".
+// REQ-UI-017: a project whose files make Doctor require tools a machine may lack. A .csproj with
+// <UseMaui>true</UseMaui> makes Doctor probe the MAUI workload (and Xcode on a Mac); a Dockerfile makes it
+// probe Docker, which the build Mac does not have.
 const FIXTURE_ROOT = path.resolve('tests/.artifacts/verify/fixtures/prerequisites/root');
 const FIXTURE_PROJECT = path.join(FIXTURE_ROOT, 'MauiFixture');
 
@@ -51,10 +52,13 @@ async function openFixtureAsProject(aPage: Page): Promise<void> {
   mkdirSync(FIXTURE_PROJECT, { recursive: true });
   writeFileSync(path.join(FIXTURE_PROJECT, 'MauiFixture.csproj'),
     '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><UseMaui>true</UseMaui></PropertyGroup></Project>\n');
+  writeFileSync(path.join(FIXTURE_PROJECT, 'Dockerfile'), 'FROM scratch\n');
   // Start is reached on purpose with ?all=1 even while a project is selected (bare /start forwards, REQ-FN-006).
   await aPage.goto('/start?all=1', { waitUntil: 'networkidle' });
-  await expect(aPage.getByTestId('recent-side')).toBeVisible();
-  const vDialog = await openFoldersDialog(aPage);
+  // An account that has opened nothing yet gets Start with no recent list; its button opens the same dialog.
+  const vButton = aPage.getByTestId('manage-folders').or(aPage.getByTestId('name-a-folder')).first();
+  await expect(vButton).toBeVisible();
+  const vDialog = await openFoldersDialog(aPage, (await vButton.getAttribute('data-testid'))!);
   if ((await vDialog.getByText(FIXTURE_ROOT, { exact: true }).count()) === 0) {
     await vDialog.getByTestId('new-folder-path').fill(FIXTURE_ROOT);
     await vDialog.getByTestId('add-folder').click();
@@ -94,6 +98,77 @@ async function startReleaseStub(): Promise<ReleaseStub> {
     setRelease: (aTag) => { vTag = aTag; },
     close: () => new Promise<void>((resolve) => vServer.close(() => resolve())),
   };
+}
+
+type SecondCopy = { url: string; stop: () => Promise<void> };
+
+// A second copy of the very build under test, started the way a test needs it: its own port, its own empty data
+// folder and only the environment given here. The app under test is left as it is.
+async function startSecondCopy(aEnv: Record<string, string>): Promise<SecondCopy> {
+  const vPort = Number(new URL(baseUrl('http://localhost:5099')!).port);
+  const vVerify = `${REPO}/tests/.artifacts/verify`;
+  const vState = [`${vVerify}/boot-${vPort}.json`, `${vVerify}/boot.json`].find((aFile) => existsSync(aFile));
+  expect(vState, 'the app under test was started by tf-verify-boot.sh, so there is a published copy to start again').toBeTruthy();
+  const vBoot = JSON.parse(readFileSync(vState!, 'utf8')) as { run_dir: string; env?: Record<string, string> };
+  const vDir = `${vVerify}/second-${vPort}`;
+  rmSync(vDir, { recursive: true, force: true });
+  cpSync(path.resolve(REPO, vBoot.run_dir), vDir, { recursive: true, filter: (aFile) => path.basename(aFile) !== 'harness-data' });
+
+  // The app's own launcher only needs to be told where .NET is; that folder is not put on its PATH.
+  const vExe = process.platform === 'win32' ? '.exe' : '';
+  const vDotnet = (process.env.PATH ?? '').split(path.delimiter)
+    .map((aFolder) => path.join(aFolder, `dotnet${vExe}`)).find((aFile) => existsSync(aFile));
+  const vDotnetRoot = process.env.DOTNET_ROOT ?? (vDotnet ? path.dirname(realpathSync(vDotnet)) : '');
+
+  const vUrl = `http://localhost:${vPort + 10_000}`;
+  const vLog = openSync(`${vVerify}/second-${vPort}.log`, 'w');
+  const vChild = spawn(
+    path.join(vDir, `Chatur.WebHarness${vExe}`),
+    ['--urls', vUrl, '--contentRoot', `${REPO}/src/Chatur.WebHarness`, '--webroot', path.join(vDir, 'wwwroot')],
+    {
+      cwd: REPO,
+      stdio: ['ignore', vLog, vLog],
+      env: {
+        ...(process.platform === 'win32' ? process.env : {}),
+        HOME: process.env.HOME ?? '',
+        PATH: process.env.PATH ?? '',
+        DOTNET_ROOT: vDotnetRoot,
+        ASPNETCORE_ENVIRONMENT: 'Development',
+        ...(vBoot.env ?? {}),
+        ...aEnv,
+      },
+    });
+  const vStop = async (): Promise<void> => {
+    if (vChild.exitCode !== null || vChild.signalCode !== null) return;
+    const vGone = new Promise<void>((resolve) => vChild.once('exit', () => resolve()));
+    vChild.kill('SIGTERM');
+    await vGone;
+  };
+  for (let i = 0; i < 120; i++) {
+    try {
+      await fetch(`${vUrl}/healthz`, { signal: AbortSignal.timeout(2_000) });
+      return { url: vUrl, stop: vStop };
+    } catch {
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  await vStop();
+  throw new Error(`the second copy did not answer on ${vUrl}: see tests/.artifacts/verify/second-${vPort}.log`);
+}
+
+// Sign in on a second copy as the second test user. Nothing is seeded for that user, so no project is open and
+// Doctor lists its own base set: the .NET SDK, the source tool, Node and npm.
+async function openPrerequisitesOn(aPage: Page, aUrl: string): Promise<void> {
+  const { email, password } = credentials('Second');
+  await aPage.goto(`${aUrl}/sign-in`, { waitUntil: 'networkidle' });
+  await aPage.waitForTimeout(2000);
+  await aPage.getByTestId('input-email').fill(email);
+  await aPage.getByTestId('input-password').fill(password);
+  await aPage.locator('[data-testid=signin-form] button[type=submit]').first().click();
+  await expect(aPage).not.toHaveURL(/\/sign-in/, { timeout: 30_000 });
+  await aPage.goto(`${aUrl}/prerequisites`, { waitUntil: 'networkidle' });
+  await expect(aPage.getByTestId('page-heading')).toBeVisible({ timeout: 30_000 });
+  await expect(aPage.getByText('Checking', { exact: true })).toHaveCount(0, { timeout: 30_000 });
 }
 
 function toolRows(aPage: Page) {
@@ -219,15 +294,45 @@ test.describe('Prerequisites', () => {
     await expect(vRow.locator('td').nth(2)).toHaveText(/^\d+(\.\d+)+\S*$/);
   });
 
+  // REQ-FN-012, (Mac): the app itself started with the PATH Finder gives an app. Node and npm live only in Homebrew's
+  // folders here, so the page can list them with their versions only if Doctor looks there.
+  test('REQ-FN-012 (Mac) started with the bare Finder PATH, Doctor still finds the tools Homebrew installed', async ({ page }) => {
+    test.skip(process.platform !== 'darwin', 'Homebrew exists only on a Mac: this is a (Mac) test of REQ-FN-012');
+    const vFinderPath = ['/usr/bin', '/bin', '/usr/sbin', '/sbin'];
+    const vBrewBin = ['/opt/homebrew/bin', '/usr/local/bin'].find((aBin) => existsSync(path.join(aBin, 'node')));
+    expect(vBrewBin, 'Node is installed under Homebrew on this Mac').toBeTruthy();
+    expect(vFinderPath.some((aBin) => existsSync(path.join(aBin, 'node'))), "Finder's PATH alone has no Node").toBe(false);
+    const vNode = execFileSync(path.join(vBrewBin!, 'node'), ['--version'], { encoding: 'utf8' }).trim().replace(/^v/, '');
+
+    const vCopy = await startSecondCopy({ PATH: vFinderPath.join(':') });
+    try {
+      await openPrerequisitesOn(page, vCopy.url);
+      const vRow = (aName: string) => toolRows(page).filter({ has: page.getByText(aName, { exact: true }) });
+      await expect(vRow('Node').locator('td').nth(2)).toHaveText(vNode);
+      await expect(vRow('Node')).toContainText('ready');
+      await expect(vRow('npm').locator('td').nth(2)).toHaveText(/^\d+(\.\d+)+$/);
+      await page.screenshot({ path: 'tests/.artifacts/verify/screens/prerequisites-fn012.png' });
+    } finally {
+      await vCopy.stop();
+    }
+  });
+
   test('REQ-FN-013 a newer nightly is offered with a download link for this machine', async ({ page }) => {
     const vStub = await startReleaseStub();
+    let vCopy: SecondCopy | undefined;
     try {
       // An older release: no offer. Doubles as the check that the app reads the stub.
       vStub.setRelease('v0.0.1-nightly');
       await openPrerequisites(page);
       await expect(page.getByTestId('chatur-version')).toBeVisible();
-      test.skip(vStub.hits() === 0,
-        `The app was not started with Chatur__Releases__ApiBaseAddress=http://localhost:${RELEASE_STUB_PORT}/, so the stub feed was never asked`);
+      // An app under test that was not started with the stub as its release feed never asks it: then a second copy of
+      // the same build is started that way, and the rest is read on it.
+      await page.waitForTimeout(1500);
+      if (vStub.hits() === 0) {
+        vCopy = await startSecondCopy({ Chatur__Releases__ApiBaseAddress: `http://localhost:${RELEASE_STUB_PORT}/` });
+        await openPrerequisitesOn(page, vCopy.url);
+      }
+      await expect.poll(() => vStub.hits(), { message: 'the app asked the stub feed' }).toBeGreaterThan(0);
       await expect(page.getByTestId('newer-build')).toHaveCount(0);
       await expect(page.getByTestId('download-build')).toHaveCount(0);
 
@@ -241,8 +346,13 @@ test.describe('Prerequisites', () => {
       const vOnMac = process.platform === 'darwin'; // the app under test runs on this machine
       await expect(page.getByTestId('download-build'))
         .toHaveAttribute('href', `http://localhost:${RELEASE_STUB_PORT}/download/${vOnMac ? 'Chatur-mac-arm64.zip' : 'Chatur-win-x64.zip'}`);
+      await page.getByTestId('download-build').scrollIntoViewIfNeeded(); // the window scrolls inside itself
       await page.screenshot({ path: 'tests/.artifacts/verify/screens/prerequisites-fn013.png' });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByTestId('download-build').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: 'tests/.artifacts/verify/screens/prerequisites-fn013-390.png' });
     } finally {
+      await vCopy?.stop();
       await vStub.close();
     }
   });

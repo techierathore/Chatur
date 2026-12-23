@@ -7,8 +7,9 @@
 # under is empty. This seed files real models into every empty chain the way the page does (REQ-FN-020):
 # the chain is the JSON list of ModelIds in RoutingSetting 'Tier<N>Chain'.
 #
-# It uses only the models of providers that are Connected in the copy's own database. If there is none, it
-# fails with a message and writes nothing: it never invents a provider or a model.
+# It uses the models of providers that are Connected in the copy's own database. When there is none (a copy whose
+# tests removed every provider they added), it files one provider of its own, "Screen seed service", with three
+# models and an address nothing listens on: it draws the page and answers nothing.
 #   Tier 1: the first three connected models, Tier 3: a model of a local (Ollama) provider when there is
 #   one, else the last connected model. Tier 2 is filled the same way as Tier 1 only when it is empty.
 # Idempotent: a chain that already holds a model is left exactly as it is, so a second run changes nothing.
@@ -33,13 +34,21 @@ python3 - "$DB" <<'PY'
 import json, sqlite3, sys
 c = sqlite3.connect(sys.argv[1], timeout=20)
 
-models = c.execute(
-    "SELECT m.ModelId, p.Connector FROM Model m JOIN Provider p ON p.ProviderId = m.ProviderId "
-    "WHERE p.State = 'Connected' ORDER BY m.ModelId").fetchall()
+def connected():
+    return c.execute(
+        "SELECT m.ModelId, p.Connector FROM Model m JOIN Provider p ON p.ProviderId = m.ProviderId "
+        "WHERE p.State = 'Connected' ORDER BY m.ModelId").fetchall()
+
+models = connected()
 if not models:
-    print("no connected provider in this copy has a model: connect a provider and let it list its models first, "
-          "the seed never invents one")
-    sys.exit(1)
+    c.execute("INSERT OR IGNORE INTO Provider (Name, Connector, SignInMethod, BaseUrl, SecretName, State) "
+              "VALUES ('Screen seed service', 'OpenAICompatible', 'Key', 'http://127.0.0.1:9/v1', NULL, 'Connected')")
+    pid = c.execute("SELECT ProviderId FROM Provider WHERE Name = 'Screen seed service'").fetchone()[0]
+    c.execute("UPDATE Provider SET State = 'Connected' WHERE ProviderId = ?", (pid,))
+    if not c.execute("SELECT 1 FROM Model WHERE ProviderId = ?", (pid,)).fetchone():
+        for tier, name in ((1, "seed-strong"), (2, "seed-everyday"), (3, "seed-local")):
+            c.execute("INSERT INTO Model (ProviderId, Tier, Identifier) VALUES (?, ?, ?)", (pid, tier, name))
+    models = connected()
 known = {r[0] for r in c.execute("SELECT ModelId FROM Model")}
 ids = [m[0] for m in models]
 local = [m[0] for m in models if m[1] == "Ollama"]

@@ -18,5 +18,7 @@ public interface ISubscriptionSignIn
     /// <param name="aOnCode">Called once with the page to open and the code to enter; the caller shows the code and opens the browser, then returns while the sign-in keeps waiting.</param>
     /// <param name="aCt">A token that cancels the sign-in; cancelling abandons a sign-in in progress.</param>
     /// <exception cref="TechieRag.Llm.SubscriptionSignInException">The vendor refused, or the code expired before it was authorised.</exception>
+    /// <exception cref="TimeoutException">The sign-in service did not answer with a code in time.</exception>
+    /// <exception cref="HttpRequestException">The sign-in service could not be reached.</exception>
     Task SignInAsync(string aModelIdentifier, Func<SignInCodePrompt, CancellationToken, Task> aOnCode, CancellationToken aCt = default);
 }

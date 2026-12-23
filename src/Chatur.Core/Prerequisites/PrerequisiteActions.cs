@@ -68,11 +68,25 @@ public sealed class PrerequisiteActions : IPrerequisiteActions
                 vTool.ToolName,
                 vTool.NeededVersion,
                 vFoundVersion,
-                vFoundVersion is null ? ToolCheckState.Unknown : ToolCheckState.Ready,
+                StateOf(vTool, vResult, vFoundVersion),
                 vFoundVersion is null ? (vFixCommand ? vTool.MacFixCommand : vTool.WindowsFixCommand) : null));
         }
 
         return vChecks;
+    }
+
+    /// <summary>
+    /// What a probe that started says about its tool. No version and a failing exit (Xcode's stand-in on a Mac with no
+    /// Xcode), or a workload list without the workload, means the tool is not there; a clean run Chatur cannot read is unknown.
+    /// </summary>
+    private static ToolCheckState StateOf(ToolProbeDefinition aTool, ExternalCommandResult aResult, string? aFoundVersion)
+    {
+        if (aFoundVersion is not null)
+        {
+            return ToolCheckState.Ready;
+        }
+
+        return aResult.ExitCode != 0 || aTool == ToolProbeCatalog.MauiWorkload ? ToolCheckState.Missing : ToolCheckState.Unknown;
     }
 
     /// <summary>

@@ -1,7 +1,11 @@
 using Chatur.Core;
 using Chatur.Core.Actions;
+using Chatur.Core.Files;
+using ChaturUI.Services;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using TrBlazeUI.Components.CodeEditor;
+using TrBlazeUI.Components.Toast;
 
 namespace ChaturUI.Shell;
 
@@ -11,10 +15,12 @@ namespace ChaturUI.Shell;
 /// (REQ-UI-041).
 /// </summary>
 /// <remarks>Owning cluster: H (REQ-UI-040, REQ-UI-041); G (REQ-FN-044).</remarks>
-public partial class EditorArea : IDisposable
+public partial class EditorArea : IAsyncDisposable
 {
     private string? objPendingCloseId;
     private bool objPendingCloseView;
+    private DotNetObjectReference<EditorArea>? objSelfRef;
+    private IJSObjectReference? objSaveKeys;
 
     [Inject]
     private WorkbenchState Workbench { get; set; } = default!;
@@ -25,10 +31,48 @@ public partial class EditorArea : IDisposable
     [Inject]
     private IFileActions Files { get; set; } = default!;
 
+    [Inject]
+    private EditorInterop Editor { get; set; } = default!;
+
+    [Inject]
+    private ToastService Toast { get; set; } = default!;
+
+    [Inject]
+    private IJSRuntime Js { get; set; } = default!;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
         Workbench.Changed += OnWorkbenchChanged;
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool aFirstRender)
+    {
+        if (!aFirstRender)
+        {
+            return;
+        }
+
+        objSelfRef = DotNetObjectReference.Create(this);
+        try
+        {
+            objSaveKeys = await Editor.ListenForSaveAsync(objSelfRef);
+        }
+        catch (Exception aException) when (aException is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+            // The page has gone, or cannot run script yet: the Save button and File ▸ Save still save.
+        }
+    }
+
+    /// <summary>Ctrl+S, or ⌘S, saves the open file as the Save button does (REQ-FN-044).</summary>
+    [JSInvokable]
+    public async Task OnSaveShortcut()
+    {
+        if (Workbench.ActiveFile is { IsDirty: true } vFile && !Workbench.HasPendingChange(vFile.RelativePath))
+        {
+            await InvokeAsync(SaveActiveAsync);
+        }
     }
 
     private IReadOnlyList<EditorTabItem> TabItems =>
@@ -67,11 +111,12 @@ public partial class EditorArea : IDisposable
         }
     }
 
-    private void OnContentChanged(string aValue)
+    private void OnContentChanged(string aId, string? aValue)
     {
-        if (Workbench.ActiveFile is { } vFile)
+        if (Workbench.OpenFiles.FirstOrDefault(f => f.Id == aId) is { } vFile)
         {
-            Workbench.UpdateContent(vFile.Id, aValue);
+            // The editor hands back bare line feeds; the file keeps its own line endings (REQ-FN-044).
+            Workbench.UpdateContent(aId, LineEndings.Keep(vFile.OriginalContent, aValue ?? string.Empty));
         }
     }
 
@@ -85,7 +130,17 @@ public partial class EditorArea : IDisposable
             return;
         }
 
-        await Files.SaveAsync(vProject.ProjectId, vFile.RelativePath, vFile.CurrentContent);
+        try
+        {
+            await Files.SaveAsync(vProject.ProjectId, vFile.RelativePath, vFile.CurrentContent);
+        }
+        catch (Exception aException) when (aException is IOException or UnauthorizedAccessException)
+        {
+            // The tab stays marked unsaved, so nothing typed is lost.
+            Toast.Error(aException.Message, "Could not save the file");
+            return;
+        }
+
         Workbench.MarkSaved(vFile.Id);
     }
 
@@ -179,5 +234,19 @@ public partial class EditorArea : IDisposable
     private void OnWorkbenchChanged() => InvokeAsync(StateHasChanged);
 
     /// <inheritdoc />
-    public void Dispose() => Workbench.Changed -= OnWorkbenchChanged;
+    public async ValueTask DisposeAsync()
+    {
+        Workbench.Changed -= OnWorkbenchChanged;
+        if (objSaveKeys is { } vKeys)
+        {
+            objSaveKeys = null;
+            await JsCleanUp.RunAsync(Js, async () =>
+            {
+                await vKeys.InvokeVoidAsync("dispose");
+                await vKeys.DisposeAsync();
+            });
+        }
+
+        objSelfRef?.Dispose();
+    }
 }

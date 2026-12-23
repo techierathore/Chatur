@@ -9,8 +9,7 @@
 @* UI Design "Screen: Repository" — mockups/repository.html. Cluster M wires ISourceControlActions
    into `changes-panel`/`diff-panel`/`checkin-panel`/the push-pull row (REQ-UI-042 through
    REQ-UI-044); cluster N wires the `branch-row`'s real branch list and switch (REQ-FN-047). The
-   run's own automatic check-in (REQ-FN-048) has no control on this screen — it runs by itself when
-   an agent run finishes. *@
+   run's own check-in (REQ-FN-048) has no control on this screen, and nothing starts one yet. *@
 <div class="flex flex-col gap-4">
 @if (objProject is not null && objIsRepository == false)
 {

@@ -7,6 +7,9 @@ envelope they read ({ success, data, message }), so the web harness can be signe
 test-user passwords. It accepts ANY password for ANY email (the password arrives RSA-OAEP encrypted and is never
 decrypted or stored) and keeps nothing between runs. It never talks to the real App Manager.
 
+What it was sent (method, path, headers, raw body) is held in memory only, never written to disk, and read back
+with GET /_received, so a test can look at the outgoing request itself (REQ-FN-001, REQ-FN-002).
+
 Usage: python3 appmanager-standin.py <port> <public-key.pem> <request-log-file>
 The public key is made by the walk's runner with `openssl genpkey` under tests/.artifacts/mac-walk/standin/.
 Feedback and roles never reach here: the harness uses its own doubles for those (appsettings.json).
@@ -14,12 +17,14 @@ Feedback and roles never reach here: the harness uses its own doubles for those 
 import hashlib
 import json
 import sys
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1])
 PUBLIC_KEY = open(sys.argv[2], encoding="utf-8").read()
 LOG_PATH = sys.argv[3]
+RECEIVED: deque = deque(maxlen=500)
 
 
 def _iso(aDelta: timedelta) -> str:
@@ -45,12 +50,28 @@ class Handler(BaseHTTPRequestHandler):
         with open(LOG_PATH, "a", encoding="utf-8") as vLog:
             vLog.write(f"{datetime.now().isoformat(timespec='seconds')} {self.command} {self.path} {aArgs[1] if len(aArgs) > 1 else ''}\n")
 
-    def _body(self) -> dict:
-        vLength = int(self.headers.get("Content-Length") or 0)
-        if vLength == 0:
-            return {}
+    def _raw_body(self) -> bytes:
+        # .NET's PostAsJsonAsync sends the body chunked, with no Content-Length.
+        if "chunked" not in (self.headers.get("Transfer-Encoding") or "").lower():
+            return self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        vBody = bytearray()
+        while True:
+            vSize = int(self.rfile.readline().split(b";", 1)[0].strip() or b"0", 16)
+            if vSize == 0:
+                while self.rfile.readline().strip():  # trailers, up to the blank line
+                    pass
+                return bytes(vBody)
+            vBody += self.rfile.read(vSize)
+            self.rfile.readline()
+
+    def _receive(self) -> dict:
+        """Reads the request's body, remembers the request, and returns the body as JSON ({} when there is none)."""
+        vText = self._raw_body().decode("utf-8", "replace")
+        if self._path() not in ("healthz", "_received"):
+            RECEIVED.append({"method": self.command, "path": self.path,
+                             "headers": [[vName, vValue] for vName, vValue in self.headers.items()], "body": vText})
         try:
-            return json.loads(self.rfile.read(vLength).decode("utf-8"))
+            return json.loads(vText) if vText else {}
         except ValueError:
             return {}
 
@@ -67,6 +88,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         vPath = self._path()
+        self._receive()
+        if vPath == "_received":
+            return self._send(list(RECEIVED))
         if vPath == "authsvc/public-key":
             return self._send({"publicKey": PUBLIC_KEY})
         if vPath == "licensesvc":
@@ -97,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         vPath = self._path()
-        vBody = self._body()
+        vBody = self._receive()
         if vPath == "authsvc/device-login":
             return self._send(_user(str(vBody.get("email") or "mac-walk@example.invalid")))
         if vPath == "authsvc/device-register":
@@ -111,6 +135,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(None, False, "The stand-in has no such endpoint.", 404)
 
     def do_DELETE(self):
+        self._receive()
         if self._path().startswith("authsvc/devices/"):
             return self._send({})
         return self._send(None, False, "The stand-in has no such endpoint.", 404)

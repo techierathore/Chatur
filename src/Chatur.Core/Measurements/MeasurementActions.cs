@@ -23,6 +23,9 @@ public sealed class MeasurementActions : IMeasurementActions
     /// <summary>The Estimator's own stream (REQ-FN-114): listed for its records, never written through <see cref="AppendAsync"/>.</summary>
     private const string EstimatesStream = "estimates.jsonl";
 
+    /// <summary><see cref="MeasurementStream.RecordCount"/> of a stream whose file is there and could not be read.</summary>
+    public const int Unreadable = -1;
+
     /// <summary>One append lock per stream file, so two sessions writing the same project's stream at
     /// once cannot interleave their lines (Architecture §5 "Measurements" — appended, never edited).</summary>
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> AppendLocks = new();
@@ -63,8 +66,10 @@ public sealed class MeasurementActions : IMeasurementActions
                 var vFilePath = Path.Combine(MetricsFolderOf(vProjectPath), vStreamName);
                 if (File.Exists(vFilePath))
                 {
-                    var vLines = await File.ReadAllLinesAsync(vFilePath, aCt).ConfigureAwait(false);
-                    foreach (var vLine in vLines)
+                    var vLines = await TryReadLinesAsync(vFilePath, aCt).ConfigureAwait(false);
+                    // A file that is there and cannot be read is said to be so, never shown as holding nothing.
+                    vRecordCount = vLines is null ? Unreadable : 0;
+                    foreach (var vLine in vLines ?? [])
                     {
                         if (string.IsNullOrWhiteSpace(vLine))
                         {
@@ -121,12 +126,26 @@ public sealed class MeasurementActions : IMeasurementActions
         string? vNewest = null;
         if (File.Exists(vRunsPath))
         {
-            var vLines = await File.ReadAllLinesAsync(vRunsPath, aCt).ConfigureAwait(false);
+            var vLines = await TryReadLinesAsync(vRunsPath, aCt).ConfigureAwait(false) ?? [];
             var vLast = vLines.LastOrDefault(aLine => !string.IsNullOrWhiteSpace(aLine));
             vNewest = vLast is null ? null : Indent(vLast);
         }
 
         return new MeasurementFolder(vFolder, vNewest);
+    }
+
+    /// <summary>A stream file's lines, or <see langword="null"/> when it cannot be read: the page still opens (REQ-UI-035).</summary>
+    private async Task<string[]?> TryReadLinesAsync(string aFilePath, CancellationToken aCt)
+    {
+        try
+        {
+            return await File.ReadAllLinesAsync(aFilePath, aCt).ConfigureAwait(false);
+        }
+        catch (Exception aEx) when (aEx is IOException or UnauthorizedAccessException)
+        {
+            objLogger.LogError(aEx, "Measurement file {File} could not be read.", aFilePath);
+            return null;
+        }
     }
 
     private static string Indent(string aJsonLine)
@@ -170,7 +189,7 @@ public sealed class MeasurementActions : IMeasurementActions
             // A record is dated with TechieFlow's "ts"; Chatur's records before 25 Nov 2026 used "at", and still read.
             if ((vDoc.RootElement.TryGetProperty("ts", out var vAt) || vDoc.RootElement.TryGetProperty("at", out vAt))
                 && vAt.ValueKind == JsonValueKind.String
-                && DateTime.TryParse(vAt.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var vParsed))
+                && DateTime.TryParse(vAt.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var vParsed))
             {
                 return vParsed;
             }

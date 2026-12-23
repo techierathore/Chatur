@@ -9,6 +9,28 @@ namespace Chatur.Tests.Corrections;
 /// <summary>Tests for cluster K's and cluster L's methods on <see cref="CorrectionActions"/> against a real, migrated, temporary database.</summary>
 public sealed class CorrectionActionsTests : MigratedDatabaseFixture
 {
+    /// <summary>
+    /// When an undone correction is kept, then its new wording is in force again, and undoing it twice changes
+    /// nothing the second time (REQ-FN-037, REQ-FN-038).
+    /// </summary>
+    [Fact]
+    public async Task KeepAsyncAfterUndoBringsTheWordingBack()
+    {
+        var vActions = new CorrectionActions(CreateFactory());
+        var vOriginal = ReadRoleWording("analyst");
+        const string vNewWording = "A wording Chatur corrected on its own, at least forty characters long.";
+        var vCorrection = await vActions.CorrectWordingAsync("role", "analyst", vNewWording, "Self-correction.");
+
+        await vActions.UndoAsync(vCorrection.CorrectionId);
+        await vActions.UndoAsync(vCorrection.CorrectionId);
+        Assert.Equal(vOriginal, ReadRoleWording("analyst"));
+
+        await vActions.KeepAsync(vCorrection.CorrectionId);
+
+        Assert.Equal("Kept", ReadStatus(vCorrection.CorrectionId));
+        Assert.Equal(vNewWording, ReadRoleWording("analyst"));
+    }
+
     /// <summary>Every correction is listed, newest first, with when it was made (REQ-UI-034).</summary>
     [Fact]
     public async Task ListAsyncReturnsEveryCorrectionNewestFirst()

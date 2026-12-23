@@ -72,6 +72,22 @@ public sealed class AgentCommandTests : IDisposable
         Assert.Null(AgentCommandCatalogue.Find("analyst", "build-phase"));
     }
 
+    /// <summary>When the owner adds a command to one of the four agents on Settings, then typing it starts it.</summary>
+    [Fact(DisplayName = "REQ-UI-027 a command the owner added to a built-in agent is found when typed and listed by *help")]
+    public async Task OwnerAddedCommandIsFound()
+    {
+        using (var vConnection = objConnections.OpenConnection())
+        {
+            vConnection.Execute("INSERT INTO RoleCommand (RoleId, Command, Description) SELECT RoleId, '*owner-added', 'What the owner added.' FROM Role WHERE Code = 'analyst';");
+        }
+
+        var vHelp = await RunAsync("analyst", "*help");
+        var vTyped = await RunAsync("analyst", "*owner-added");
+
+        Assert.Contains("owner-added", vHelp!.Reply!, StringComparison.Ordinal);
+        Assert.DoesNotContain("has no *", vTyped?.Reply ?? string.Empty, StringComparison.Ordinal);
+    }
+
     /// <summary>*help lists every command of the agent, numbered, with no model.</summary>
     [Fact(DisplayName = "REQ-FN-311 *help lists every command of the analyst, numbered, with no model")]
     public async Task HelpListsEveryCommand()

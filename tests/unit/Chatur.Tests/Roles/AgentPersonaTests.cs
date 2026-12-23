@@ -129,6 +129,26 @@ public sealed class AgentPersonaTests : MigratedDatabaseFixture
         Assert.Contains("*split-brd", vPrompt);
     }
 
+    /// <summary>When the owner saves a role's wording, a command and a rule, then the next system prompt carries all three.</summary>
+    [Fact(DisplayName = "REQ-UI-027 the next session's prompt carries the saved text")]
+    public async Task PromptCarriesTheSavedWordingCommandAndRule()
+    {
+        var vProjectId = CreateProject("plain", NewProjectFolder());
+        var vRoles = new Chatur.Core.Roles.RoleActions(CreateFactory());
+        var vDetail = await vRoles.RoleAsync(RoleIdFor("analyst"));
+        const string vWording = "Saved wording that the next session must be told about, in full.";
+        await vRoles.SaveAsync(RoleIdFor("analyst"), vWording, [.. vDetail.Commands, "*owner-added"], [.. vDetail.Rules, "Owner's own rule."]);
+
+        var vPrompt = await new AgentPersonaActions(CreateFactory()).SystemPromptAsync(vProjectId, RoleIdFor("analyst"));
+
+        Assert.Contains(vWording, vPrompt);
+        Assert.Contains("- *owner-added", vPrompt);
+        Assert.Contains("- Owner's own rule.", vPrompt);
+        Assert.Matches(@"- Owner's own rule\. \(rule \d+\)", vPrompt!);
+        Assert.Contains("Process steps whose wording you can correct with correct-wording: ", vPrompt);
+        Assert.Contains("build-phase/", vPrompt);
+    }
+
     /// <summary>When there is no such role, then there is no greeting and no prompt.</summary>
     [Fact]
     public async Task AnUnknownRoleHasNoGreeting()

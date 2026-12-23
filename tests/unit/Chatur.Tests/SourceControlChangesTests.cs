@@ -159,6 +159,76 @@ public sealed class SourceControlChangesTests : IDisposable
             () => objActions.CheckInAsync(objProjectId, new[] { "kept.txt" }, "   "));
     }
 
+    /// <summary>When a new folder holds files, then each file is listed, not the folder (REQ-UI-042).</summary>
+    [Fact]
+    public async Task ChangesListsEachFileOfANewFolder()
+    {
+        Write("sub/one.txt", "one\n");
+        Write("sub/two.txt", "two\n");
+
+        var vChanges = await objActions.ChangesAsync(objProjectId);
+
+        Assert.Equal(new[] { "sub/one.txt", "sub/two.txt" }, vChanges.Select(aChange => aChange.Path).Order());
+    }
+
+    /// <summary>When the project is a folder inside a larger repository, then its changes are compared and checked in (REQ-UI-042, REQ-UI-043).</summary>
+    [Fact]
+    public async Task ProjectInASubfolderComparesAndChecksIn()
+    {
+        Write("app/code.txt", "old\n");
+        await objActions.CheckInAsync(objProjectId, new[] { "app/code.txt" }, "app");
+        Write("app/code.txt", "new\n");
+        PointProjectAt(Path.Combine(objRepositoryPath, "app"));
+
+        var vDiff = await objActions.DiffAsync(objProjectId, "app/code.txt");
+        await objActions.CheckInAsync(objProjectId, new[] { "app/code.txt" }, "from the subfolder");
+
+        Assert.Contains("-old", vDiff);
+        Assert.Contains("+new", vDiff);
+        Assert.Empty(await objActions.ChangesAsync(objProjectId));
+    }
+
+    /// <summary>When a removal is already staged, then its old text is shown and it can be checked in (REQ-UI-042, REQ-UI-043).</summary>
+    [Fact]
+    public async Task StagedRemovalShowsItsOldTextAndChecksIn()
+    {
+        File.Delete(Path.Combine(objRepositoryPath, "kept.txt"));
+        await StageAsync("kept.txt");
+
+        var vDiff = await objActions.DiffAsync(objProjectId, "kept.txt");
+        await objActions.CheckInAsync(objProjectId, new[] { "kept.txt" }, "removed");
+
+        Assert.Contains("-line one", vDiff);
+        Assert.Empty(await objActions.ChangesAsync(objProjectId));
+    }
+
+    /// <summary>When a file not chosen is already staged, then only the chosen file is checked in (REQ-UI-043).</summary>
+    [Fact]
+    public async Task CheckInLeavesAStagedFileThatWasNotChosen()
+    {
+        Write("staged.txt", "staged\n");
+        await StageAsync("staged.txt");
+        Write("chosen.txt", "chosen\n");
+
+        await objActions.CheckInAsync(objProjectId, new[] { "chosen.txt" }, "chosen only");
+
+        Assert.Equal("staged.txt", Assert.Single(await objActions.ChangesAsync(objProjectId)).Path);
+    }
+
+    /// <summary>When a renamed file is chosen, then both halves of the rename are compared and checked in (REQ-UI-042, REQ-UI-043).</summary>
+    [Fact]
+    public async Task CheckInCommitsBothHalvesOfARename()
+    {
+        File.Move(Path.Combine(objRepositoryPath, "kept.txt"), Path.Combine(objRepositoryPath, "guide.txt"));
+        await StageAsync("kept.txt", "guide.txt");
+
+        var vDiff = await objActions.DiffAsync(objProjectId, "guide.txt");
+        await objActions.CheckInAsync(objProjectId, new[] { "guide.txt" }, "renamed");
+
+        Assert.Contains("rename from kept.txt", vDiff);
+        Assert.Empty(await objActions.ChangesAsync(objProjectId));
+    }
+
     /// <summary>When the branch has no upstream yet, then the status names the branch and has nothing to be ahead or behind of (REQ-UI-044).</summary>
     [Fact]
     public async Task StatusReportsTheBranchWithNoUpstream()
@@ -214,6 +284,39 @@ public sealed class SourceControlChangesTests : IDisposable
 
         CleanUpDirectory(vRemotePath);
         CleanUpDirectory(vOtherClonePath);
+    }
+
+    private void Write(string aRelativePath, string aText)
+    {
+        var vPath = Path.Combine(objRepositoryPath, aRelativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(vPath)!);
+        File.WriteAllText(vPath, aText);
+    }
+
+    /// <summary>
+    /// Leaves the change to these files staged and not checked in. Chatur's own check-in stages it; the throwaway
+    /// repository's branch file is then put back to the check-in it named before.
+    /// </summary>
+    private async Task StageAsync(params string[] aPaths)
+    {
+        var vBranchFile = Path.Combine(objRepositoryPath, ".git", "refs", "heads", "main");
+        var vBefore = await File.ReadAllTextAsync(vBranchFile);
+        await objActions.CheckInAsync(objProjectId, aPaths, "staged by the test");
+        Assert.NotEqual(vBefore, await File.ReadAllTextAsync(vBranchFile));
+        await File.WriteAllTextAsync(vBranchFile, vBefore);
+        Assert.NotEmpty(await objActions.ChangesAsync(objProjectId));
+    }
+
+    private void PointProjectAt(string aPath)
+    {
+        using var vConnection = new TestDbConnectionFactory($"Data Source={objDatabasePath}").OpenConnection();
+        using var vUpdate = vConnection.CreateCommand();
+        vUpdate.CommandText = "UPDATE Project SET Path = $path;";
+        var vParameter = vUpdate.CreateParameter();
+        vParameter.ParameterName = "$path";
+        vParameter.Value = aPath;
+        vUpdate.Parameters.Add(vParameter);
+        vUpdate.ExecuteNonQuery();
     }
 
     private static string RunGit(string aWorkingDirectory, params string[] aArguments)

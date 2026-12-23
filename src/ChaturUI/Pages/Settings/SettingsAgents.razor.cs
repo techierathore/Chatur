@@ -113,8 +113,18 @@ public partial class SettingsAgents
             var vCommands = SplitLines(objCommandsDraft);
             var vRules = SplitLines(objRulesDraft);
 
-            objDetail = await RoleActions.SaveAsync(vRoleId, objWordingDraft, vCommands, vRules);
-            if (int.TryParse(objTierDraft, out var vTier) && vTier != objDetail.Summary.Tier)
+            var vTierChanged = int.TryParse(objTierDraft, out var vTier) && vTier != objDetail.Summary.Tier;
+            var vTextChanged = !string.Equals(objWordingDraft.ReplaceLineEndings(), objDetail.Wording.ReplaceLineEndings(), StringComparison.Ordinal)
+                || !vCommands.SequenceEqual(objDetail.Commands, StringComparer.Ordinal)
+                || !vRules.SequenceEqual(objDetail.Rules, StringComparer.Ordinal);
+
+            // Each version says what it changed: a save that only moves the tier adds the tier's version alone.
+            if (vTextChanged || !vTierChanged)
+            {
+                objDetail = await RoleActions.SaveAsync(vRoleId, objWordingDraft, vCommands, vRules);
+            }
+
+            if (vTierChanged)
             {
                 objDetail = await RoleActions.SetTierAsync(vRoleId, vTier);
             }

@@ -138,9 +138,21 @@ public sealed class RoleActions : IRoleActions
         public long Allowed { get; set; }
     }
 
-    /// <summary>One <c>Rule</c> row for <see cref="ExportAsync"/>, read with its native SQLite column width.</summary>
+    /// <summary>One <c>RoleCommand</c> row, with the right the command needs.</summary>
+    private sealed class CommandRow
+    {
+        public string Command { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public string? RequiredAction { get; set; }
+    }
+
+    /// <summary>One <c>Rule</c> row, read with its native SQLite column width.</summary>
     private sealed class RuleRow
     {
+        public long RuleId { get; set; }
+
         public string Scope { get; set; } = string.Empty;
 
         public string Text { get; set; } = string.Empty;
@@ -159,14 +171,28 @@ public sealed class RoleActions : IRoleActions
         }
 
         using var vConnection = objConnections.OpenConnection();
-        var vAffected = await vConnection.ExecuteAsync(
-            new CommandDefinition(
-                "UPDATE Role SET Tier = @aTier WHERE RoleId = @aRoleId",
-                new { aTier, aRoleId },
-                cancellationToken: aCt)).ConfigureAwait(false);
-        if (vAffected == 0)
+        var vCurrent = await vConnection.QuerySingleOrDefaultAsync<RoleRow>(
+            new CommandDefinition("SELECT Wording, Version, Tier FROM Role WHERE RoleId = @aRoleId", new { aRoleId }, cancellationToken: aCt))
+            .ConfigureAwait(false);
+        if (vCurrent is null)
         {
             throw new KeyNotFoundException($"No role with id {aRoleId}.");
+        }
+
+        // A moved tier is a change of its own, so it gets its own dated version (REQ-UI-029).
+        if (vCurrent.Tier != aTier)
+        {
+            var vNewVersion = (int)vCurrent.Version + 1;
+            var vNowUtc = DateTime.UtcNow.ToString("O");
+            var vWhatChanged = $"Changed the tier from {vCurrent.Tier} to {aTier}.";
+            await vConnection.ExecuteAsync(new CommandDefinition(
+                """
+                UPDATE Role SET Tier = @aTier, Version = @vNewVersion, ValidFromUtc = @vNowUtc WHERE RoleId = @aRoleId;
+                INSERT INTO RoleVersionHistory (RoleId, Version, Wording, ValidFromUtc, WhatChanged)
+                VALUES (@aRoleId, @vNewVersion, @Wording, @vNowUtc, @vWhatChanged);
+                """,
+                new { aTier, aRoleId, vNewVersion, vNowUtc, vCurrent.Wording, vWhatChanged },
+                cancellationToken: aCt)).ConfigureAwait(false);
         }
 
         return await RoleAsync(aRoleId, aCt).ConfigureAwait(false);
@@ -253,11 +279,43 @@ public sealed class RoleActions : IRoleActions
             throw new KeyNotFoundException($"No role with id {aRoleId}.");
         }
 
-        var vCurrentVersion = await vConnection.QuerySingleAsync<int>(
-            new CommandDefinition("SELECT Version FROM Role WHERE RoleId = @RoleId", new { RoleId = aRoleId }, cancellationToken: aCt))
+        var vCurrent = await vConnection.QuerySingleAsync<RoleRow>(
+            new CommandDefinition("SELECT Wording, Version FROM Role WHERE RoleId = @RoleId", new { RoleId = aRoleId }, cancellationToken: aCt))
             .ConfigureAwait(false);
-        var vNewVersion = vCurrentVersion + 1;
+        var vNewVersion = (int)vCurrent.Version + 1;
         var vNowUtc = DateTime.UtcNow.ToString("O");
+
+        // A command kept by this save keeps its description and the right it needs (REQ-UI-029).
+        var vStored = (await vConnection.QueryAsync<CommandRow>(new CommandDefinition(
+            "SELECT Command, Description, RequiredAction FROM RoleCommand WHERE RoleId = @aRoleId ORDER BY RoleCommandId",
+            new { aRoleId }, cancellationToken: aCt)).ConfigureAwait(false)).ToList();
+        var vStoredByName = vStored.GroupBy(c => c.Command, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+
+        // The box lists the rules every agent shares beside the role's own. They stay shared and are never
+        // copied into the role, so a save cannot double them (REQ-UI-027).
+        var vRuleRows = (await vConnection.QueryAsync<RuleRow>(new CommandDefinition(
+            "SELECT Scope, Text, Version FROM Rule WHERE Scope IN ('global', @vCode) ORDER BY RuleId", new { vCode }, cancellationToken: aCt))
+            .ConfigureAwait(false)).ToList();
+        var vShared = vRuleRows.Where(r => r.Scope == "global").Select(r => r.Text).ToHashSet(StringComparer.Ordinal);
+        var vOwnBefore = vRuleRows.Where(r => r.Scope != "global" && !vShared.Contains(r.Text)).GroupBy(r => r.Text, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Version, StringComparer.Ordinal);
+        var vOwnRules = aRules.Where(aRule => !vShared.Contains(aRule)).Distinct(StringComparer.Ordinal).ToList();
+
+        var vChanged = new List<string>();
+        if (!string.Equals(vCurrent.Wording.ReplaceLineEndings(), aWording.ReplaceLineEndings(), StringComparison.Ordinal))
+        {
+            vChanged.Add("wording");
+        }
+
+        if (!vStored.Select(c => c.Command).SequenceEqual(aCommands, StringComparer.Ordinal))
+        {
+            vChanged.Add("commands");
+        }
+
+        if (!vOwnRules.ToHashSet(StringComparer.Ordinal).SetEquals(vOwnBefore.Keys))
+        {
+            vChanged.Add("rules");
+        }
 
         await vConnection.ExecuteAsync(new CommandDefinition(
             "UPDATE Role SET Wording = @aWording, Version = @vNewVersion, ValidFromUtc = @vNowUtc WHERE RoleId = @aRoleId",
@@ -269,27 +327,39 @@ public sealed class RoleActions : IRoleActions
         if (aCommands.Count > 0)
         {
             await vConnection.ExecuteAsync(new CommandDefinition(
-                "INSERT INTO RoleCommand (RoleId, Command, Description) VALUES (@aRoleId, @Command, '')",
-                aCommands.Select(aCommand => new { aRoleId, Command = aCommand }),
+                "INSERT INTO RoleCommand (RoleId, Command, Description, RequiredAction) VALUES (@aRoleId, @Command, @Description, @RequiredAction)",
+                aCommands.Select(aCommand => new
+                {
+                    aRoleId,
+                    Command = aCommand,
+                    Description = vStoredByName.GetValueOrDefault(aCommand)?.Description ?? string.Empty,
+                    RequiredAction = vStoredByName.GetValueOrDefault(aCommand)?.RequiredAction
+                }),
                 cancellationToken: aCt)).ConfigureAwait(false);
         }
 
         await vConnection.ExecuteAsync(new CommandDefinition(
             "DELETE FROM Rule WHERE Scope = @vCode", new { vCode }, cancellationToken: aCt)).ConfigureAwait(false);
-        if (aRules.Count > 0)
+        if (vOwnRules.Count > 0)
         {
             await vConnection.ExecuteAsync(new CommandDefinition(
-                "INSERT INTO Rule (Scope, Text, Version) VALUES (@vCode, @Text, 1)",
-                aRules.Select(aRule => new { vCode, Text = aRule }),
+                "INSERT INTO Rule (Scope, Text, Version) VALUES (@vCode, @Text, @Version)",
+                vOwnRules.Select(aRule => new { vCode, Text = aRule, Version = vOwnBefore.GetValueOrDefault(aRule, 1) }),
                 cancellationToken: aCt)).ConfigureAwait(false);
         }
 
+        var vWhatChanged = vChanged.Count switch
+        {
+            0 => "Saved with nothing changed.",
+            1 => $"Changed the {vChanged[0]}.",
+            _ => $"Changed the {string.Join(", ", vChanged.Take(vChanged.Count - 1))} and {vChanged[^1]}."
+        };
         await vConnection.ExecuteAsync(new CommandDefinition(
             """
             INSERT INTO RoleVersionHistory (RoleId, Version, Wording, ValidFromUtc, WhatChanged)
-            VALUES (@aRoleId, @vNewVersion, @aWording, @vNowUtc, 'Wording, commands and rules saved.')
+            VALUES (@aRoleId, @vNewVersion, @aWording, @vNowUtc, @vWhatChanged)
             """,
-            new { aRoleId, vNewVersion, aWording, vNowUtc },
+            new { aRoleId, vNewVersion, aWording, vNowUtc, vWhatChanged },
             cancellationToken: aCt)).ConfigureAwait(false);
 
         return await RoleAsync(aRoleId, aCt).ConfigureAwait(false);
@@ -315,11 +385,13 @@ public sealed class RoleActions : IRoleActions
                 .Select(r => new RoleExportRight(r.Action, r.Allowed != 0))
                 .ToList();
 
-            var vCommands = (await vConnection.QueryAsync<RoleExportCommand>(
+            var vCommands = (await vConnection.QueryAsync<CommandRow>(
                 new CommandDefinition(
-                    "SELECT Command, Description FROM RoleCommand WHERE RoleId = @RoleId ORDER BY RoleCommandId",
+                    "SELECT Command, Description, RequiredAction FROM RoleCommand WHERE RoleId = @RoleId ORDER BY RoleCommandId",
                     new { RoleId = vRole.RoleId },
-                    cancellationToken: aCt)).ConfigureAwait(false)).ToList();
+                    cancellationToken: aCt)).ConfigureAwait(false))
+                .Select(c => new RoleExportCommand(c.Command, c.Description, c.RequiredAction))
+                .ToList();
 
             vRoles.Add(new RoleExportRole(vRole.Code, vRole.Name, vRole.Wording, (int)vRole.Version, vRole.ValidFromUtc, (int)vRole.Tier, vRights, vCommands));
         }
@@ -338,8 +410,17 @@ public sealed class RoleActions : IRoleActions
     /// <exception cref="FormatException"><paramref name="aJson"/> is not a Chatur roles export.</exception>
     public async Task ImportAsync(string aJson, CancellationToken aCt = default)
     {
-        var vFile = JsonSerializer.Deserialize<RoleExportFile>(aJson, JsonOptions);
-        if (vFile is null || vFile.Schema != "chatur-roles-export")
+        RoleExportFile? vFile;
+        try
+        {
+            vFile = JsonSerializer.Deserialize<RoleExportFile>(aJson, JsonOptions);
+        }
+        catch (JsonException vException)
+        {
+            throw new FormatException("This file is not a Chatur roles export.", vException);
+        }
+
+        if (vFile is null || vFile.Schema != "chatur-roles-export" || vFile.Roles is null || vFile.Rules is null)
         {
             throw new FormatException("This file is not a Chatur roles export.");
         }
@@ -396,8 +477,8 @@ public sealed class RoleActions : IRoleActions
             if (vRole.Commands.Count > 0)
             {
                 await vConnection.ExecuteAsync(new CommandDefinition(
-                    "INSERT INTO RoleCommand (RoleId, Command, Description) VALUES (@vRoleId, @Command, @Description)",
-                    vRole.Commands.Select(aCommand => new { vRoleId, aCommand.Command, aCommand.Description }),
+                    "INSERT INTO RoleCommand (RoleId, Command, Description, RequiredAction) VALUES (@vRoleId, @Command, @Description, @RequiredAction)",
+                    vRole.Commands.Select(aCommand => new { vRoleId, aCommand.Command, aCommand.Description, aCommand.RequiredAction }),
                     cancellationToken: aCt)).ConfigureAwait(false);
             }
 
@@ -410,21 +491,50 @@ public sealed class RoleActions : IRoleActions
                 cancellationToken: aCt)).ConfigureAwait(false);
         }
 
-        foreach (var vRule in vFile.Rules)
+        await ImportRulesAsync(vConnection, vFile, aCt).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Leaves the shared rules, and the rules of every role in the file, exactly as the file has them
+    /// (REQ-FN-029). A rule of a role the file does not name is left alone.
+    /// </summary>
+    private static async Task ImportRulesAsync(System.Data.IDbConnection aConnection, RoleExportFile aFile, CancellationToken aCt)
+    {
+        var vShared = aFile.Rules.Where(r => r.Scope == "global").Select(r => r.Text).ToHashSet(StringComparer.Ordinal);
+        var vWanted = aFile.Rules
+            .Where(r => r.Scope == "global" || !vShared.Contains(r.Text))
+            .GroupBy(r => (r.Scope, r.Text))
+            .ToDictionary(g => g.Key, g => g.First().Version);
+        var vScopes = aFile.Roles.Select(r => r.Code).Append("global").ToHashSet(StringComparer.Ordinal);
+        var vLocal = (await aConnection.QueryAsync<RuleRow>(
+            new CommandDefinition("SELECT RuleId, Scope, Text, Version FROM Rule ORDER BY RuleId", cancellationToken: aCt)).ConfigureAwait(false)).ToList();
+
+        var vKept = new HashSet<(string, string)>();
+        foreach (var vRule in vLocal.Where(r => vScopes.Contains(r.Scope)))
         {
-            var vAlreadyThere = await vConnection.QuerySingleOrDefaultAsync<int?>(
-                new CommandDefinition(
-                    "SELECT RuleId FROM Rule WHERE Scope = @Scope AND Text = @Text",
-                    new { vRule.Scope, vRule.Text },
-                    cancellationToken: aCt)).ConfigureAwait(false);
-            if (vAlreadyThere is not null)
+            if (vWanted.TryGetValue((vRule.Scope, vRule.Text), out var vVersion) && vKept.Add((vRule.Scope, vRule.Text)))
+            {
+                await aConnection.ExecuteAsync(new CommandDefinition(
+                    "UPDATE Rule SET Version = @vVersion WHERE RuleId = @RuleId", new { vVersion, vRule.RuleId }, cancellationToken: aCt)).ConfigureAwait(false);
+            }
+            else
+            {
+                await aConnection.ExecuteAsync(new CommandDefinition(
+                    "DELETE FROM Rule WHERE RuleId = @RuleId", new { vRule.RuleId }, cancellationToken: aCt)).ConfigureAwait(false);
+            }
+        }
+
+        foreach (var ((vScope, vText), vVersion) in vWanted.Where(w => !vKept.Contains(w.Key)))
+        {
+            // A rule whose scope the file's roles do not cover may already be here.
+            if (vLocal.Any(r => !vScopes.Contains(r.Scope) && r.Scope == vScope && r.Text == vText))
             {
                 continue;
             }
 
-            await vConnection.ExecuteAsync(new CommandDefinition(
-                "INSERT INTO Rule (Scope, Text, Version) VALUES (@Scope, @Text, @Version)",
-                new { vRule.Scope, vRule.Text, vRule.Version },
+            await aConnection.ExecuteAsync(new CommandDefinition(
+                "INSERT INTO Rule (Scope, Text, Version) VALUES (@vScope, @vText, @vVersion)",
+                new { vScope, vText, vVersion },
                 cancellationToken: aCt)).ConfigureAwait(false);
         }
     }

@@ -16,8 +16,7 @@ public sealed class TechieRagConnectionProbe : ILlmConnectionProbe
     {
         ["Anthropic"] = "claude-sonnet-5-5",
         ["OpenAI"] = "gpt-5",
-        ["Google"] = "gemini-2.5-flash",
-        ["Ollama"] = "llama3.2"
+        ["Google"] = "gemini-2.5-flash"
     };
 
     private readonly ILogger<TechieRagConnectionProbe> objLogger;
@@ -35,6 +34,13 @@ public sealed class TechieRagConnectionProbe : ILlmConnectionProbe
         if (aConnector == "OpenAICompatible")
         {
             return await ProbeCompatibleAsync(aBaseUrl, aSecret, aCt).ConfigureAwait(false);
+        }
+
+        // A local server is asked which models it serves (its OpenAI-shaped list at /v1), never sent a
+        // prompt for a model name Chatur assumes: a server without that model would read as not answering.
+        if (aConnector == "Ollama")
+        {
+            return await ProbeCompatibleAsync(OllamaModelListAddress(aBaseUrl), null, aCt).ConfigureAwait(false);
         }
 
         if (!DefaultModelByConnector.TryGetValue(aConnector, out var vModel))
@@ -56,9 +62,6 @@ public sealed class TechieRagConnectionProbe : ILlmConnectionProbe
                 case "Google":
                     vBuilder.UseGeminiLlm(aSecret ?? string.Empty, vModel);
                     break;
-                case "Ollama":
-                    vBuilder.UseOllamaLlm(aBaseUrl, vModel);
-                    break;
             }
 
             var vRag = vBuilder.Build();
@@ -76,6 +79,12 @@ public sealed class TechieRagConnectionProbe : ILlmConnectionProbe
             objLogger.LogWarning(aEx, "Provider probe failed for connector {Connector}.", aConnector);
             return new ProviderTestResult(false, aEx.Message, Array.Empty<string>());
         }
+    }
+
+    private static string OllamaModelListAddress(string aBaseUrl)
+    {
+        var vAddress = aBaseUrl.TrimEnd('/');
+        return vAddress.EndsWith("/v1", StringComparison.OrdinalIgnoreCase) ? vAddress : $"{vAddress}/v1";
     }
 
     /// <summary>

@@ -83,6 +83,33 @@ public sealed class AccountActionsTests : IDisposable
     }
 
     /// <summary>
+    /// When the installation's first run asks for the device id from several places at once (the sign-in itself and the
+    /// <c>X-Device-Id</c> header of another App Manager call), then every one of them gets the same id and one row is kept.
+    /// </summary>
+    [Fact(DisplayName = "REQ-FN-002 callers that ask at once on first run all get the same device id")]
+    public async Task GetOrCreateAsyncGivesOneIdToCallersAtOnce()
+    {
+        var vDb = new SqliteConnectionFactory(new FixedAppPaths(objDatabasePath));
+        var vClock = new FakeClock();
+        using var vStart = new Barrier(8);
+
+        var vCallers = Enumerable.Range(0, 8).Select(_ => Task.Factory.StartNew(
+            () =>
+            {
+                vStart.SignalAndWait();
+                return InstallationId.GetOrCreateAsync(vDb, vClock).GetAwaiter().GetResult();
+            },
+            TaskCreationOptions.LongRunning));
+        var vIds = await Task.WhenAll(vCallers);
+
+        Assert.Single(vIds.Distinct());
+        using var vConnection = vDb.OpenInstallConnection();
+        using var vCommand = vConnection.CreateCommand();
+        vCommand.CommandText = "SELECT COUNT(*) FROM Installation";
+        Assert.Equal(1L, vCommand.ExecuteScalar());
+    }
+
+    /// <summary>
     /// When the owner leaves "remember this device" on and signs in, then the session is written to
     /// the secret store so it can survive a restart.
     /// </summary>

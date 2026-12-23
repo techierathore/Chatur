@@ -73,7 +73,14 @@ public sealed class ProjectCommandRunner : IProjectCommandRunner
             UseShellExecute = false,
             CreateNoWindow = true,
         };
-        vInfo.Environment["PATH"] = HomebrewPath.Augment(Environment.GetEnvironmentVariable("PATH"), Chatur.Core.Platform.HostPlatform.IsMac);
+        var vPath = HomebrewPath.Augment(Environment.GetEnvironmentVariable("PATH"), Chatur.Core.Platform.HostPlatform.IsMac);
+        vInfo.Environment["PATH"] = vPath;
+        if (Chatur.Core.Platform.HostPlatform.IsMac)
+        {
+            // .NET looks a bare name up on the app's own PATH, which Finder keeps short (REQ-FN-012).
+            vInfo.FileName = HomebrewPath.Find(vInfo.FileName, vPath, File.Exists) ?? vInfo.FileName;
+        }
+
         // A run started from inside another test run must not inherit its test host's connection.
         foreach (var vKey in vInfo.Environment.Keys.Where(aKey => aKey.StartsWith("VSTEST_", StringComparison.OrdinalIgnoreCase) || aKey.StartsWith("TESTINGPLATFORM_", StringComparison.OrdinalIgnoreCase)).ToList())
         {

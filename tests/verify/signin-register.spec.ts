@@ -1,7 +1,10 @@
 // Acceptance tests: Sign in and Register (REQ-UI-001..004, REQ-FN-001..005). Black-box, web harness.
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { constants, privateDecrypt, randomBytes } from 'crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { credentials } from './support/auth';
 import { testUser } from './support/settings';
+import { Received, StandInApp, startStandInApp } from './support/standin-app';
 
 // The harness keeps the signed-in session in one server-side store; run with --workers=1 for stable results.
 //
@@ -94,18 +97,96 @@ async function fillRegister(aPage: Page, aEmail: string, aPassword: string, aCon
   await aPage.getByTestId('input-confirm').fill(aConfirm);
 }
 
+// REQ-FN-001 and REQ-FN-002 are about what Chatur SENDS, which no browser sees: these two run their own copy of
+// the published app against a local App Manager stand-in (support/standin-app.ts) and read what it received.
+// The account is made up and exists nowhere.
+const STANDIN_EMAIL = 'standin-signin@example.invalid';
+
+/** Signs in on the copy through the real Sign in screen with the made-up account. */
+async function signInToStandIn(aPage: Page, aPassword: string): Promise<void> {
+  await openInteractive(aPage, '/sign-in');
+  await aPage.getByTestId('input-email').fill(STANDIN_EMAIL);
+  await aPage.getByTestId('input-password').fill(aPassword);
+  await aPage.getByTestId('signin-submit').click();
+  await expect(aPage).not.toHaveURL(/\/sign-in/, { timeout: 30_000 });
+}
+
+/** A new browser on the copy, signed in; hands the page over. */
+async function signedInContext(aBrowser: Browser, aApp: StandInApp, aPassword: string): Promise<{ context: BrowserContext; page: Page }> {
+  const vContext = await aBrowser.newContext({ baseURL: aApp.url });
+  const vPage = await vContext.newPage();
+  await signInToStandIn(vPage, aPassword);
+  return { context: vContext, page: vPage };
+}
+
+const calls = (aReceived: Received[], aPath: string) => aReceived.filter((r) => r.path.toLowerCase() === `/${aPath}`);
+
+/** Every string value anywhere in a JSON body, so an escaped character cannot hide a value. */
+function strings(aValue: unknown): string[] {
+  if (typeof aValue === 'string') return [aValue];
+  if (aValue && typeof aValue === 'object') return Object.entries(aValue).flatMap(([k, v]) => [k, ...strings(v)]);
+  return [];
+}
+
+/** The device id Settings ▸ Account shows for this installation. */
+async function shownDeviceId(aPage: Page): Promise<string> {
+  await openInteractive(aPage, '/settings/account');
+  await expect(aPage.getByTestId('device-id')).toHaveText(/^[0-9a-f]{32}$/, { timeout: 20_000 });
+  return (await aPage.getByTestId('device-id').innerText()).trim();
+}
+
+/** The device ids the installation's own database holds. */
+function storedDeviceIds(aDbFile: string): string[] {
+  const vDb = new DatabaseSync(aDbFile, { readOnly: true });
+  try {
+    return (vDb.prepare('SELECT DeviceId FROM Installation').all() as { DeviceId: string }[]).map((r) => r.DeviceId);
+  } finally {
+    vDb.close();
+  }
+}
+
 test('REQ-UI-001 sign in opens Projects', async ({ page }) => {
   await signIn(page, 'Yolo');
   await expectProjects(page);
 });
 
-test('REQ-FN-001 password is sent encrypted and never in plain text', async () => {
-  test.skip(
-    true,
-    'Sign-in runs server-side in Blazor Server: the browser only sends the typed keystrokes to the server over the ' +
-      'websocket, and the encryption happens on the server before it calls App Manager. The request the acceptance ' +
-      'describes is never visible from the browser, so it cannot be observed black-box.',
-  );
+test('REQ-FN-001 password is sent encrypted and never in plain text', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const vPassword = `Made-Up-Pw-${randomBytes(8).toString('hex')}!`;
+  const vApp = await startStandInApp();
+  try {
+    const { context } = await signedInContext(browser, vApp, vPassword);
+    await context.close();
+    const vReceived = await vApp.received();
+
+    const vLogins = calls(vReceived, 'authsvc/device-login');
+    expect(vLogins).toHaveLength(1);
+    const vBody = JSON.parse(vLogins[0].body) as Record<string, unknown>;
+    expect(vBody.email).toBe(STANDIN_EMAIL); // the body really was captured
+    expect(vBody).not.toHaveProperty('password');
+    // The password field opens, with the stand-in's private key, to exactly what was typed.
+    const vOpened = privateDecrypt(
+      { key: vApp.privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' },
+      Buffer.from(vBody.encryptedPassword as string, 'base64'),
+    ).toString('utf8');
+    expect(vOpened).toBe(vPassword);
+
+    // And the typed password is nowhere in anything that was sent: path, headers or body.
+    const vForms = [vPassword, encodeURIComponent(vPassword), Buffer.from(vPassword).toString('base64')];
+    for (const vRequest of vReceived) {
+      const vParts = [
+        vRequest.path,
+        decodeURIComponent(vRequest.path),
+        ...vRequest.headers.flat(),
+        vRequest.body,
+        ...(vRequest.body ? strings(JSON.parse(vRequest.body)) : []),
+      ];
+      const vLeaks = vParts.filter((p) => vForms.some((f) => p.includes(f))).length;
+      expect(vLeaks, `${vRequest.method} ${vRequest.path} carries the plain password`).toBe(0);
+    }
+  } finally {
+    await vApp.stop();
+  }
 });
 
 test('REQ-UI-002 wrong password shows the server message and stays on Sign in', async ({ page }) => {
@@ -122,18 +203,41 @@ test('REQ-UI-002 wrong password shows the server message and stays on Sign in', 
   await page.screenshot({ path: 'tests/.artifacts/verify/signin-register-ui002.png' });
 });
 
-test('REQ-FN-002 device identifier is sent and stays the same', async () => {
-  test.skip(
-    true,
-    'The device identifier is generated and sent by the server (harness database to App Manager); the browser and ' +
-      'the harness expose neither the value nor the outgoing request, so it cannot be observed black-box.',
-  );
+test('REQ-FN-002 device identifier is sent and stays the same', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const vPassword = `Made-Up-Pw-${randomBytes(8).toString('hex')}!`;
+  const vApp = await startStandInApp(); // an empty data folder: this is the installation's first run
+  try {
+    // First run: sign in; the id sent is the one the installation generated and keeps.
+    const vFirst = await signedInContext(browser, vApp, vPassword);
+    const vDeviceId = await shownDeviceId(vFirst.page);
+    expect(storedDeviceIds(vApp.installDb)).toEqual([vDeviceId]);
+    // Signing out and in again.
+    await signOut(vFirst.page);
+    await signInToStandIn(vFirst.page, vPassword);
+    await vFirst.context.close();
+
+    // Closing Chatur and opening it again on the same data.
+    await vApp.restart();
+    const vSecond = await signedInContext(browser, vApp, vPassword);
+    expect(await shownDeviceId(vSecond.page)).toBe(vDeviceId);
+    await vSecond.context.close();
+    expect(storedDeviceIds(vApp.installDb)).toEqual([vDeviceId]);
+
+    const vReceived = await vApp.received();
+    const vSent = calls(vReceived, 'authsvc/device-login').map((r) => JSON.parse(r.body).deviceInfo.deviceId as string);
+    expect(vSent).toEqual([vDeviceId, vDeviceId, vDeviceId]);
+    // Every call to App Manager names the installation the same way.
+    const vHeaders = vReceived.map((r) => r.headers.find(([n]) => n.toLowerCase() === 'x-device-id')?.[1]);
+    expect(vHeaders.filter((h) => h !== vDeviceId)).toEqual([]);
+  } finally {
+    await vApp.stop();
+  }
 });
 
 test('REQ-FN-002 Settings ▸ Account names this installation by a device id that is the same after signing out and in again', async ({ browser }) => {
-  // What a browser can observe of "the same device identifier every time": the id Chatur shows for this machine in
-  // Settings ▸ Account is one 32-character value, and signing out and in again does not change it. The outgoing
-  // request itself stays a hand step (see the skipped test above).
+  // The same id as the screen shows it, on the verify's own copy: one 32-character value that signing out and in
+  // again does not change. What is sent is read from the stand-in by the test above.
   const vContext = await browser.newContext();
   const vPage = await vContext.newPage();
   await signIn(vPage, 'Yolo');

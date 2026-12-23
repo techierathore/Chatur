@@ -147,8 +147,7 @@ public partial class FilesPanel : IDisposable
     {
         await InvokeAsync(async () =>
         {
-            objLoadedForProjectId = null;
-            await EnsureTreeLoadedAsync();
+            await ReloadTreeAsync();
             StateHasChanged();
         });
     }
@@ -158,8 +157,7 @@ public partial class FilesPanel : IDisposable
     {
         await InvokeAsync(async () =>
         {
-            objLoadedForProjectId = null;
-            await EnsureTreeLoadedAsync();
+            await ReloadTreeAsync();
             StateHasChanged();
         });
     }
@@ -176,13 +174,74 @@ public partial class FilesPanel : IDisposable
         objIsRefreshing = true;
         try
         {
-            objLoadedForProjectId = null;
-            await EnsureTreeLoadedAsync();
+            await ReloadTreeAsync();
         }
         finally
         {
             objIsRefreshing = false;
         }
+    }
+
+    /// <summary>
+    /// Reads the same project's tree again, with every folder already opened (REQ-UI-039). The rows on screen are
+    /// replaced only once all of it is read: emptying them first closed the folders open below the top, and a row that
+    /// stayed open is not opened a second time, so it showed nothing inside.
+    /// </summary>
+    private async Task ReloadTreeAsync()
+    {
+        if (AppStateService.SelectedProject?.ProjectId is not { } vProjectId || vProjectId != objLoadedForProjectId)
+        {
+            await EnsureTreeLoadedAsync();
+            return;
+        }
+
+        try
+        {
+            var vTree = await Files.TreeAsync(vProjectId);
+            var vChildren = vTree.Where(n => n.IsSolution).ToDictionary(n => n.RelativePath, n => n.Children, StringComparer.Ordinal);
+            var vNodes = vTree.Concat(vChildren.Values.SelectMany(c => c)).ToDictionary(n => n.RelativePath, StringComparer.Ordinal);
+            foreach (var vPath in objChildren.Keys.OrderBy(p => p.Length).ToList())
+            {
+                if (vChildren.ContainsKey(vPath) || !vNodes.TryGetValue(vPath, out var vFolder) || !vFolder.IsFolder)
+                {
+                    continue;
+                }
+
+                var vRead = await Files.ChildrenAsync(vProjectId, vPath);
+                vChildren[vPath] = vRead;
+                foreach (var vNode in vRead)
+                {
+                    vNodes[vNode.RelativePath] = vNode;
+                }
+            }
+
+            // Another project was picked while the disk was being read: its own load is what shows.
+            if (vProjectId != objLoadedForProjectId)
+            {
+                return;
+            }
+
+            objTree = vTree;
+            objChildren.Clear();
+            objNodes.Clear();
+            foreach (var (vPath, vRead) in vChildren)
+            {
+                objChildren[vPath] = vRead;
+            }
+
+            Remember(vNodes.Values);
+            objTreeProblem = null;
+        }
+        catch (Exception aException)
+        {
+            // BRD-217: whatever the disk says, the panel says it and the app goes on.
+            objTree = [];
+            objChildren.Clear();
+            objNodes.Clear();
+            objTreeProblem = aException.Message;
+        }
+
+        await ReadBranchAsync(vProjectId);
     }
 
     private async Task EnsureTreeLoadedAsync()
@@ -224,23 +283,28 @@ public partial class FilesPanel : IDisposable
             objTreeProblem = aException.Message;
         }
 
-        // The files panel names the project's own branch (REQ-FN-007); a project with no repository
-        // under it shows nothing rather than a wrong guess.
         if (vProjectId is { } vBranchProjectId)
         {
-            try
+            await ReadBranchAsync(vBranchProjectId);
+        }
+    }
+
+    // The files panel names the project's own branch (REQ-FN-007); a project with no repository
+    // under it shows nothing rather than a wrong guess.
+    private async Task ReadBranchAsync(int aProjectId)
+    {
+        try
+        {
+            var vStatus = await SourceControl.StatusAsync(aProjectId);
+            objBranch = string.IsNullOrEmpty(vStatus.Branch) ? null : vStatus.Branch;
+            if (objBranch is not null)
             {
-                var vStatus = await SourceControl.StatusAsync(vBranchProjectId);
-                objBranch = string.IsNullOrEmpty(vStatus.Branch) ? null : vStatus.Branch;
-                if (objBranch is not null)
-                {
-                    StartBranchListRefresh();
-                }
+                StartBranchListRefresh();
             }
-            catch (Exception)
-            {
-                objBranch = null;
-            }
+        }
+        catch (Exception)
+        {
+            objBranch = null;
         }
     }
 

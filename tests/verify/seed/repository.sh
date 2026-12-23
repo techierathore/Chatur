@@ -5,8 +5,9 @@
 # The mockup draws check-ins that only process branches hold ("a process wrote it") and rows under
 # "Branches a process made". This seed makes that state real: two run/ branches (run/BRD-96-101 and
 # run/BRD-88-95), one commit each, of the repository the running app has open, carrying requirement ids
-# in their messages (REQ-FN-048). It writes the commits with git's own plumbing, so the open branch,
-# its working tree and its pending changes are left exactly as they were.
+# in their messages (REQ-FN-048). It writes the commits with plumbing commands, so the open branch and its
+# pending changes are left as they were. It also puts five new files in that repository, so the Changes panel
+# has rows to show.
 #
 # The history list (HEAD plus every run/ branch, newest first) is made to read, from the top, the way the
 # mockup's rows do: hand, hand, process, hand, process, hand (the mockup's rows 3 and 5 are "a process wrote it").
@@ -50,7 +51,9 @@ import sqlite3, sys
 sys.path.insert(0, sys.argv[3])
 import _seedlib
 c = sqlite3.connect(sys.argv[1])
-_seedlib.ensure_artifact_selection(c, sys.argv[2])  # a menu walk may have left one of the All projects seed's folders open
+# Always the seeds' own project, and the only recent one: the menu walk clicks File > Recent projects, and a fixture without a
+# repository of its own (DefaultApp) would then show the repository around it, which is Chatur's own (23 Dec 2026).
+_seedlib.open_project(c, sys.argv[2])
 row = c.execute("SELECT p.Path FROM Setting s JOIN Project p ON p.ProjectId = CAST(s.Value AS INTEGER) WHERE s.Key = 'SelectedProjectId'").fetchone()
 print(row[0] if row else "")
 PY
@@ -124,6 +127,12 @@ elif [[ "$(git -C "$REPO" symbolic-ref -q HEAD || echo HEAD)" == refs/heads/run/
 fi
 
 BRANCH_REF="$(git -C "$REPO" symbolic-ref -q HEAD || echo HEAD)" # the branch HEAD points at (or HEAD itself when detached)
+
+# The mockup's Changes panel draws five changed files. Plain files are enough to give each of its rows something to show.
+mkdir -p "$REPO/src/TfLens" "$REPO/tests"
+for vFile in src/TfLens/Query.cs src/TfLens/Coverage.razor src/TfLens/Paging.cs src/TfLens/OldPager.cs tests/QueryPagingTests.cs; do
+  [[ -f "$REPO/$vFile" ]] || printf 'seeded for the Repository mockup\n' > "$REPO/$vFile"
+done
 
 BASE="$(git -C "$REPO" rev-parse HEAD)"
 while [[ "$(git -C "$REPO" log -1 --format=%s "$BASE")" == "$MARKER"* ]] && git -C "$REPO" rev-parse -q --verify "$BASE^" >/dev/null; do

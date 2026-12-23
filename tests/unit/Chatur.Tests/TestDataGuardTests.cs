@@ -37,7 +37,42 @@ public sealed class TestDataGuardTests : IDisposable
     [Fact(DisplayName = "REQ-NFR-010 an ordinary start uses the owner application-data folder")]
     public void OrdinaryStartUsesOwnerFolder()
     {
-        Assert.Equal(objOwner, TestDataGuard.ResolveDataFolder(objOwner, Env(), objBin, "desktop"));
+        Assert.Equal(objOwner, TestDataGuard.ResolveDataFolder(objOwner, Env(), OwnersOwnBuild, "desktop"));
+    }
+
+    /// <summary>
+    /// When a copy of the app built under tests/.artifacts is started with nothing that marks a test, as on 23 Dec 2026,
+    /// then it is refused with a message that names the setting, and no folder is made.
+    /// </summary>
+    [Fact(DisplayName = "REQ-NFR-010 a test copy started without its test data folder refuses to start")]
+    public void TestCopyWithoutFolderRefuses()
+    {
+        var vApp = Path.Combine(objRoot, "repo", "tests", ".artifacts", "build", "bin", "Chatur", "debug", "Chatur.app", "Contents", "MonoBundle");
+
+        var vError = Assert.Throws<InvalidOperationException>(() => TestDataGuard.RefuseUnnamedTestStart(Env(), vApp));
+        Assert.Throws<InvalidOperationException>(() => TestDataGuard.ResolveDataFolder(objOwner, Env(), vApp, "desktop"));
+
+        Assert.Contains("CHATUR_TEST_DATA is not set", vError.Message);
+        Assert.Empty(Directory.GetFileSystemEntries(objOwner));
+        Assert.False(Directory.Exists(Path.Combine(objRoot, "repo", "tests")));
+    }
+
+    /// <summary>When the same test copy is given its test data folder, then it starts on that folder.</summary>
+    [Fact(DisplayName = "REQ-NFR-010 a test copy started with its test data folder uses it")]
+    public void TestCopyWithFolderStarts()
+    {
+        var vApp = Path.Combine(objRoot, "repo", "tests", ".artifacts", "build", "bin", "Chatur", "debug");
+        var vData = Path.Combine(objRoot, "repo", "tests", ".artifacts", "app-data", "mac");
+
+        Assert.Equal(vData, TestDataGuard.ResolveDataFolder(objOwner, Env(("CHATUR_TEST_DATA", vData)), vApp, "desktop"));
+    }
+
+    /// <summary>When the installed app or the owner's own build is started, then it is not taken for a test copy.</summary>
+    [Fact(DisplayName = "REQ-NFR-010 an installed app and the owner's own build are not test copies")]
+    public void OwnersCopiesAreNotTestBuilds()
+    {
+        Assert.False(TestDataGuard.IsTestBuild(OwnersOwnBuild));
+        Assert.False(TestDataGuard.IsTestBuild(Path.Combine(OutsideAnyRepository, "Chatur.app", "Contents", "MonoBundle")));
     }
 
     /// <summary>When a test run is pointed at the owner's application-data database, then it refuses to start.</summary>
@@ -96,6 +131,9 @@ public sealed class TestDataGuardTests : IDisposable
 
     private static Func<string, string?> Env(params (string Name, string Value)[] aVariables) =>
         aName => aVariables.FirstOrDefault(v => v.Name == aName).Value;
+
+    /// <summary>The build folder of the owner's own copy, not under tests/.artifacts as this test's scratch space is; never made.</summary>
+    private static string OwnersOwnBuild => Path.Combine(OutsideAnyRepository, "src", "Chatur", "bin", "Debug");
 
     /// <summary>
     /// An app folder with no solution above it. The test's scratch space is inside Chatur's repository (owner, 21 Nov

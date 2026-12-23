@@ -342,8 +342,10 @@ public sealed class AgentActions : IAgentActions
             ? await objAutoRouter.DecideAsync(aMessage, aSessionId, vRoleId, vCt).ConfigureAwait(false)
             : null;
         var vRoutingReason = vDecision?.Reason;
-        var vModel = vDecision?.Model ?? await ResolveModelAsync(aModelId, vRoleId, vCt).ConfigureAwait(false);
-        if (vModel is null)
+        // REQ-FN-018 to REQ-FN-021: the tier in force names the models and their order; a limited or unavailable
+        // model, before it has shown any text, steps aside for the next one.
+        var vChain = await BuildFallbackChainAsync(aSessionId, vRoleId, vDecision?.Model?.ModelId ?? aModelId, vCt).ConfigureAwait(false);
+        if (vChain.Count == 0)
         {
             const string vText = "No model provider is configured yet. Add one under Settings ▸ Providers.";
             await AppendEventAsync(aSessionId, vSeq, "assistant", vText, null, null, vCt, vRoleId).ConfigureAwait(false);
@@ -351,11 +353,6 @@ public sealed class AgentActions : IAgentActions
             yield break;
         }
 
-        // REQ-FN-021 "a limited model steps aside": walk the chosen model's own tier chain
-        // (REQ-FN-020, cluster K's Routing screen), in order, rather than calling only the one model
-        // ResolveModelAsync picked — a rate limit, a 5xx, or a plain connection failure from that
-        // model, before it has shown any text, steps aside for the next one in the chain.
-        var vChain = await BuildFallbackChainAsync(vModel, vRoleId, vCt).ConfigureAwait(false);
         var vChainIndex = 0;
 
         // SessionId: one stable id per Chatur session, sent in the service's session header when it
@@ -519,15 +516,27 @@ public sealed class AgentActions : IAgentActions
                     aSessionId,
                     vSeq++,
                     "tool",
-                    $"{vSteppingAsideModel.ProviderName} was limited or unavailable ({vFailure.Message}); trying {vChain[vChainIndex].ProviderName} instead.",
+                    $"{vSteppingAsideModel.ModelIdentifier} from {vSteppingAsideModel.ProviderName} was limited or unavailable ({vFailure.Message}); trying {vChain[vChainIndex].ModelIdentifier} from {vChain[vChainIndex].ProviderName} instead.",
                     null,
                     null,
                     vCt).ConfigureAwait(false);
             }
 
+            // A call that was stopped, or cut off after it had begun to answer, used tokens nobody reported (REQ-FN-042).
+            if (vStopped || (vFailed && vIterationText.Length > 0))
+            {
+                await MarkUsageUnmeasuredAsync(aSessionId, CancellationToken.None).ConfigureAwait(false);
+            }
+
             if (vFailed || vStopped)
             {
                 break;
+            }
+
+            // TechieRag estimates when the service sends no usage; an estimate is never written as a measurement (REQ-FN-042).
+            if (vUsage is null or { IsEstimated: true })
+            {
+                await MarkUsageUnmeasuredAsync(aSessionId, vCt).ConfigureAwait(false);
             }
 
             if (vUsage is not null)
@@ -925,62 +934,26 @@ public sealed class AgentActions : IAgentActions
     private sealed record PastMessageRow(string Kind, string Payload);
 
     /// <summary>
-    /// Resolves the model a turn uses (REQ-FN-025, REQ-FN-026): the model explicitly chosen on
-    /// Workbench when there is one, otherwise the first connected model on the acting role's own
-    /// tier, and — with only one provider configured — any connected model at all, rather than
-    /// refusing to answer just because REQ-FN-020/021's fuller fallback chain (cluster K's Routing
-    /// screen) does not exist yet.
+    /// The models one turn tries, in order (REQ-FN-018 to REQ-FN-021, <see cref="Routing.TurnRoutes"/>): the tier set
+    /// for the turn's kind of work, else the acting agent's tier, and that tier's chain in the order Settings ▸ Routing
+    /// stored it. A model picked in the composer or by Automatic routing is tried first.
     /// </summary>
-    private async Task<ConnectedModel?> ResolveModelAsync(int? aModelId, int aRoleId, CancellationToken aCt)
+    private async Task<List<ConnectedModel>> BuildFallbackChainAsync(int aSessionId, int aRoleId, int? aPickedModelId, CancellationToken aCt)
     {
+        var vRoute = await new Routing.TurnRoutes(objDb, objRouting).ForTurnAsync(aSessionId, aRoleId, aPickedModelId, aCt).ConfigureAwait(false);
         using var vConnection = objDb.OpenConnection();
-
-        if (aModelId is not null)
+        var vChain = new List<ConnectedModel>();
+        foreach (var vModelId in vRoute.ModelIds)
         {
-            var vChosen = await vConnection.QuerySingleOrDefaultAsync<ModelRow>(
-                new CommandDefinition(ModelSelectSql + "WHERE m.ModelId = @aModelId;", new { aModelId }, cancellationToken: aCt)).ConfigureAwait(false);
-            if (vChosen is not null)
+            var vRow = await vConnection.QuerySingleOrDefaultAsync<ModelRow>(
+                new CommandDefinition(ModelSelectSql + "WHERE m.ModelId = @vModelId;", new { vModelId }, cancellationToken: aCt)).ConfigureAwait(false);
+            if (vRow is not null)
             {
-                return ToConnectedModel(vChosen);
+                vChain.Add(ToConnectedModel(vRow));
             }
         }
 
-        var vTier = await vConnection.QuerySingleOrDefaultAsync<int?>(
-            new CommandDefinition("SELECT Tier FROM Role WHERE RoleId = @aRoleId;", new { aRoleId }, cancellationToken: aCt))
-            .ConfigureAwait(false) ?? 2;
-
-        var vTierModel = await vConnection.QuerySingleOrDefaultAsync<ModelRow>(
-            new CommandDefinition(
-                ModelSelectSql + "WHERE m.Tier = @vTier AND p.State = 'Connected' ORDER BY m.ModelId LIMIT 1;",
-                new { vTier },
-                cancellationToken: aCt)).ConfigureAwait(false);
-        if (vTierModel is not null)
-        {
-            return ToConnectedModel(vTierModel);
-        }
-
-        var vAnyModel = await vConnection.QuerySingleOrDefaultAsync<ModelRow>(
-            new CommandDefinition(ModelSelectSql + "WHERE p.State = 'Connected' ORDER BY m.ModelId LIMIT 1;", cancellationToken: aCt))
-            .ConfigureAwait(false);
-
-        return vAnyModel is null ? null : ToConnectedModel(vAnyModel);
-    }
-
-    /// <summary>
-    /// Resolves one specific, still-connected model by id — the chain-walking counterpart of
-    /// <see cref="ResolveModelAsync"/>'s explicit-id branch, but never falling back to a tier or "any
-    /// model" pick, since a fallback chain (REQ-FN-020) names exact models and a candidate that is no
-    /// longer connected is simply skipped (REQ-FN-021), not silently swapped for an unrelated one.
-    /// </summary>
-    private async Task<ConnectedModel?> ResolveModelByIdAsync(int aModelId, CancellationToken aCt)
-    {
-        using var vConnection = objDb.OpenConnection();
-        var vRow = await vConnection.QuerySingleOrDefaultAsync<ModelRow>(
-            new CommandDefinition(
-                ModelSelectSql + "WHERE m.ModelId = @aModelId AND p.State = 'Connected';",
-                new { aModelId },
-                cancellationToken: aCt)).ConfigureAwait(false);
-        return vRow is null ? null : ToConnectedModel(vRow);
+        return vChain;
     }
 
     private const string ModelSelectSql =
@@ -993,53 +966,6 @@ public sealed class AgentActions : IAgentActions
         new((int)aRow.ModelId, (int)aRow.ProviderId, aRow.ProviderName, aRow.Connector, aRow.BaseUrl, aRow.SecretName, aRow.Identifier);
 
     private sealed record ModelRow(long ModelId, long ProviderId, string ProviderName, string Connector, string BaseUrl, string? SecretName, string Identifier);
-
-    /// <summary>
-    /// Builds the ordered list of models one turn tries (REQ-FN-021): the model
-    /// <see cref="ResolveModelAsync"/> already picked, first, then the rest of that model's own tier
-    /// chain (REQ-FN-020's <see cref="IRoutingActions.TiersAsync"/>) in the order Settings ▸ Routing
-    /// stored them, skipping any id that no longer names a connected model and never listing the
-    /// starting model twice. A model with no tier, or a tier with no configured chain, yields a
-    /// one-model "chain" — precisely today's behaviour, so a project with no Routing setup at all
-    /// sees no change (Coding Standards §Testability: this is why the existing single-model tests
-    /// still pass unmodified).
-    /// </summary>
-    private async Task<List<ConnectedModel>> BuildFallbackChainAsync(ConnectedModel aStartingModel, int aRoleId, CancellationToken aCt)
-    {
-        var vChain = new List<ConnectedModel> { aStartingModel };
-
-        int? vTier;
-        using (var vConnection = objDb.OpenConnection())
-        {
-            vTier = await vConnection.QuerySingleOrDefaultAsync<int?>(
-                new CommandDefinition("SELECT Tier FROM Model WHERE ModelId = @vModelId;", new { vModelId = aStartingModel.ModelId }, cancellationToken: aCt))
-                .ConfigureAwait(false);
-        }
-
-        if (vTier is null)
-        {
-            return vChain;
-        }
-
-        var vTiers = await objRouting.TiersAsync(aCt).ConfigureAwait(false);
-        var vTierChain = vTiers.FirstOrDefault(t => t.Tier == vTier)?.ModelIdsInOrder ?? Array.Empty<int>();
-
-        foreach (var vModelId in vTierChain)
-        {
-            if (vModelId == aStartingModel.ModelId || vChain.Any(m => m.ModelId == vModelId))
-            {
-                continue;
-            }
-
-            var vCandidate = await ResolveModelByIdAsync(vModelId, aCt).ConfigureAwait(false);
-            if (vCandidate is not null)
-            {
-                vChain.Add(vCandidate);
-            }
-        }
-
-        return vChain;
-    }
 
     /// <summary>The outcome of building a provider for a model and opening its event stream (REQ-FN-021).</summary>
     private sealed record OpenedStream(ILlmProvider? Provider, IAsyncEnumerator<LlmStreamEvent>? Enumerator, Exception? Failure, bool Cancelled);
@@ -1333,6 +1259,13 @@ public sealed class AgentActions : IAgentActions
             cancellationToken: aCt)).ConfigureAwait(false);
     }
 
+    /// <summary>Remembers that the session's token total is not a measured figure any more (REQ-FN-042).</summary>
+    private async Task MarkUsageUnmeasuredAsync(int aSessionId, CancellationToken aCt)
+    {
+        using var vConnection = objDb.OpenConnection();
+        await Measurements.SessionUsageMarks.MarkUnmeasuredAsync(vConnection, aSessionId, aCt).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Appends the session's <c>sessions</c> record to the project's <c>docs/metrics</c> after a turn that reached a model
     /// (REQ-FN-040; owner's test of 25 Nov 2026). The record carries what the session has used in all, as TfLens reads it:
@@ -1346,15 +1279,18 @@ public sealed class AgentActions : IAgentActions
         try
         {
             SessionTotals? vTotals;
+            bool vUnmeasured;
             using (var vConnection = objDb.OpenConnection())
             {
                 vTotals = await vConnection.QuerySingleOrDefaultAsync<SessionTotals>(new CommandDefinition(
                     "SELECT StartedUtc, TokensIn, TokensOut FROM Session WHERE SessionId = @aSessionId",
                     new { aSessionId },
                     cancellationToken: aCt)).ConfigureAwait(false);
+                vUnmeasured = await Measurements.SessionUsageMarks.IsUnmeasuredAsync(vConnection, aSessionId, aCt).ConfigureAwait(false);
             }
 
-            if (vTotals is null)
+            // No call of the session ever reached a model: there is nothing to record, and 0 tokens would be a guess.
+            if (vTotals is null || (!vUnmeasured && vTotals is { TokensIn: 0, TokensOut: 0 }))
             {
                 return;
             }
@@ -1368,8 +1304,8 @@ public sealed class AgentActions : IAgentActions
                 ["session_id"] = $"chatur-{vStarted:yyyyMMddHHmmss}-{aSessionId.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
                 ["model"] = aModel,
                 ["duration_s"] = vSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture),
-                ["input_tokens"] = vTotals.TokensIn?.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                ["output_tokens"] = vTotals.TokensOut?.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                ["input_tokens"] = vUnmeasured ? null : vTotals.TokensIn?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["output_tokens"] = vUnmeasured ? null : vTotals.TokensOut?.ToString(System.Globalization.CultureInfo.InvariantCulture)
             };
             await objMeasurements.AppendAsync(aProjectId, "sessions.jsonl", vFields, aCt).ConfigureAwait(false);
         }
@@ -1476,7 +1412,7 @@ public sealed class AgentActions : IAgentActions
             }
             else
             {
-                await RecordFailedFixAsync(vConnection, aCt).ConfigureAwait(false);
+                await RecordFailedFixAsync(vConnection, aSessionId, aCt).ConfigureAwait(false);
             }
         }
 
@@ -1487,12 +1423,12 @@ public sealed class AgentActions : IAgentActions
     /// <summary>
     /// Counts this failure onto <c>WorkFailureCount</c>'s current streak for <see cref="BuildWorkKind"/>
     /// and, once it reaches <see cref="IRoutingActions.EscalationThresholdAsync"/>'s own threshold,
-    /// actually climbs the work to the next tier through <see cref="IRoutingActions.RecordEscalationAsync"/>
+    /// actually moves the work to the next stronger tier through <see cref="IRoutingActions.RecordEscalationAsync"/>
     /// (REQ-FN-022) — which both records the move and applies it, exactly as that method's own doc
     /// says. The streak resets either way once it is acted on, so a climb is recorded once per streak,
     /// not once per failure past the threshold.
     /// </summary>
-    private async Task RecordFailedFixAsync(IDbConnection aConnection, CancellationToken aCt)
+    private async Task RecordFailedFixAsync(IDbConnection aConnection, int aSessionId, CancellationToken aCt)
     {
         var vFailureCount = await IncrementWorkFailureCountAsync(aConnection, BuildWorkKind, aCt).ConfigureAwait(false);
         var vThreshold = await objRouting.EscalationThresholdAsync(aCt).ConfigureAwait(false);
@@ -1501,9 +1437,12 @@ public sealed class AgentActions : IAgentActions
             return;
         }
 
-        var vWorkTiers = await objRouting.WorkTiersAsync(aCt).ConfigureAwait(false);
-        var vFromTier = vWorkTiers.TryGetValue(BuildWorkKind, out var vCurrentTier) ? vCurrentTier : 2;
-        var vToTier = Math.Min(vFromTier + 1, 3);
+        // Tier 1 is the strongest, so "up a tier" is the next lower number.
+        var vRoleId = await aConnection.ExecuteScalarAsync<int>(
+            new CommandDefinition("SELECT RoleId FROM Session WHERE SessionId = @aSessionId;", new { aSessionId }, cancellationToken: aCt))
+            .ConfigureAwait(false);
+        var vFromTier = await new Routing.TurnRoutes(objDb, objRouting).TierAsync(aSessionId, vRoleId, aCt).ConfigureAwait(false);
+        var vToTier = Routing.TurnRoutes.StrongerTier(vFromTier);
 
         if (vToTier != vFromTier)
         {

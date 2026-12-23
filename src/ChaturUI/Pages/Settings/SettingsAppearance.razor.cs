@@ -9,7 +9,7 @@ namespace ChaturUI.Pages.Settings;
 /// updates <see cref="Chatur.Core.AppState"/> so every open window repaints at once — and adds a
 /// theme from a file (REQ-UI-038).
 /// </summary>
-public partial class SettingsAppearance
+public partial class SettingsAppearance : IDisposable
 {
     /// <summary>
     /// The preview's code sample, as the mockup draws it. Kept here because an entity such as <c>&amp;quot;</c>
@@ -45,7 +45,25 @@ public partial class SettingsAppearance
     };
 
     /// <inheritdoc />
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        State.Changed += OnAppStateChanged;
+        await LoadAsync();
+    }
+
+    /// <summary>
+    /// A choice made anywhere (another window, the title bar) moves this page's tick, swatches, mode and preview
+    /// with it: the layout's own re-render does not reach a page that takes no parameters (REQ-UI-037).
+    /// </summary>
+    private void OnAppStateChanged() => _ = InvokeAsync(async () =>
+    {
+        // The chosen theme may have been added from a file in another window.
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    /// <inheritdoc />
+    public void Dispose() => State.Changed -= OnAppStateChanged;
 
     /// <summary>The line under a theme's name: a built-in theme's own wording, or where an added one came from.</summary>
     private static string DescriptionOf(ThemeSummary aTheme) =>
@@ -118,7 +136,7 @@ public partial class SettingsAppearance
             objAddDialogOpen = false;
             Toast.Success($"'{vAdded.Name}' joined the list — no new build needed.");
         }
-        catch (Exception aEx) when (aEx is ArgumentException or InvalidOperationException or FileNotFoundException)
+        catch (Exception aEx) when (aEx is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             objAddError = aEx.Message;
         }

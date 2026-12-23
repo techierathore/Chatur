@@ -33,7 +33,10 @@ internal sealed record RoleExportRole(
 internal sealed record RoleExportRight(string Action, bool Allowed);
 
 /// <summary>One <c>RoleCommand</c> row in an export file.</summary>
-internal sealed record RoleExportCommand(string Command, string Description);
+internal sealed record RoleExportCommand(
+    string Command,
+    string Description,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? RequiredAction = null);
 
 /// <summary>One <c>Rule</c> row in an export file — <c>Scope</c> is <c>"global"</c> or a role's code.</summary>
 internal sealed record RoleExportRule(string Scope, string Text, int Version);

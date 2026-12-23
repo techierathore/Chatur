@@ -122,7 +122,16 @@ public sealed class ProviderActions : IProviderActions
         var vProviderId = await vConnection.ExecuteScalarAsync<long>(vInsert).ConfigureAwait(false);
 
         var vSecretName = Accounts.AccountSecretNames.ForAccount(Data.AccountScope.CurrentUserId(objAppState), $"chatur.provider.{vProviderId}");
-        await objSecrets.SaveAsync(vSecretName, aKey, aCt).ConfigureAwait(false);
+        try
+        {
+            await objSecrets.SaveAsync(vSecretName, aKey, aCt).ConfigureAwait(false);
+        }
+        catch
+        {
+            // A store that refuses the key must not leave a provider listed as connected without one.
+            await vConnection.ExecuteAsync("DELETE FROM Provider WHERE ProviderId = @vProviderId;", new { vProviderId }).ConfigureAwait(false);
+            throw;
+        }
 
         var vUpdate = new CommandDefinition(
             "UPDATE Provider SET SecretName = @vSecretName WHERE ProviderId = @vProviderId;",
@@ -288,6 +297,13 @@ public sealed class ProviderActions : IProviderActions
             cancellationToken: aCt);
         var vSecretName = await vConnection.QuerySingleOrDefaultAsync<string?>(vRowCommand).ConfigureAwait(false);
 
+        // The secret goes first: a store that refuses the delete leaves the provider listed, so it can be
+        // removed again, rather than leaving a secret behind that no row names.
+        if (vSecretName is not null)
+        {
+            await objSecrets.DeleteAsync(vSecretName, aCt).ConfigureAwait(false);
+        }
+
         var vDeleteModels = new CommandDefinition(
             "DELETE FROM Model WHERE ProviderId = @aProviderId;",
             new { aProviderId },
@@ -300,11 +316,6 @@ public sealed class ProviderActions : IProviderActions
             new { aProviderId },
             cancellationToken: aCt);
         await vConnection.ExecuteAsync(vDeleteProvider).ConfigureAwait(false);
-
-        if (vSecretName is not null)
-        {
-            await objSecrets.DeleteAsync(vSecretName, aCt).ConfigureAwait(false);
-        }
     }
 
     /// <inheritdoc />

@@ -27,8 +27,10 @@ public sealed class BuildRunActions : IBuildRunActions
     // another's run (BRD-216).
     private static readonly ConcurrentDictionary<string, RunState> objRunStates = new();
 
+    // The file part may hold brackets of its own ("Program Files (x86)", "App (copy)"): it ends at the bracketed
+    // line number that the colon and "error" follow.
     private static readonly Regex ErrorLineRegex = new(
-        @"^\s*(?<file>[^()\r\n]+?)\((?<line>\d+)(,\d+)?\)\s*:\s*error\s+\S+\s*:\s*(?<message>.+?)(\s*\[.*\])?\s*$",
+        @"^\s*(?<file>[^\r\n]+?)\((?<line>\d+)(,\d+)*\)\s*:\s*error\s+\S+\s*:\s*(?<message>.+?)(\s*\[.*\])?\s*$",
         RegexOptions.Compiled);
 
     private static readonly string[] BuildConfigurations = ["Debug", "Release"];
@@ -123,7 +125,7 @@ public sealed class BuildRunActions : IBuildRunActions
         var vRootFolder = string.IsNullOrEmpty(vProjectPath) ? null : File.Exists(vProjectPath) ? Path.GetDirectoryName(vProjectPath) : vProjectPath;
         return vRows
             .Select(r => new RunTarget(
-                r.RunTargetId, r.Name, r.Platform, IsAvailableOnThisMachine(r.Platform), SpecOf(r).Path.Replace('\\', '/'), SpecOf(r).Test,
+                r.RunTargetId, r.Name, r.Platform, IsAvailableOnThisMachine(NeededPlatform(r, vRootFolder)), SpecOf(r).Path.Replace('\\', '/'), SpecOf(r).Test,
                 !SpecOf(r).Test && vRootFolder is not null && IsWebProjectFile(Path.Combine(vRootFolder, SpecOf(r).Path))))
             .ToList();
     }
@@ -863,6 +865,29 @@ public sealed class BuildRunActions : IBuildRunActions
         return (string.Empty, aTfm);
     }
 
+    /// <summary>
+    /// The platform a target needs: the one stored with it or, for a project that names a single target framework (a
+    /// Windows-only desktop app, say), the one that framework names, so it is not offered where it cannot be built (REQ-UI-011).
+    /// </summary>
+    private static string NeededPlatform(RunTargetRow aRow, string? aRootFolder)
+    {
+        var vSpec = SpecOf(aRow);
+        if (aRow.Platform.Length > 0 || aRootFolder is null || vSpec.Tfm is not null || SolutionProjects.IsSolutionFile(vSpec.Path))
+        {
+            return aRow.Platform;
+        }
+
+        try
+        {
+            var vMatch = Regex.Match(File.ReadAllText(Path.Combine(aRootFolder, vSpec.Path)), "<TargetFramework>([^<]+)</TargetFramework>");
+            return vMatch.Success ? PlatformFor(vMatch.Groups[1].Value.Trim()).Platform : string.Empty;
+        }
+        catch (Exception aException) when (aException is IOException or UnauthorizedAccessException)
+        {
+            return string.Empty;
+        }
+    }
+
     /// <summary>Whether this machine can build a target for the given platform (REQ-UI-011).</summary>
     private static bool IsAvailableOnThisMachine(string aPlatform) => aPlatform switch
     {
@@ -872,7 +897,13 @@ public sealed class BuildRunActions : IBuildRunActions
         _ => true
     };
 
-    private static BuildError? ParseBuildError(string aLine, string aProjectPath)
+    /// <summary>
+    /// The compiler error a build output line names, its file relative to <paramref name="aProjectPath"/> when it is
+    /// given; null for any other line (REQ-UI-016). The Output strip lists errors with this, so both agree.
+    /// </summary>
+    /// <param name="aLine">One line of build output.</param>
+    /// <param name="aProjectPath">The folder the project's files are under, or null to keep the path as written.</param>
+    public static BuildError? ParseBuildError(string aLine, string? aProjectPath)
     {
         var vMatch = ErrorLineRegex.Match(aLine);
         if (!vMatch.Success)
@@ -881,7 +912,7 @@ public sealed class BuildRunActions : IBuildRunActions
         }
 
         var vFile = vMatch.Groups["file"].Value.Trim();
-        if (Path.IsPathRooted(vFile))
+        if (!string.IsNullOrEmpty(aProjectPath) && Path.IsPathRooted(vFile))
         {
             try
             {

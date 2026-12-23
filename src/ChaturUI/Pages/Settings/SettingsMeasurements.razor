@@ -19,7 +19,7 @@
                 <a href="/measurements" class="text-sm text-primary hover:underline" data-testid="open-measurements-screen">See the runs, tokens, cost and misses ›</a>
             }
         </div>
-        <Button Class="rounded-full" Variant="ButtonVariant.Outline" OnClick="LoadAsync" Disabled="objIsLoading" data-testid="recount">
+        <Button Class="shrink-0 whitespace-nowrap rounded-full" Variant="ButtonVariant.Outline" OnClick="LoadAsync" Disabled="objIsLoading" data-testid="recount">
             <LucideIcon Name="refresh-cw" Size="14" />
             Count again
         </Button>
@@ -41,8 +41,8 @@
                 <Card Class="px-3 py-3" data-testid="@($"tile-{StreamKey(vStream.Name)}")">
                     <div class="flex flex-col gap-0.5">
                         <span class="text-xs text-muted-foreground">@Label(vStream.Name)</span>
-                        <span class="@TileCountClass(vStream)" data-testid="@($"tile-{StreamKey(vStream.Name)}-count")">@vStream.RecordCount</span>
-                        <span class="text-xs text-muted-foreground">@(vStream.NewestUtc is null ? "no records yet" : $"newest {vStream.NewestUtc:HH:mm}")</span>
+                        <span class="@TileCountClass(vStream)" data-testid="@($"tile-{StreamKey(vStream.Name)}-count")">@CountText(vStream.RecordCount)</span>
+                        <span class="text-xs text-muted-foreground">@NewestText(vStream)</span>
                     </div>
                 </Card>
             }
@@ -59,7 +59,7 @@
                         <DataTableColumn TData="MeasurementStream" TValue="string" Property="@(s => s.Name)" Header="File" CellClass="font-mono text-xs whitespace-nowrap" />
                         <DataTableColumn TData="MeasurementStream" TValue="int" Property="@(s => s.RecordCount)" Header="Records" Align="DataTableColumnAlign.End">
                             <CellTemplate Context="stream">
-                                <span data-testid="@($"{StreamKey(stream.Name)}-records")">@stream.RecordCount</span>
+                                <span data-testid="@($"{StreamKey(stream.Name)}-records")">@CountText(stream.RecordCount)</span>
                             </CellTemplate>
                         </DataTableColumn>
                         <DataTableColumn TData="MeasurementStream" TValue="string" Property="@(s => s.NewestUtc.HasValue ? s.NewestUtc.Value.ToLocalTime().ToString("d MMM HH:mm") : "—")" Header="Newest" CellClass="whitespace-nowrap text-xs text-muted-foreground" />

@@ -35,11 +35,11 @@ public sealed class ReleaseFeedAddressTests
         Assert.Null(ToolProbeCatalog.MauiWorkload.ParseVersion(vOutput));
     }
 
-    /// <summary>When the maui workload is installed, then the MAUI workload row reads "installed".</summary>
+    /// <summary>When the maui workload is installed, then the MAUI workload row reads its manifest version.</summary>
     [Fact]
     public void MauiProbeFindsTheMauiWorkload()
     {
         const string vOutput = "Installed Workload Id      Manifest Version\n---------\nmaui                       10.0.20/10.0.100      SDK 10.0.300\n";
-        Assert.Equal("installed", ToolProbeCatalog.MauiWorkload.ParseVersion(vOutput));
+        Assert.Equal("10.0.20", ToolProbeCatalog.MauiWorkload.ParseVersion(vOutput));
     }
 }

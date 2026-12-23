@@ -69,6 +69,15 @@ public sealed partial class AgentPersonaActions : IAgentPersonaActions
             vPrompt.AppendLine();
         }
 
+        AppendList(vPrompt, "Commands the owner added for you:", vLoaded.AddedCommands);
+        AppendList(vPrompt, "Your rules, which you always keep:", vLoaded.Rules);
+
+        // REQ-UI-034: correct-wording takes a rule's number (shown after each rule) or a step's process/step name.
+        if (vLoaded.Steps.Count > 0)
+        {
+            vPrompt.Append("Process steps whose wording you can correct with correct-wording: ").AppendJoin(", ", vLoaded.Steps).AppendLine().AppendLine();
+        }
+
         if (vLoaded.FileText is not null)
         {
             vPrompt.Append("Your agent definition (").Append(vLoaded.FileName).AppendLine("):").AppendLine().Append(vLoaded.FileText.Trim());
@@ -78,11 +87,29 @@ public sealed partial class AgentPersonaActions : IAgentPersonaActions
         return vText.Length == 0 ? null : vText;
     }
 
+    private static void AppendList(StringBuilder aPrompt, string aHeading, IReadOnlyList<string> aLines)
+    {
+        if (aLines.Count == 0)
+        {
+            return;
+        }
+
+        aPrompt.AppendLine(aHeading);
+        foreach (var vLine in aLines)
+        {
+            aPrompt.Append("- ").AppendLine(vLine);
+        }
+
+        aPrompt.AppendLine();
+    }
+
     private async Task<LoadedAgent?> LoadAsync(int aProjectId, int aRoleId, CancellationToken aCt)
     {
         string? vProjectPath;
         RoleRow? vRole;
         List<PersonaCommand> vStored;
+        List<string> vRules;
+        List<string> vSteps;
         using (var vConnection = objConnections.OpenConnection())
         {
             vRole = await vConnection.QuerySingleOrDefaultAsync<RoleRow>(new CommandDefinition(
@@ -104,13 +131,27 @@ public sealed partial class AgentPersonaActions : IAgentPersonaActions
                 cancellationToken: aCt)).ConfigureAwait(false))
                 .Select(aRow => new PersonaCommand(aRow.Command, aRow.Description ?? string.Empty))
                 .ToList();
+            vRules = (await vConnection.QueryAsync<string>(new CommandDefinition(
+                "SELECT Text || ' (rule ' || MIN(RuleId) || ')' FROM Rule WHERE Scope IN ('global', @Code) GROUP BY Text ORDER BY MIN(RuleId);",
+                new { vRole.Code },
+                cancellationToken: aCt)).ConfigureAwait(false))
+                .ToList();
+            vSteps = (await vConnection.QueryAsync<string>(new CommandDefinition(
+                "SELECT ProcessCode || '/' || StepCode FROM ProcessStepText ORDER BY ProcessCode, StepCode;",
+                cancellationToken: aCt)).ConfigureAwait(false))
+                .ToList();
         }
 
         // BRD-241, BRD-249 (22 Nov 2026): the four agents' commands are Chatur's own list, the same as the TechieFlow
         // agent's and the one *help, the runner and the agent's instructions use; a persona file's list never narrows it.
         var vOwnList = Agent.Commands.AgentCommandCatalogue.Covers(vRole.Code);
+        List<string> vAdded = [];
         if (vOwnList)
         {
+            // REQ-UI-027: a command the owner typed on Settings that is not one of Chatur's own still reaches the agent.
+            vAdded = vStored.Select(aCommand => aCommand.Command)
+                .Where(aCommand => Agent.Commands.AgentCommandCatalogue.Find(vRole.Code, aCommand.Split(' ', 2)[0]) is null)
+                .ToList();
             vStored = Agent.Commands.AgentCommandCatalogue.ForRole(vRole.Code).Select(c => new PersonaCommand(c.Usage, c.Description)).ToList();
         }
 
@@ -119,13 +160,13 @@ public sealed partial class AgentPersonaActions : IAgentPersonaActions
         if (vFileText is null)
         {
             var vOwn = new AgentGreeting(vRole.Name, vRole.Name, vRole.Name, vRole.Wording, vStored);
-            return new LoadedAgent(vOwn, vRole.Wording, null, vFileName);
+            return new LoadedAgent(vOwn, vRole.Wording, null, vFileName, vAdded, vRules, vSteps);
         }
 
         var vParsed = AgentPersonaParser.Parse(vFileText, vRole.Name);
         var vPurpose = vParsed.Purpose.Length > 0 ? vParsed.Purpose : vRole.Wording;
         var vCommands = vOwnList || vParsed.Commands.Count == 0 ? vStored : vParsed.Commands;
-        return new LoadedAgent(new AgentGreeting(vRole.Name, vParsed.Name, vParsed.Title, vPurpose, vCommands), vRole.Wording, vFileText, vFileName);
+        return new LoadedAgent(new AgentGreeting(vRole.Name, vParsed.Name, vParsed.Title, vPurpose, vCommands), vRole.Wording, vFileText, vFileName, vAdded, vRules, vSteps);
     }
 
     /// <summary>The text of the project's persona file for a role code, or <see langword="null"/> when the project has none.</summary>
@@ -155,7 +196,9 @@ public sealed partial class AgentPersonaActions : IAgentPersonaActions
     [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9-]*$")]
     private static partial Regex SafeCode();
 
-    private sealed record LoadedAgent(AgentGreeting Greeting, string Wording, string? FileText, string FileName);
+    private sealed record LoadedAgent(
+        AgentGreeting Greeting, string Wording, string? FileText, string FileName, IReadOnlyList<string> AddedCommands, IReadOnlyList<string> Rules,
+        IReadOnlyList<string> Steps);
 
     private sealed class RoleRow
     {

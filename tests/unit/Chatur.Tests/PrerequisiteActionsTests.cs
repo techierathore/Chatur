@@ -155,6 +155,38 @@ public sealed class PrerequisiteActionsTests : MigratedDatabaseFixture
         Assert.Equal(ToolProbeCatalog.Default.Select(t => t.ToolName), vChecks.Select(c => c.ToolName));
     }
 
+    /// <summary>When the workload list lacks MAUI, then its row is missing and says how to fix it (REQ-UI-017).</summary>
+    [Fact]
+    public async Task ProbeAsyncReportsAnAbsentMauiWorkloadAsMissing()
+    {
+        var vRoot = CreateTempProjectFolder();
+        File.WriteAllText(Path.Combine(vRoot, "app.csproj"), "<Project><PropertyGroup><UseMaui>true</UseMaui></PropertyGroup></Project>");
+        var vProjectId = CreateProject("maui-absent", vRoot);
+        var vActions = new PrerequisiteActions(
+            new FakeCommandRunner(_ => new ExternalCommandResult(true, 0, "Installed Workload Id\n-----\n")), new FakeReleaseClient(null), CreateFactory());
+
+        var vChecks = await vActions.ProbeAsync(vProjectId);
+
+        var vRow = Assert.Single(vChecks, aCheck => aCheck.ToolName == "MAUI workload");
+        Assert.Equal(ToolCheckState.Missing, vRow.State);
+        Assert.False(string.IsNullOrWhiteSpace(vRow.FixCommand));
+    }
+
+    /// <summary>
+    /// REQ-UI-018: when this build of Chatur is asked who it is, then it gives its version and the commit the build
+    /// stamped into it, never an empty value or "unknown".
+    /// </summary>
+    [Fact]
+    public async Task OwnVersionAsyncGivesTheStampedVersionAndCommit()
+    {
+        var vActions = new PrerequisiteActions(AlwaysReady(), new FakeReleaseClient(null), CreateFactory());
+
+        var vOwn = await vActions.OwnVersionAsync();
+
+        Assert.Matches(@"^\d+\.\d+\.\d+", vOwn.Version);
+        Assert.Matches("^[0-9a-f]{7,40}$", vOwn.Commit);
+    }
+
     /// <summary>
     /// When GitHub has no release for the Chatur repository — the honest state today, before the
     /// release pipeline has published anything — then Doctor reports no newer build, never a guess.

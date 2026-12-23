@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TechieFlow |
-| Updated | 2026-12-12 (TF-064 filed; TF-061, TF-062 and TF-063 closed) · 2026-12-10 (TF-059 to TF-063 filed; TF-055 not seen in four verifies) · 2026-12-05 (TF-054, TF-056 and TF-057 fixed upstream, in this project's `.tfcore/` from the framework update of the same day) · 2026-11-28 (TF-052 and TF-053 (1) fixed upstream, TF-053 (2) named but not re-created, in this project's `.tfcore/` from the framework update of 2026-11-29) · 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
+| Updated | 2026-12-23 (TF-065 filed) · 2026-12-12 (TF-064 filed; TF-061, TF-062 and TF-063 closed) · 2026-12-10 (TF-059 to TF-063 filed; TF-055 not seen in four verifies) · 2026-12-05 (TF-054, TF-056 and TF-057 fixed upstream, in this project's `.tfcore/` from the framework update of the same day) · 2026-11-28 (TF-052 and TF-053 (1) fixed upstream, TF-053 (2) named but not re-created, in this project's `.tfcore/` from the framework update of 2026-11-29) · 2026-11-21 (TF-049, TF-050 and TF-051 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-20 (TF-049 and TF-050 filed) · 2026-11-14 (TF-026 and TF-028 re-checked and closed; TF-027 reopened for the Board; TF-029 to TF-031 filed) · 2026-11-10, later (TF-023, TF-024 and TF-025 fixed upstream, in `.tfcore/` from the framework update of the same day) · 2026-11-10 (TF-023 to TF-025 filed; TF-022 re-checked and closed) · 2026-11-10 (five stale `Status: open` lines corrected: TF-008, TF-009, TF-018, TF-019, TF-021; no new fix) · 2026-11-05 (TF-022 fixed upstream, ships in TechieFlow v1.3.0) |
 
 ## Summary
 
-59 entries. Open and not blocking on 12 Dec 2026: TF-064 (Mac start check compares heads holding different data), TF-053 part (2), TF-055, TF-058, TF-059 (secrets guard) and TF-060 (standards scan and NUGET_PACKAGES). TF-061, TF-062 and TF-063 were re-checked and closed on 12 Dec. Nothing is blocked. Older fixed entries waiting for a re-check are listed by `tf-feedback.sh Chatur --waiting`.
+60 entries. Open and not blocking on 23 Dec 2026: TF-065 (a run's own finding logged as the owner's), TF-064 (Mac start check compares heads holding different data), TF-053 part (2), TF-055, TF-058, TF-059 (secrets guard) and TF-060 (standards scan and NUGET_PACKAGES). TF-061, TF-062 and TF-063 were re-checked and closed on 12 Dec. Nothing is blocked. Older fixed entries waiting for a re-check are listed by `tf-feedback.sh Chatur --waiting`.
 
 ## Entries
 
@@ -825,6 +825,18 @@ On a fresh fixture with one seeded check-in the `history-table` box finding did 
 - **Workaround:** the web Workbench recorded on a new copy (`--start-check`), and its account database copied into the Mac test data. All four checks then passed.
 - **Suggested fix:** boot both heads for the start check from one seeded data folder.
 - **15 Dec 2026 (Blocks: no):** The web menu test changed the saved project after recording controls (SeedOpenApp to workbench-b, then vice versa). Both comparisons failed, affecting 75 rows. Proof: `tests/.artifacts/dec15-123912/p1/`. After full menu tests, recording the start separately with `--no-menus` before copying the database matched 23 controls in phases 2–4. Report a mismatch once.
+
+### TF-065 — A fault a run finds itself is logged as found by the owner
+
+- **Status:** open
+- **Severity:** minor (one wrong record; the share of faults the owner had to find reads too high)
+- **Blocks:** no — the wrong record was withdrawn and a right one written.
+- **Repro:** during a build or verify, log a fault a check found: `tf-log-miss.sh Chatur --what "…" --sort weak-check --req REQ-UI-016 --fixed`, with no `--found-by`.
+- **Expected:** the record says a check found it, or the script asks who did when another command is running.
+- **Actual:** `found_by: "owner"`. That is the default whatever is running. The help offers only `owner|production`, and with `--found-by gate` the script still writes `found_gate: null`, so the check cannot be named. `found_by` cannot be corrected with `tf-emit.sh --amend` either.
+- **Encountered in:** `*build-phase Chatur`, 23 Dec 2026, MISS-Chatur-20261223-01.
+- **Workaround:** `tf-emit.sh --void-miss`, then a new record through `tf-emit.sh misses` (MISS-Chatur-20261223-02).
+- **Suggested fix:** require `--found-by` when a build, verify or fix is running, and add `--gate <check>`.
 
 ## Replies from TechieFlow
 

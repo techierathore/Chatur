@@ -26,6 +26,14 @@ public sealed class ProcessCommandRunner : IExternalCommandRunner
         // git is looked up the way the source-control module looks it up, so a Windows app whose PATH lacks Git's folder
         // still reports the git that is installed.
         var vFileName = aCommand == "git" ? Chatur.Core.SourceControl.GitExecutable.ForThisMachine() ?? aCommand : aCommand;
+        var vIsMac = Chatur.Core.Platform.HostPlatform.IsMac;
+        var vPath = HomebrewPath.Augment(Environment.GetEnvironmentVariable("PATH"), vIsMac);
+        if (vIsMac)
+        {
+            // Started from Finder, the app's own PATH has no Homebrew folder, so the program is looked up on the augmented one.
+            vFileName = HomebrewPath.Find(vFileName, vPath, File.Exists) ?? vFileName;
+        }
+
         var vStartInfo = new ProcessStartInfo(vFileName, aArguments)
         {
             RedirectStandardOutput = true,
@@ -33,8 +41,7 @@ public sealed class ProcessCommandRunner : IExternalCommandRunner
             UseShellExecute = false,
             CreateNoWindow = true,
         };
-        vStartInfo.Environment["PATH"] = HomebrewPath.Augment(
-            Environment.GetEnvironmentVariable("PATH"), Chatur.Core.Platform.HostPlatform.IsMac);
+        vStartInfo.Environment["PATH"] = vPath;
 
         try
         {

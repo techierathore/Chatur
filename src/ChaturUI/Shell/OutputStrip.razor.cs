@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Chatur.Core;
 using Chatur.Core.Actions;
+using Chatur.Core.BuildRun;
 using Microsoft.AspNetCore.Components;
 using TrBlazeUI.Components.Badge;
 using TrBlazeUI.Components.LogView;
@@ -14,12 +15,6 @@ namespace ChaturUI.Shell;
 /// <remarks>Owning cluster: H (REQ-UI-012 through REQ-UI-016).</remarks>
 public partial class OutputStrip : IDisposable
 {
-    // Mirrors BuildRunActions' own error line format exactly, so an error opened here is the same
-    // one Build reported (REQ-UI-016) without OutputStrip and AppToolbar needing a shared result type.
-    private static readonly Regex ErrorLineRegex = new(
-        @"^\s*(?<file>[^()\r\n]+?)\((?<line>\d+)(,\d+)?\)\s*:\s*error\s+\S+\s*:\s*(?<message>.+?)(\s*\[.*\])?\s*$",
-        RegexOptions.Compiled);
-
     private readonly List<LogLine> objLines = [];
     private readonly List<BuildError> objErrors = [];
     private CancellationTokenSource? objStreamCts;
@@ -125,7 +120,7 @@ public partial class OutputStrip : IDisposable
 
                 if (vLine.IsError)
                 {
-                    var vError = ParseError(vLine.Text, RootOf(AppStateService.SelectedProject?.Path));
+                    var vError = BuildRunActions.ParseBuildError(vLine.Text, RootOf(AppStateService.SelectedProject?.Path));
 
                     // dotnet build prints each error at least twice (once as it happens, again in the
                     // "Build FAILED" summary) — list it once, not once per line it appeared on.
@@ -217,39 +212,16 @@ public partial class OutputStrip : IDisposable
             var vContent = await Files.ReadAsync(vProject.ProjectId, aError.FilePath);
             Workbench.Open(aError.FilePath, vContent);
         }
-        catch (IOException)
+        catch (Exception aException) when (aException is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
-            // The file named by the compiler no longer exists on disk — nothing to open.
+            // The compiler named a file that is gone, unreadable or outside the project: nothing to open, and the
+            // window stays up.
         }
     }
 
     /// <summary>The folder a project's files are under: a solution's path is its .sln or .slnx file, so its folder is the one around it.</summary>
     private static string? RootOf(string? aProjectPath) =>
         aProjectPath is not null && File.Exists(aProjectPath) ? Path.GetDirectoryName(aProjectPath) : aProjectPath;
-
-    private static BuildError? ParseError(string aLine, string? aProjectPath)
-    {
-        var vMatch = ErrorLineRegex.Match(aLine);
-        if (!vMatch.Success)
-        {
-            return null;
-        }
-
-        var vFile = vMatch.Groups["file"].Value.Trim();
-        if (!string.IsNullOrEmpty(aProjectPath) && Path.IsPathRooted(vFile))
-        {
-            try
-            {
-                vFile = Path.GetRelativePath(aProjectPath, vFile);
-            }
-            catch (ArgumentException)
-            {
-                // Keep the rooted path when it is not under the project.
-            }
-        }
-
-        return new BuildError(vFile.Replace('\\', '/'), int.Parse(vMatch.Groups["line"].Value), vMatch.Groups["message"].Value.Trim());
-    }
 
     private void OnAppStateChanged() => InvokeAsync(() =>
     {

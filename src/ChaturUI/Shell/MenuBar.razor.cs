@@ -6,6 +6,7 @@ using ChaturUI.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using TrBlazeUI.Components.Toast;
 
 namespace ChaturUI.Shell;
 
@@ -54,6 +55,9 @@ public partial class MenuBar : IAsyncDisposable
 
     [Inject]
     private IFileActions Files { get; set; } = default!;
+
+    [Inject]
+    private ToastService Toast { get; set; } = default!;
 
     [Inject]
     private IPrerequisiteActions PrerequisiteActions { get; set; } = default!;
@@ -179,6 +183,8 @@ public partial class MenuBar : IAsyncDisposable
     /// Ctrl+B, Ctrl+R, Ctrl+Shift+R elsewhere. They read ⌘ on every platform with nothing listening for them until
     /// 29 Nov 2026; shortcuts.js now listens for all three.
     /// </summary>
+    private static string SaveShortcut => PlatformText.Shortcut("S");
+
     private static string BuildShortcut => PlatformText.Shortcut("B");
 
     private static string RunShortcut => PlatformText.Shortcut("R");
@@ -449,7 +455,16 @@ public partial class MenuBar : IAsyncDisposable
             return;
         }
 
-        await Files.SaveAsync(vProject.ProjectId, aFile.RelativePath, aFile.CurrentContent);
+        try
+        {
+            await Files.SaveAsync(vProject.ProjectId, aFile.RelativePath, aFile.CurrentContent);
+        }
+        catch (Exception vException) when (vException is IOException or UnauthorizedAccessException)
+        {
+            Toast.Error(vException.Message, "Could not save the file");
+            return;
+        }
+
         Workbench.MarkSaved(aFile.Id);
     }
 

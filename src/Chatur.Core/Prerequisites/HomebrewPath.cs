@@ -41,6 +41,28 @@ public static class HomebrewPath
         return string.Join(':', vEntries);
     }
 
+    /// <summary>
+    /// The full path of <paramref name="aCommand"/> in the first folder of <paramref name="aPath"/> that holds it. .NET
+    /// looks a bare command name up on the running app's own <c>PATH</c>, never on the <c>PATH</c> handed to the child,
+    /// so a probe has to do the looking itself for the added Homebrew folders to count (REQ-FN-012).
+    /// </summary>
+    /// <param name="aCommand">A bare command name; a name that already carries a folder is not looked up.</param>
+    /// <param name="aPath">A <c>:</c>-separated list of folders.</param>
+    /// <param name="aIsFile">Whether a file exists, a parameter so the lookup is unit testable on any machine.</param>
+    /// <returns>The full path, or <see langword="null"/> when no folder holds the command.</returns>
+    public static string? Find(string aCommand, string aPath, Func<string, bool> aIsFile)
+    {
+        if (aCommand.Contains('/'))
+        {
+            return null;
+        }
+
+        return aPath
+            .Split(':', StringSplitOptions.RemoveEmptyEntries)
+            .Select(aFolder => aFolder.TrimEnd('/') + "/" + aCommand)
+            .FirstOrDefault(aIsFile);
+    }
+
     /// <summary>Where the .NET installer for macOS puts <c>dotnet</c>, which a Finder-started app does not see.</summary>
     public const string DotNetInstallDirectory = "/usr/local/share/dotnet";
 

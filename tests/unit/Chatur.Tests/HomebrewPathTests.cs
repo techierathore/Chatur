@@ -52,4 +52,18 @@ public sealed class HomebrewPathTests
 
         Assert.Equal("/opt/homebrew/bin:/usr/local/bin", vResult);
     }
+
+    /// <summary>
+    /// When the command lives only in a Homebrew folder that was added to the PATH, then it is found there, which is what
+    /// lets an app started from Finder run it (REQ-FN-012).
+    /// </summary>
+    [Fact]
+    public void FindLooksThroughTheAddedHomebrewFolders()
+    {
+        var vPath = HomebrewPath.Augment("/usr/bin:/bin:/usr/sbin:/sbin", aIsMacOs: true);
+
+        Assert.Equal("/opt/homebrew/bin/node", HomebrewPath.Find("node", vPath, aFile => aFile == "/opt/homebrew/bin/node"));
+        Assert.Null(HomebrewPath.Find("node", vPath, _ => false));
+        Assert.Null(HomebrewPath.Find("/usr/bin/git", vPath, _ => true));
+    }
 }

@@ -7,8 +7,8 @@ namespace ChaturUI.Pages;
 /// Repository (mockups/repository.html). Shows every changed file in the selected project's working
 /// copy, the old and new text of the one the owner is on, checks the chosen files in, and pushes or
 /// pulls (REQ-UI-042, REQ-UI-043, REQ-UI-044); lists the repository's branches and switches to the
-/// one the owner picks (REQ-FN-047, cluster N). The run's own automatic check-in (REQ-FN-048) has no
-/// control here — it runs by itself when an agent run finishes.
+/// one the owner picks (REQ-FN-047, cluster N). A run's own check-in (REQ-FN-048) has no control here;
+/// this screen lists the <c>run/</c> branches such check-ins are on. Nothing starts one yet.
 /// </summary>
 public partial class Repository
 {
@@ -335,6 +335,9 @@ public partial class Repository
         catch (Exception aEx)
         {
             ToastService.Error(aEx.Message, "Could not push");
+
+            // A refused push usually means the server moved on; the counts say by how much (REQ-UI-044).
+            objStatus = await ReadStatusAsync(objProject.ProjectId);
         }
         finally
         {
@@ -360,6 +363,9 @@ public partial class Repository
         catch (Exception aEx)
         {
             ToastService.Error(aEx.Message, "Could not pull");
+
+            // A pull that stopped part way can leave files changed and the counts moved (REQ-UI-044).
+            await LoadAsync();
         }
         finally
         {

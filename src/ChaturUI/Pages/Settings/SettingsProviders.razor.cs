@@ -83,6 +83,11 @@ public partial class SettingsProviders
         {
             Toast.Error("Removing a provider is not wired up yet.");
         }
+        catch (Exception vException) when (vException is not OperationCanceledException)
+        {
+            // The secret store refused: the provider is still listed and can be removed again.
+            Toast.Error($"{aProvider.Name} was not removed: {vException.Message}");
+        }
     }
 
     /// <summary>The names under a provider's model count: the first few, then how many more there are, so a provider with dozens of models keeps its row to a few lines.</summary>
@@ -99,6 +104,31 @@ public partial class SettingsProviders
     }
 
     private const int MaxModelNames = 3;
+
+    private const string ChatGptConnector = Chatur.Core.Models.ProviderActions.ChatGptSubscriptionConnector;
+
+    /// <summary>The connector as the owner knows it, not as it is stored.</summary>
+    private static string ConnectorName(ModelProvider aProvider) =>
+        aProvider.Connector switch
+        {
+            "OpenAICompatible" => "OpenAI-compatible",
+            ChatGptConnector => "OpenAI",
+            _ => aProvider.Connector
+        };
+
+    /// <summary>The web address without the https:// every cloud service shares; any other scheme is shown.</summary>
+    private static string AddressOf(ModelProvider aProvider) =>
+        aProvider.BaseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? aProvider.BaseUrl["https://".Length..] : aProvider.BaseUrl;
+
+    /// <summary>How the provider signs in, in the Add a provider dialog's own words.</summary>
+    private static string SignInName(ModelProvider aProvider) =>
+        aProvider.SignInMethod switch
+        {
+            "Key" => "Pasted key",
+            "None" => "No sign-in",
+            "Subscription" => "Signed in with the browser",
+            _ => aProvider.SignInMethod
+        };
 
     private static string Key(ModelProvider aProvider) => aProvider.Name.ToLowerInvariant().Replace(' ', '-');
 

@@ -176,11 +176,14 @@ let objPausedProviderStates: { Name: string; State: string }[] = [];
 
 /** Disconnects every connected provider except the stub, so ResolveModelAsync picks the stub model. */
 export async function isolateStubProvider(): Promise<void> {
-  objPausedProviderStates = query(
+  // Added to what is already paused, never in its place: a second call before the restore finds nothing connected,
+  // and overwriting would leave the paused providers disconnected for every later test.
+  const vConnected = query(
     "SELECT Name, State FROM Provider WHERE State = 'Connected' AND Name <> ?",
     STUB_PROVIDER_NAME,
   ) as { Name: string; State: string }[];
-  if (objPausedProviderStates.length > 0) {
+  objPausedProviderStates = [...objPausedProviderStates.filter((p) => !vConnected.some((c) => c.Name === p.Name)), ...vConnected];
+  if (vConnected.length > 0) {
     run("UPDATE Provider SET State = 'NotTestedYet' WHERE State = 'Connected' AND Name <> ?", STUB_PROVIDER_NAME);
   }
 }

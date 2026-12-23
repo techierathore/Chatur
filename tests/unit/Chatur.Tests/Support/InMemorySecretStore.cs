@@ -10,9 +10,17 @@ public sealed class InMemorySecretStore : ISecretStore
 {
     private readonly Dictionary<string, string> objSecrets = new();
 
+    /// <summary>Makes every save and delete fail, as a locked or refused store does.</summary>
+    public bool Refuses { get; set; }
+
     /// <inheritdoc />
     public Task SaveAsync(string aName, string aSecret, CancellationToken aCt = default)
     {
+        if (Refuses)
+        {
+            throw new InvalidOperationException("The secret store refused.");
+        }
+
         objSecrets[aName] = aSecret;
         return Task.CompletedTask;
     }
@@ -24,6 +32,11 @@ public sealed class InMemorySecretStore : ISecretStore
     /// <inheritdoc />
     public Task DeleteAsync(string aName, CancellationToken aCt = default)
     {
+        if (Refuses)
+        {
+            throw new InvalidOperationException("The secret store refused.");
+        }
+
         objSecrets.Remove(aName);
         return Task.CompletedTask;
     }

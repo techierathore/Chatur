@@ -22,12 +22,16 @@ namespace Chatur;
 /// </summary>
 public static class MauiProgram
 {
+    /// <summary>The exit code of a test start refused for want of a test data folder.</summary>
+    private const int RefusedStartExitCode = 3;
+
     /// <summary>
     /// Creates and configures the <see cref="MauiApp"/>.
     /// </summary>
     /// <returns>The built app, ready for the platform launcher.</returns>
     public static MauiApp CreateMauiApp()
     {
+        RefuseUnnamedTestStart();
         ConfigureLogging();
 #if MACCATALYST
         // A Mac app started from Finder, the Dock or `open` gets only /usr/bin:/bin:/usr/sbin:/sbin, so dotnet, git and
@@ -74,6 +78,24 @@ public static class MauiProgram
             Log.Fatal(vException, "Chatur failed to start");
             Log.CloseAndFlush();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Ends the process at once when a test copy of the app was started without its test data folder (REQ-NFR-010).
+    /// It runs before the log, whose file is already in the data folder, so the reason goes to standard error. The
+    /// process exits rather than throws: an exception here is a crash report, and a dialog on the owner's screen.
+    /// </summary>
+    private static void RefuseUnnamedTestStart()
+    {
+        try
+        {
+            TestDataGuard.RefuseUnnamedTestStart(Environment.GetEnvironmentVariable, AppContext.BaseDirectory);
+        }
+        catch (InvalidOperationException vRefusal)
+        {
+            Console.Error.WriteLine(vRefusal.Message);
+            Environment.Exit(RefusedStartExitCode);
         }
     }
 

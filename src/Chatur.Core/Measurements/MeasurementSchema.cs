@@ -150,15 +150,27 @@ internal static class MeasurementSchema
                 continue;
             }
 
-            if (IntFields.Contains(vField) && !double.TryParse(vValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _))
+            // "NaN" and "Infinity" parse as doubles and cannot be written to JSON; neither is a measurement.
+            if ((IntFields.Contains(vField) || NumberFields.Contains(vField))
+                && !(double.TryParse(vValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var vNumber)
+                    && double.IsFinite(vNumber) && Math.Abs(vNumber) < long.MaxValue))
             {
                 aReason = $"\"{vValue}\" is not a number, which \"{vField}\" needs.";
                 return false;
             }
 
-            if (NumberFields.Contains(vField) && !double.TryParse(vValue, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _))
+            // Anything but true or false was written as false: a value the schema does not know, silently changed.
+            if (BoolFields.Contains(vField) && !bool.TryParse(vValue, out _))
             {
-                aReason = $"\"{vValue}\" is not a number, which \"{vField}\" needs.";
+                aReason = $"\"{vValue}\" is not a value \"{vField}\" accepts.";
+                return false;
+            }
+
+            if (vField == "gates_run"
+                && vValue.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .FirstOrDefault(aGate => !EnumValuesByField["gate"].Contains(aGate)) is { } vUnknownGate)
+            {
+                aReason = $"\"{vUnknownGate}\" is not a value \"gates_run\" accepts.";
                 return false;
             }
 

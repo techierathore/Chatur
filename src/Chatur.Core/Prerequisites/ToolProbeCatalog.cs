@@ -54,13 +54,13 @@ public static class ToolProbeCatalog
     /// <summary>
     /// The MAUI workload — needed only when a <c>.csproj</c> sets <c>&lt;UseMaui&gt;true&lt;/UseMaui&gt;</c>
     /// (REQ-FN-011). Probed with <c>dotnet workload list</c> rather than a version flag, since a
-    /// workload has no single version of its own; "found" means a workload that builds the desktop
-    /// heads (<c>maui</c>, <c>maui-windows</c> or <c>maui-maccatalyst</c>) is in the installed list, not a
-    /// parsed number. <c>maui-android</c> alone does not count: it cannot build this app's heads.
+    /// workload is not a program of its own; "found" means a workload that builds the desktop heads
+    /// (<c>maui</c>, <c>maui-windows</c> or <c>maui-maccatalyst</c>) is in the installed list, and the version
+    /// shown is that list's manifest version. <c>maui-android</c> alone does not count: it cannot build this app's heads.
     /// </summary>
     public static readonly ToolProbeDefinition MauiWorkload = new(
         "MAUI workload", "dotnet", "workload list", null,
-        aOutput => MauiWorkloadInstalled(aOutput) ? "installed" : null,
+        MauiWorkloadVersion,
         "brew install --cask dotnet-sdk && dotnet workload install maui",
         "winget install Microsoft.DotNet.SDK.10 && dotnet workload install maui");
 
@@ -132,8 +132,12 @@ public static class ToolProbeCatalog
         return vTools;
     }
 
-    private static bool MauiWorkloadInstalled(string aOutput) =>
-        Regex.IsMatch(aOutput, @"^\s*(maui|maui-windows|maui-maccatalyst)\s", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+    private static string? MauiWorkloadVersion(string aOutput)
+    {
+        var vMatch = Regex.Match(aOutput, @"^\s*(?:maui|maui-windows|maui-maccatalyst)\s+(\d+(?:\.\d+)+[^\s/]*)",
+            RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        return vMatch.Success ? vMatch.Groups[1].Value : null;
+    }
 
     private static string? FirstLine(string aOutput)
     {

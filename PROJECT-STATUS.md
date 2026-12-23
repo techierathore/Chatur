@@ -25,29 +25,29 @@
 
 ---
 project: Chatur
-last_updated: 2026-12-15
-current_phase: Phase 1 of 4 (Workbench) · Build — 6 not built, 34 to fix, 35 of 96 verified, 2 not applicable
+last_updated: 2026-12-23
+current_phase: Phase 1 of 4 (Workbench) · Verify — 46 not measurable, 49 of 96 verified, 2 not applicable
 last_verified_build: PASS
-last_verified_date: 2026-12-15
+last_verified_date: 2026-12-23
 ---
 
 # Chatur — Status
 
 ## Where I am
 
-Phase 1 of 4 (Workbench). The four checklists show 204 of 300 Verified. The focused check passed 29 of 55 rows; 26 lacked complete evidence. The Mac and web copies matched all 23 Workbench controls with the same starting project. The test app opened 11 of 12 Mac screens. Local model tests proved streaming, edits, refusals and session history without paid calls. The open counts are not a count of confirmed product defects. Evidence: `tests/.artifacts/build-dec15-1802/`.
+Phase 1 of 4 (Workbench). 49 of 96 rows are verified, 46 are built and one waits for a decision. The 17 conversation rows were run again with a real Anthropic model and all passed. A test copy of the app started without its test-data setting now refuses to start. The built rows wait mainly for a Windows run. The Mac app itself was not seen: the display is locked. Evidence: `tests/.artifacts/rest-2026-12-23/`.
 
 ## Next command to run
 
 Claude Code:
 ```
-/TechieFlow:agents:flow-master *build-phase Chatur
+(owner) 46 row(s) cannot be measured here — create the data, change the acceptance line, or mark the row N/A: REQ-FN-007, REQ-FN-009, REQ-FN-011, REQ-UI-017, REQ-UI-018, REQ-FN-012 …
 ```
 OpenCode:
 ```
-/flow-master *build-phase Chatur
+(owner) 46 row(s) cannot be measured here — create the data, change the acceptance line, or mark the row N/A: REQ-FN-007, REQ-FN-009, REQ-FN-011, REQ-UI-017, REQ-UI-018, REQ-FN-012 …
 ```
-Why: 6 rows are not built yet: REQ-FN-016, REQ-FN-021, REQ-UI-034, REQ-FN-040, REQ-FN-041, REQ-FN-042; 34 rows carry a defect (⚠ in Remarks) that a fix must clear before a verify: REQ-FN-007, REQ-FN-008, REQ-UI-010, REQ-FN-009, REQ-UI-011, REQ-UI-012 …; working docs/Chatur-Checklist.md.
+Why: these rows need a Windows run; answer `docs/Chatur-Decision-Request.md`.
 
 ## Open requirements
 
@@ -55,31 +55,30 @@ Why: 6 rows are not built yet: REQ-FN-016, REQ-FN-021, REQ-UI-034, REQ-FN-040, R
 |---|---|
 | Not Started | 0 |
 | In Progress | 0 |
-| Implemented | 0 |
-| Needs re-verify | 55 |
-| Blocked | 0 |
-| FAIL | 6 |
+| Implemented | 46 |
+| Needs re-verify | 0 |
+| Blocked | 1 |
 
-- [ ] REQ-FN-016 — Sign in to a ChatGPT subscription (FAIL)
-- [ ] REQ-FN-021 — A limited model steps aside (FAIL)
-- [ ] REQ-FN-040 — The five files (FAIL)
-- [ ] REQ-FN-041 — Chatur signs its work (FAIL)
-- [ ] REQ-FN-042 — What was not measured stays empty (FAIL)
-- [ ] REQ-UI-034 — A correction is written down (FAIL)
-- [ ] REQ-FN-001 — The password never leaves the machine as text (Needs re-verify)
-- [ ] REQ-FN-002 — The installation names its device (Needs re-verify)
-- [ ] REQ-FN-007 — What the selected project is (Needs re-verify)
-- [ ] REQ-FN-008 — Straight into the work (Needs re-verify)
-- (51 more open rows in docs/Chatur-Checklist.md)
+- [ ] REQ-FN-007 — What the selected project is (Implemented)
+- [ ] REQ-FN-009 — Sign out (Implemented)
+- [ ] REQ-FN-011 — Every tool, with the version found (Implemented)
+- [ ] REQ-FN-012 — Homebrew tools are found on a Mac (Implemented)
+- [ ] REQ-FN-013 — A newer build is offered (Implemented)
+- [ ] REQ-FN-014 — Connect a source with a pasted key (Implemented)
+- [ ] REQ-FN-015 — Connect a local model (Implemented)
+- [ ] REQ-FN-016 — Sign in to a ChatGPT subscription (Implemented)
+- [ ] REQ-FN-017 — Secrets go to the machine's own store (Implemented)
+- [ ] REQ-FN-018 — A tier for each role (Implemented)
+- (37 more open rows in docs/Chatur-Checklist.md)
 
 ## Known blockers
 
-- Five earlier failures remain because Windows checks were skipped, despite local passes for fallback, corrections and measurements. Subscription sign-in (REQ-FN-016) still lacks a successful account check.
-- TF-064: compare a fresh web view and its exact database copy before menu clicks. Older rows still describe mismatched projects.
-- Repository setup creates commits. Live provider calls, installation, separate windows on Windows, nightly downloads and two sign-in checks were outside this run.
-- The earlier account check found no licence. The web licence is simulated. Last run selected a different process example.
-- Web Copy was empty and narrow Zoom missed its margin (TR-025). Neither was retested in phase 1.
-- The Mac build reports four packaging warnings. The test copy shares the installed app identifier; macOS changed four settings/cache files.
+- The automatic check-in (REQ-FN-048) is not built: the owner must say which process may check in by itself.
+- 46 built rows each have a check that runs only in the Windows app.
+- REQ-UI-034, REQ-FN-040, REQ-FN-041 and REQ-FN-042 also wait for an answer from Anthropic claude-sonnet-5-5; REQ-FN-016 waits for the owner's ChatGPT account.
+- The Mac app check needs an unlocked display (TF-064 is open).
+- Unsaved text is lost without a question on a project change, a close or a sign-out.
+- Two menu checks fail as before: narrow Zoom list (TR-025) and Copy in the web copy (REQ-UI-073, phase 3).
 
 ## Verification log
 
@@ -87,22 +86,22 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-12-15 | *verify all Chatur --phase 1 | 6/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
-| 2026-12-15 | *verify all Chatur --phase 2 | 23/23 Verified | docs/Chatur-P2-Checklist.md#requirements-status |
 | 2026-12-15 | *verify all Chatur --phase 3 | 92/94 Verified | docs/Chatur-P3-Checklist.md#requirements-status |
 | 2026-12-15 | *verify all Chatur --phase 4 | 54/87 Verified | docs/Chatur-P4-Checklist.md#requirements-status |
 | 2026-12-15 | *build-phase Chatur | 35/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
+| 2026-12-23 | *build-phase Chatur | 49/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
+| 2026-12-23 | *triage-and-fix Chatur | 49/96 Verified, 2 N/A | docs/Chatur-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
 - AppManager: 1 open · 1 closed — docs/Chatur-AppManager-Feedback.md
-- TechieFlow: 5 open · 23 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 31 closed — docs/Chatur-TechieFlow-Feedback.md
-- TechieRag: 1 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
-- TrBlazeUI: 4 open · 26 closed — docs/Chatur-TrBlazeUI-Feedback.md
+- TechieFlow: 6 open · 23 fixed upstream, not yet re-checked (TF-008, TF-010, TF-013 …) · 31 closed — docs/Chatur-TechieFlow-Feedback.md
+- TechieRag: 2 open · 3 fixed upstream, not yet re-checked (TR-RAG-008, TR-RAG-009, TR-RAG-006) · 7 closed — docs/Chatur-TechieRag-Feedback.md
+- TrBlazeUI: 8 open · 26 closed — docs/Chatur-TrBlazeUI-Feedback.md
 
 ## Standards compliance
 
-- Last check 2026-12-15: 0 findings in the test settings and database safety checks. No full coding standards review.
+- Last check 2026-12-23: 0 findings in the test settings and database safety checks. No full coding standards review.
 
 ## Deferred / future
 
@@ -111,3 +110,4 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 - Chat sessions carry no cost in `sessions.jsonl`.
 - The run queue moves only while its tab is open.
 - Mac zoom: the build warns the Mac head has no operating-system zoom rule.
+- A build error opens its file, not its line (TR-031).

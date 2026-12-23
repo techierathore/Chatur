@@ -57,11 +57,8 @@ public sealed partial class SourceControlActions : ISourceControlActions
     /// <exception cref="InvalidOperationException">The project is unknown, or git refused the command.</exception>
     public async Task<IReadOnlyList<ChangedFile>> ChangesAsync(int aProjectId, CancellationToken aCt = default)
     {
-        var vWorkingDirectory = await ResolveWorkingDirectoryAsync(aProjectId, aCt).ConfigureAwait(false);
-
-        var vStatusResult = await RunGitAsync(vWorkingDirectory, aCt, "status", "--porcelain=v1", "-z").ConfigureAwait(false);
-        vStatusResult.EnsureSuccess("read the changes of");
-        var vEntries = ParsePorcelainStatus(vStatusResult.StandardOutput);
+        var vWorkingDirectory = await ResolveRepositoryRootAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vEntries = await ReadStatusEntriesAsync(vWorkingDirectory, aCt).ConfigureAwait(false);
         if (vEntries.Count == 0)
         {
             return Array.Empty<ChangedFile>();
@@ -101,12 +98,16 @@ public sealed partial class SourceControlActions : ISourceControlActions
     /// <exception cref="InvalidOperationException">The project is unknown, or git refused the command.</exception>
     public async Task<string> DiffAsync(int aProjectId, string aFilePath, CancellationToken aCt = default)
     {
-        var vWorkingDirectory = await ResolveWorkingDirectoryAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vWorkingDirectory = await ResolveRepositoryRootAsync(aProjectId, aCt).ConfigureAwait(false);
 
-        var vTrackedResult = await RunGitAsync(vWorkingDirectory, aCt, "ls-files", "--error-unmatch", "--", aFilePath).ConfigureAwait(false);
+        // A file whose removal is already staged is no longer in the index, but the last check-in still holds its old text.
         var vHasHead = await HasHeadAsync(vWorkingDirectory, aCt).ConfigureAwait(false);
+        var vInLastCheckIn = vHasHead
+            && (await RunGitAsync(vWorkingDirectory, aCt, "cat-file", "-e", $"HEAD:{aFilePath}").ConfigureAwait(false)).ExitCode == 0;
+        var vTracked = vInLastCheckIn
+            || (await RunGitAsync(vWorkingDirectory, aCt, "--literal-pathspecs", "ls-files", "--error-unmatch", "--", aFilePath).ConfigureAwait(false)).ExitCode == 0;
 
-        if (vTrackedResult.ExitCode != 0 || !vHasHead)
+        if (!vTracked || !vHasHead)
         {
             // A new file has no last check-in to compare against — show it as entirely added.
             var vFullPath = Path.Combine(vWorkingDirectory, aFilePath);
@@ -116,7 +117,15 @@ public sealed partial class SourceControlActions : ISourceControlActions
             return string.Join('\n', vHeader.Concat(vLines.Select(aLine => "+" + aLine)));
         }
 
-        var vDiffResult = await RunGitAsync(vWorkingDirectory, aCt, "diff", "HEAD", "--", aFilePath).ConfigureAwait(false);
+        // A renamed file is compared with the text it had under its old name.
+        var vArguments = new List<string> { "--literal-pathspecs", "diff", "HEAD", "-M", "--", aFilePath };
+        if (!vInLastCheckIn)
+        {
+            var vEntries = await ReadStatusEntriesAsync(vWorkingDirectory, aCt).ConfigureAwait(false);
+            vArguments.AddRange(vEntries.Where(aEntry => aEntry.Path == aFilePath && aEntry.RenamedFrom is not null).Select(aEntry => aEntry.RenamedFrom!));
+        }
+
+        var vDiffResult = await RunGitAsync(vWorkingDirectory, aCt, vArguments.ToArray()).ConfigureAwait(false);
         vDiffResult.EnsureSuccess($"read the difference for '{aFilePath}' in");
         return vDiffResult.StandardOutput;
     }
@@ -136,14 +145,37 @@ public sealed partial class SourceControlActions : ISourceControlActions
             throw new ArgumentException("A check-in needs a message.", nameof(aMessage));
         }
 
-        var vWorkingDirectory = await ResolveWorkingDirectoryAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vWorkingDirectory = await ResolveRepositoryRootAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vChosen = aFilePaths.ToHashSet(StringComparer.Ordinal);
+        var vEntries = (await ReadStatusEntriesAsync(vWorkingDirectory, aCt).ConfigureAwait(false))
+            .Where(aEntry => vChosen.Contains(aEntry.Path))
+            .ToList();
 
-        var vAddArguments = new List<string> { "add", "--" };
-        vAddArguments.AddRange(aFilePaths);
-        var vAddResult = await RunGitAsync(vWorkingDirectory, aCt, vAddArguments.ToArray()).ConfigureAwait(false);
-        vAddResult.EnsureSuccess("stage the chosen files in");
+        // A change that is staged in full needs no staging, and git refuses to add the path of a removal already staged.
+        var vStagedInFull = vEntries.Where(aEntry => aEntry.WorkingState == ' ').Select(aEntry => aEntry.Path)
+            .Except(vEntries.Where(aEntry => aEntry.WorkingState != ' ').Select(aEntry => aEntry.Path), StringComparer.Ordinal)
+            .ToHashSet(StringComparer.Ordinal);
+        var vToStage = vChosen.Where(aPath => !vStagedInFull.Contains(aPath)).ToList();
+        if (vToStage.Count > 0)
+        {
+            var vAddArguments = new List<string> { "--literal-pathspecs", "add", "-A", "--" };
+            vAddArguments.AddRange(vToStage);
+            var vAddResult = await RunGitAsync(vWorkingDirectory, aCt, vAddArguments.ToArray()).ConfigureAwait(false);
+            vAddResult.EnsureSuccess("stage the chosen files in");
+        }
 
-        var vCommitResult = await RunGitAsync(vWorkingDirectory, aCt, "commit", "-m", aMessage).ConfigureAwait(false);
+        // Only the chosen files are committed, whatever else is already staged. A merge being finished is the one
+        // case git will not commit in part, so there the whole staged merge goes in.
+        var vCommitArguments = new List<string> { "--literal-pathspecs", "commit", "-m", aMessage };
+        var vMerging = (await RunGitAsync(vWorkingDirectory, aCt, "rev-parse", "--verify", "-q", "MERGE_HEAD").ConfigureAwait(false)).ExitCode == 0;
+        if (!vMerging)
+        {
+            vCommitArguments.Add("--");
+            vCommitArguments.AddRange(vChosen);
+            vCommitArguments.AddRange(vEntries.Where(aEntry => aEntry.RenamedFrom is not null).Select(aEntry => aEntry.RenamedFrom!));
+        }
+
+        var vCommitResult = await RunGitAsync(vWorkingDirectory, aCt, vCommitArguments.ToArray()).ConfigureAwait(false);
         vCommitResult.EnsureSuccess("check in");
     }
 
@@ -522,6 +554,25 @@ public sealed partial class SourceControlActions : ISourceControlActions
         return File.Exists(vProjectPath) ? Path.GetDirectoryName(vProjectPath) ?? vProjectPath : vProjectPath;
     }
 
+    /// <summary>
+    /// The top folder of the repository the project is in. Git names changed files from there, so a project that is a
+    /// folder inside a larger repository reads, compares and checks in those names from there too (REQ-UI-042).
+    /// </summary>
+    private async Task<string> ResolveRepositoryRootAsync(int aProjectId, CancellationToken aCt)
+    {
+        var vWorkingDirectory = await ResolveWorkingDirectoryAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vResult = await RunGitAsync(vWorkingDirectory, aCt, "rev-parse", "--show-toplevel").ConfigureAwait(false);
+        return vResult.ExitCode == 0 && vResult.StandardOutput.Trim().Length > 0 ? vResult.StandardOutput.Trim() : vWorkingDirectory;
+    }
+
+    /// <summary>Every changed file, a new folder's files one by one rather than as the folder's name (REQ-UI-042).</summary>
+    private static async Task<List<StatusEntry>> ReadStatusEntriesAsync(string aRepositoryRoot, CancellationToken aCt)
+    {
+        var vResult = await RunGitAsync(aRepositoryRoot, aCt, "status", "--porcelain=v1", "--untracked-files=all", "-z").ConfigureAwait(false);
+        vResult.EnsureSuccess("read the changes of");
+        return ParsePorcelainStatus(vResult.StandardOutput);
+    }
+
     /// <summary>Whether the repository has at least one check-in yet (REQ-UI-042).</summary>
     private static async Task<bool> HasHeadAsync(string aWorkingDirectory, CancellationToken aCt)
     {
@@ -581,11 +632,16 @@ public sealed partial class SourceControlActions : ISourceControlActions
             var vY = vToken[1];
             var vPath = vToken[3..];
 
+            string? vRenamedFrom = null;
             if (vX is 'R' or 'C' || vY is 'R' or 'C')
             {
                 // A rename or copy carries the original path as its own NUL-terminated field next;
                 // Chatur shows the file at the path it has now.
                 vIndex++;
+                if ((vX == 'R' || vY == 'R') && vIndex < vTokens.Length)
+                {
+                    vRenamedFrom = vTokens[vIndex];
+                }
             }
 
             var vState = (vX, vY) switch
@@ -598,7 +654,7 @@ public sealed partial class SourceControlActions : ISourceControlActions
                 _ => "modified",
             };
 
-            vResult.Add(new StatusEntry(vPath, vState));
+            vResult.Add(new StatusEntry(vPath, vState, vY, vRenamedFrom));
         }
 
         return vResult;
@@ -635,8 +691,11 @@ public sealed partial class SourceControlActions : ISourceControlActions
         return vResult;
     }
 
-    /// <summary>One entry from <c>git status --porcelain</c>: a path and its three-state summary.</summary>
-    private readonly record struct StatusEntry(string Path, string State);
+    /// <summary>
+    /// One entry from <c>git status --porcelain</c>: a path, its three-state summary, git's letter for what is not yet
+    /// staged (a space when all of it is) and the name a renamed file had before.
+    /// </summary>
+    private readonly record struct StatusEntry(string Path, string State, char WorkingState, string? RenamedFrom);
 
     /// <summary>
     /// Runs <c>git</c> as a subprocess in <paramref name="aWorkingDirectory"/> and captures its

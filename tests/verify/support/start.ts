@@ -19,3 +19,16 @@ export async function openFoldersDialog(aPage: Page, aButtonTestId = 'manage-fol
   }).toPass({ timeout: 30_000 });
   return vDialog;
 }
+
+/**
+ * Closes the open project through File > Close folder. A spec calls it before it removes its projects from the
+ * database: the running app would otherwise keep a project that no longer exists, and every later page fails on it.
+ */
+export async function closeOpenProject(aPage: Page): Promise<void> {
+  await aPage.goto('/', { waitUntil: 'networkidle' });
+  await expect(async () => {
+    if ((await aPage.getByTestId('menu-file-close').count()) === 0) await aPage.getByTestId('menu-file').click();
+    await aPage.getByTestId('menu-file-close').click({ timeout: 2_000 });
+    await expect(aPage).toHaveURL(/\/start/, { timeout: 10_000 });
+  }).toPass({ timeout: 45_000 });
+}

@@ -30,6 +30,9 @@ public sealed class MauiAppPaths : IAppPaths
     /// </summary>
     private static string OwnerFolder()
     {
+        // Before the owner's folder is looked at, let alone an older build's files copied into it.
+        TestDataGuard.RefuseUnnamedTestStart(Environment.GetEnvironmentVariable, AppContext.BaseDirectory);
+
         var vMauiFolder = FileSystem.AppDataDirectory;
         if (!OperatingSystem.IsMacCatalyst())
         {

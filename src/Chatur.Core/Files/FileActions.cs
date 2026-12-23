@@ -36,7 +36,8 @@ public sealed class FileActions : IFileActions
     /// <inheritdoc />
     public async Task<IReadOnlyList<FileTreeNode>> TreeAsync(int aProjectId, CancellationToken aCt = default)
     {
-        var vProjectPath = await LoadProjectPathAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vStoredPath = await LoadStoredPathAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vProjectPath = FolderOf(vStoredPath);
         if (string.IsNullOrEmpty(vProjectPath) || !Directory.Exists(vProjectPath))
         {
             return [];
@@ -44,7 +45,7 @@ public sealed class FileActions : IFileActions
 
         var vShowHidden = await ShowHiddenAsync(aCt).ConfigureAwait(false);
         var vLevel = ReadLevel(vProjectPath, vProjectPath, vShowHidden) ?? [];
-        var vSolution = SolutionOf(vProjectPath);
+        var vSolution = SolutionOf(vStoredPath);
         if (vSolution is null)
         {
             return vLevel;
@@ -64,7 +65,8 @@ public sealed class FileActions : IFileActions
     /// <inheritdoc />
     public async Task<IReadOnlyList<FileTreeNode>> ChildrenAsync(int aProjectId, string aRelativeFolder, CancellationToken aCt = default)
     {
-        var vProjectPath = await LoadProjectPathAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vStoredPath = await LoadStoredPathAsync(aProjectId, aCt).ConfigureAwait(false);
+        var vProjectPath = FolderOf(vStoredPath);
         var vFolder = ResolveSafePath(vProjectPath, aRelativeFolder);
         if (!Directory.Exists(vFolder))
         {
@@ -73,7 +75,7 @@ public sealed class FileActions : IFileActions
 
         var vShowHidden = await ShowHiddenAsync(aCt).ConfigureAwait(false);
         var vNodes = ReadLevel(vProjectPath, vFolder, vShowHidden) ?? [];
-        return SolutionOf(vProjectPath) is { } vSolution ? MarkProjects(vNodes, vProjectPath, vSolution) : vNodes;
+        return SolutionOf(vStoredPath) is { } vSolution ? MarkProjects(vNodes, vProjectPath, vSolution) : vNodes;
     }
 
     /// <inheritdoc />
@@ -112,7 +114,7 @@ public sealed class FileActions : IFileActions
     {
         var vProjectPath = await LoadProjectPathAsync(aProjectId, aCt).ConfigureAwait(false);
         var vFullPath = ResolveSafePath(vProjectPath, aRelativePath);
-        return await File.ReadAllTextAsync(vFullPath, aCt).ConfigureAwait(false);
+        return TextFileEncoding.Decode(await File.ReadAllBytesAsync(vFullPath, aCt).ConfigureAwait(false));
     }
 
     /// <summary>Whether a name is hidden in Files until the account shows hidden files: a leading dot, or Visual Studio's own .vs (BRD-225).</summary>
@@ -121,11 +123,18 @@ public sealed class FileActions : IFileActions
         aName.StartsWith('.') || string.Equals(aName, ".vs", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The solution file the tree is rooted in: the first <c>.sln</c> or <c>.slnx</c> directly in the project's folder, so
-    /// a project opened first and given its solution afterwards shows the solution as its root too (REQ-UI-125).
+    /// The solution file the tree is rooted in: the one the project was opened from; for a project opened as a folder,
+    /// the first <c>.sln</c> or <c>.slnx</c> directly in it, so a project opened first and given its solution afterwards
+    /// shows the solution as its root too (REQ-UI-125, REQ-UI-039).
     /// </summary>
-    private static string? SolutionOf(string aFolder)
+    private static string? SolutionOf(string aStoredPath)
     {
+        if (File.Exists(aStoredPath) && SolutionProjects.IsSolutionFile(aStoredPath))
+        {
+            return aStoredPath;
+        }
+
+        var aFolder = FolderOf(aStoredPath);
         try
         {
             return Directory.Exists(aFolder)
@@ -150,24 +159,30 @@ public sealed class FileActions : IFileActions
         return aNodes.Select(n => n.IsFolder && vFolders.Contains(n.RelativePath) ? n with { IsProject = true } : n).ToList();
     }
 
-    private async Task<string> LoadProjectPathAsync(int aProjectId, CancellationToken aCt)
+    // A solution's project path is its .sln file; the files to browse are in the folder around it.
+    private static string FolderOf(string aStoredPath) =>
+        File.Exists(aStoredPath) ? Path.GetDirectoryName(aStoredPath) ?? string.Empty : aStoredPath;
+
+    private async Task<string> LoadProjectPathAsync(int aProjectId, CancellationToken aCt) =>
+        FolderOf(await LoadStoredPathAsync(aProjectId, aCt).ConfigureAwait(false));
+
+    private async Task<string> LoadStoredPathAsync(int aProjectId, CancellationToken aCt)
     {
         using var vConnection = objDb.OpenConnection();
         var vCommand = new CommandDefinition(
             "SELECT Path FROM Project WHERE ProjectId = @aProjectId",
             new { aProjectId },
             cancellationToken: aCt);
-        var vPath = await vConnection.QuerySingleOrDefaultAsync<string>(vCommand).ConfigureAwait(false) ?? string.Empty;
-
-        // A solution's project path is its .sln file; the files to browse are in the folder around it.
-        return File.Exists(vPath) ? Path.GetDirectoryName(vPath) ?? string.Empty : vPath;
+        return await vConnection.QuerySingleOrDefaultAsync<string>(vCommand).ConfigureAwait(false) ?? string.Empty;
     }
 
     private static string ResolveSafePath(string aProjectPath, string aRelativePath)
     {
         var vRoot = Path.GetFullPath(aProjectPath);
         var vFullPath = Path.GetFullPath(Path.Combine(vRoot, aRelativePath));
-        if (!vFullPath.StartsWith(vRoot, StringComparison.OrdinalIgnoreCase))
+        // The separator keeps a sibling folder whose name merely begins with the project's from counting as inside it.
+        if (!string.Equals(vFullPath, vRoot, StringComparison.OrdinalIgnoreCase)
+            && !vFullPath.StartsWith(Path.TrimEndingDirectorySeparator(vRoot) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         {
             throw new UnauthorizedAccessException("The requested path is outside the project.");
         }
@@ -275,7 +290,7 @@ public sealed class FileActions : IFileActions
     private static string Relative(string aRoot, string aPath) => Path.GetRelativePath(aRoot, aPath).Replace('\\', '/');
 
     /// <inheritdoc />
-    /// <remarks>Writes the new text straight to disk under the project's own root (REQ-FN-044); the same sandboxing as <see cref="ReadAsync"/> refuses a path that would escape the project.</remarks>
+    /// <remarks>Writes the new text straight to disk under the project's own root, in the encoding the file already has (REQ-FN-044); the same sandboxing as <see cref="ReadAsync"/> refuses a path that would escape the project.</remarks>
     public async Task SaveAsync(int aProjectId, string aRelativePath, string aContent, CancellationToken aCt = default)
     {
         var vProjectPath = await LoadProjectPathAsync(aProjectId, aCt).ConfigureAwait(false);
@@ -286,6 +301,7 @@ public sealed class FileActions : IFileActions
             Directory.CreateDirectory(vDirectory);
         }
 
-        await File.WriteAllTextAsync(vFullPath, aContent, aCt).ConfigureAwait(false);
+        var vExisting = File.Exists(vFullPath) ? await File.ReadAllBytesAsync(vFullPath, aCt).ConfigureAwait(false) : [];
+        await File.WriteAllBytesAsync(vFullPath, TextFileEncoding.Encode(aContent, vExisting), aCt).ConfigureAwait(false);
     }
 }

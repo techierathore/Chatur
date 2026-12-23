@@ -76,7 +76,7 @@
                             <SelectTrigger Class="w-64 rounded-full" data-testid="@($"tier-{vTierNumber}-add")">
                                 <SelectValue Placeholder="@(vAvailable.Count == 0 ? "No models to add" : "Add a model")" />
                             </SelectTrigger>
-                            <SelectContent data-testid="@($"tier-{vTierNumber}-add-pop")">
+                            <SelectContent MatchTriggerWidth="false" data-testid="@($"tier-{vTierNumber}-add-pop")">
                                 @foreach (var vCandidate in vAvailable)
                                 {
                                     var vCandidateId = vCandidate.ModelId;
@@ -146,11 +146,12 @@
                     <DataTableColumn TData="WorkRow" TValue="string" Property="@(r => r.Label)" Header="Kind of work" CellClass="font-medium whitespace-nowrap" />
                     <DataTableColumn TData="WorkRow" TValue="string" Property="@(r => r.Kind)" Header="Tier" Width="220px">
                         <CellTemplate Context="work">
-                            <Select TValue="string" Value="@work.Tier.ToString()" DisplayTextSelector="@(t => $"Tier {t}")"
+                            <Select TValue="string" Value="@work.Tier?.ToString()" DisplayTextSelector="@(t => $"Tier {t}")"
                                     ValueChanged="@(async (string? aValue) => await SetWorkTierAsync(work, aValue))"
                                     Class="flex h-7 w-40" data-testid="@($"{work.Kind}-tier")">
                                 <SelectTrigger Class="h-7 w-40 py-0 rounded-full" data-testid="@($"{work.Kind}-tier-button")">
-                                    <SelectValue />
+                                    @* A kind of work nobody set takes the agent's own tier, so it says so instead of naming a tier that is not in force (REQ-FN-019). *@
+                                    <SelectValue Placeholder="Agent's tier" />
                                 </SelectTrigger>
                                 <SelectContent MatchTriggerWidth="false" data-testid="@($"{work.Kind}-tier-pop")">
                                     @for (var vTierNumber = 1; vTierNumber <= 3; vTierNumber++)

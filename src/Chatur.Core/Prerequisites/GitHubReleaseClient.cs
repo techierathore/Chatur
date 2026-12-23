@@ -56,16 +56,25 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient
             return null;
         }
 
-        await using var vStream = await vResponse.Content.ReadAsStreamAsync(aCt).ConfigureAwait(false);
-        using var vDocument = await JsonDocument.ParseAsync(vStream, cancellationToken: aCt).ConfigureAwait(false);
-        var vReleases = vDocument.RootElement;
-        if (vReleases.ValueKind != JsonValueKind.Array || vReleases.GetArrayLength() == 0)
+        try
         {
-            objLogger.LogInformation("No release found for techierathore/Chatur yet.");
+            await using var vStream = await vResponse.Content.ReadAsStreamAsync(aCt).ConfigureAwait(false);
+            using var vDocument = await JsonDocument.ParseAsync(vStream, cancellationToken: aCt).ConfigureAwait(false);
+            var vReleases = vDocument.RootElement;
+            if (vReleases.ValueKind != JsonValueKind.Array || vReleases.GetArrayLength() == 0)
+            {
+                objLogger.LogInformation("No release found for techierathore/Chatur yet.");
+                return null;
+            }
+
+            return ParseRelease(vReleases[0]);
+        }
+        catch (Exception vEx) when (vEx is JsonException or IOException or HttpRequestException or InvalidOperationException or FormatException)
+        {
+            // A sign-in page of a hotel network, or an answer cut short, is no release list: nothing is offered.
+            objLogger.LogWarning(vEx, "The release feed answered with something that is not a release list.");
             return null;
         }
-
-        return ParseRelease(vReleases[0]);
     }
 
     private static GitHubRelease ParseRelease(JsonElement aRelease)

@@ -146,4 +146,36 @@ public sealed class ThemeActionsTests : MigratedDatabaseFixture
             File.Delete(vPath);
         }
     }
+
+    /// <summary>
+    /// When a theme file holds something that is not a colour, is not an object, or carries a number beside the
+    /// required values, then it is refused with a reason, nothing is stored and the list still reads (REQ-UI-038).
+    /// </summary>
+    [Theory]
+    [InlineData("[1, 2]", "light")]
+    [InlineData("number", "radius")]
+    [InlineData("css", "not a colour")]
+    public async Task AddFromFileRefusesAFileThatWouldBreakThePage(string aCase, string aReason)
+    {
+        var vJson = aCase switch
+        {
+            "number" => ValidThemeJson.Replace("\"light\": {", "\"light\": {\"radius\":5,"),
+            "css" => ValidThemeJson.Replace("oklch(0.18 0 0)", "red} body{display:none"),
+            _ => aCase
+        };
+        var vFile = Path.Combine(Path.GetTempPath(), $"broken-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(vFile, vJson);
+        var vActions = new ThemeActions(CreateFactory(), new AppState());
+        try
+        {
+            var vError = await Assert.ThrowsAsync<ArgumentException>(() => vActions.AddFromFileAsync(vFile));
+
+            Assert.Contains(aReason, vError.Message);
+            Assert.Equal(4, (await vActions.ListAsync()).Count);
+        }
+        finally
+        {
+            File.Delete(vFile);
+        }
+    }
 }

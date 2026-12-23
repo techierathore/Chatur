@@ -19,21 +19,25 @@ public static class InstallationId
     public static async Task<string> GetOrCreateAsync(IDbConnectionFactory aDb, IClock aClock, CancellationToken aCt = default)
     {
         using var vConnection = aDb.OpenInstallConnection();
+        const string vRead = "SELECT DeviceId FROM Installation ORDER BY InstallationId LIMIT 1";
 
         var vExisting = await vConnection.QueryFirstOrDefaultAsync<string>(
-            new CommandDefinition("SELECT DeviceId FROM Installation ORDER BY InstallationId LIMIT 1", cancellationToken: aCt)).ConfigureAwait(false);
+            new CommandDefinition(vRead, cancellationToken: aCt)).ConfigureAwait(false);
         if (vExisting is not null)
         {
             return vExisting;
         }
 
-        var vDeviceId = Guid.NewGuid().ToString("N");
+        // On first run the sign-in and the X-Device-Id header of another call can both find no row. One
+        // statement that inserts only into an empty table lets exactly one of them win; every caller then
+        // reads the row that was kept, never the id it made itself.
         await vConnection.ExecuteAsync(
             new CommandDefinition(
-                "INSERT INTO Installation (DeviceId, CreatedUtc) VALUES (@DeviceId, @CreatedUtc)",
-                new { DeviceId = vDeviceId, CreatedUtc = aClock.UtcNow.ToString("O") },
+                "INSERT INTO Installation (DeviceId, CreatedUtc) SELECT @DeviceId, @CreatedUtc WHERE NOT EXISTS (SELECT 1 FROM Installation)",
+                new { DeviceId = Guid.NewGuid().ToString("N"), CreatedUtc = aClock.UtcNow.ToString("O") },
                 cancellationToken: aCt)).ConfigureAwait(false);
 
-        return vDeviceId;
+        return await vConnection.QuerySingleAsync<string>(
+            new CommandDefinition(vRead, cancellationToken: aCt)).ConfigureAwait(false);
     }
 }

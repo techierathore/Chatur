@@ -46,7 +46,7 @@
                             <SelectContent data-testid="field-signin-pop">
                                 <SelectItem Value="@("key")" Text="Pasted key" TValue="string" data-testid="signin-key">Pasted key</SelectItem>
                                 <SelectItem Value="@("browser")" Text="Sign in with the browser" TValue="string" Disabled="@(Connector != "OpenAI")" data-testid="signin-browser">Sign in with the browser</SelectItem>
-                                <SelectItem Value="@("none")" Text="No sign-in" TValue="string" data-testid="signin-none">No sign-in</SelectItem>
+                                <SelectItem Value="@("none")" Text="No sign-in" TValue="string" Disabled="@(Connector != "Ollama")" data-testid="signin-none">No sign-in</SelectItem>
                             </SelectContent>
                         </Select>
                     </FieldContent>

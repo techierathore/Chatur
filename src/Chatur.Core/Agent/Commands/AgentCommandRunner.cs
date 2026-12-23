@@ -607,19 +607,17 @@ public sealed partial class AgentCommandRunner : IAgentCommandRunner
             "SELECT Code, Name FROM Role WHERE RoleId = @aRoleId;", new { aRoleId }, cancellationToken: aCt)).ConfigureAwait(false);
     }
 
-    /// <summary>The agent's commands: Chatur's own list for the four agents, the stored ones for an agent the owner added.</summary>
+    /// <summary>The agent's commands: Chatur's own list for the four agents and any the owner added to them (REQ-UI-027); the stored ones for an agent the owner added.</summary>
     private async Task<IReadOnlyList<AgentCommand>> CommandsOfAsync(AgentRow aAgent, CancellationToken aCt)
     {
-        if (AgentCommandCatalogue.Covers(aAgent.Code))
-        {
-            return AgentCommandCatalogue.ForRole(aAgent.Code);
-        }
-
         using var vConnection = objDb.OpenConnection();
         var vStored = await vConnection.QueryAsync<(string Command, string? Description)>(new CommandDefinition(
             "SELECT c.Command, c.Description FROM RoleCommand c JOIN Role r ON r.RoleId = c.RoleId WHERE r.Code = @Code ORDER BY c.RoleCommandId;",
             new { aAgent.Code }, cancellationToken: aCt)).ConfigureAwait(false);
-        return vStored.Select(s => new AgentCommand(aAgent.Code, s.Command.TrimStart('*'), string.Empty, s.Description ?? string.Empty, AgentCommandKind.Guided)).ToList();
+        var vOwn = vStored.Select(s => new AgentCommand(aAgent.Code, s.Command.TrimStart('*'), string.Empty, s.Description ?? string.Empty, AgentCommandKind.Guided)).ToList();
+        return AgentCommandCatalogue.Covers(aAgent.Code)
+            ? [.. AgentCommandCatalogue.ForRole(aAgent.Code), .. vOwn.Where(c => AgentCommandCatalogue.Find(aAgent.Code, c.Code.Split(' ', 2)[0]) is null)]
+            : vOwn;
     }
 
     private async Task<ProjectRow> ProjectAsync(int aProjectId, CancellationToken aCt)

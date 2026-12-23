@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using Chatur.Core.Actions;
 using Chatur.Core.Data;
@@ -179,104 +180,129 @@ public sealed class CorrectionActions : ICorrectionActions
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A kept correction is in force (REQ-FN-037): keeping one that had been undone puts its new wording back,
+    /// in the same transaction, the way the mockup's Keep on an undone row "brings this correction back".
+    /// </remarks>
     /// <exception cref="KeyNotFoundException">No correction has <paramref name="aCorrectionId"/>.</exception>
     public async Task KeepAsync(int aCorrectionId, CancellationToken aCt = default)
     {
         using var vConnection = objConnections.OpenConnection();
-        var vAffected = await vConnection.ExecuteAsync(new CommandDefinition(
-            "UPDATE Correction SET Status = 'Kept' WHERE CorrectionId = @aCorrectionId",
-            new { aCorrectionId },
-            cancellationToken: aCt)).ConfigureAwait(false);
-        if (vAffected == 0)
+        using var vTransaction = vConnection.BeginTransaction();
+        var vCorrection = await ReadAsync(vConnection, vTransaction, aCorrectionId, aCt).ConfigureAwait(false);
+        await SetStatusAsync(vConnection, vTransaction, aCorrectionId, "Kept", aCt).ConfigureAwait(false);
+        if (vCorrection.Status == "Undone")
         {
-            throw new KeyNotFoundException($"No correction with id {aCorrectionId}.");
+            await PutWordingAsync(vConnection, vTransaction, vCorrection.Target, vCorrection.After, "Correction kept again.", aCt)
+                .ConfigureAwait(false);
         }
+
+        vTransaction.Commit();
     }
 
     /// <inheritdoc />
     /// <remarks>
-    /// When <c>Target</c> names a role's <c>Code</c> the role's wording is put back to <c>Before</c> as a new, versioned save (the same trail
-    /// <see cref="Roles.RoleActions.SaveAsync"/> writes), so the history panel shows the undo
-    /// honestly rather than silently rewriting the row. A <c>rule:&lt;id&gt;</c> or
-    /// <c>step:&lt;process&gt;/&lt;step&gt;</c> target has its text put back the same way. A
-    /// <c>Target</c> that names anything else still moves to <c>Undone</c>.
+    /// The wording before the correction is put back, in the same transaction as the status. A role's goes back
+    /// as a new, versioned save (the same trail <see cref="Roles.RoleActions.SaveAsync"/> writes), so the history
+    /// panel shows the undo honestly rather than silently rewriting the row. A <c>Target</c> that names nothing
+    /// Chatur holds still moves to <c>Undone</c>. Undoing an already undone correction changes nothing.
     /// </remarks>
     /// <exception cref="KeyNotFoundException">No correction has <paramref name="aCorrectionId"/>.</exception>
     public async Task UndoAsync(int aCorrectionId, CancellationToken aCt = default)
     {
         using var vConnection = objConnections.OpenConnection();
-
-        var vCorrectionRow = await vConnection.QuerySingleOrDefaultAsync<CorrectionRow>(new CommandDefinition(
-            "SELECT CorrectionId, Target, Before, After, Why, Status, CreatedUtc FROM Correction WHERE CorrectionId = @aCorrectionId",
-            new { aCorrectionId },
-            cancellationToken: aCt)).ConfigureAwait(false);
-        if (vCorrectionRow is null)
-        {
-            throw new KeyNotFoundException($"No correction with id {aCorrectionId}.");
-        }
-
-        var vCorrection = ToCorrection(vCorrectionRow);
-
-        await vConnection.ExecuteAsync(new CommandDefinition(
-            "UPDATE Correction SET Status = 'Undone' WHERE CorrectionId = @aCorrectionId",
-            new { aCorrectionId },
-            cancellationToken: aCt)).ConfigureAwait(false);
-
-        if (string.IsNullOrEmpty(vCorrection.Before))
+        using var vTransaction = vConnection.BeginTransaction();
+        var vCorrection = await ReadAsync(vConnection, vTransaction, aCorrectionId, aCt).ConfigureAwait(false);
+        if (vCorrection.Status == "Undone")
         {
             return;
         }
 
-        if (vCorrection.Target.StartsWith(RulePrefix, StringComparison.Ordinal)
-            && int.TryParse(vCorrection.Target.AsSpan(RulePrefix.Length), out var vRuleId))
+        await SetStatusAsync(vConnection, vTransaction, aCorrectionId, "Undone", aCt).ConfigureAwait(false);
+        await PutWordingAsync(vConnection, vTransaction, vCorrection.Target, vCorrection.Before, "Correction undone.", aCt)
+            .ConfigureAwait(false);
+        vTransaction.Commit();
+    }
+
+    private static async Task<Correction> ReadAsync(IDbConnection aConnection, IDbTransaction aTransaction, int aCorrectionId, CancellationToken aCt)
+    {
+        var vRow = await aConnection.QuerySingleOrDefaultAsync<CorrectionRow>(new CommandDefinition(
+            "SELECT CorrectionId, Target, Before, After, Why, Status, CreatedUtc FROM Correction WHERE CorrectionId = @aCorrectionId",
+            new { aCorrectionId },
+            aTransaction,
+            cancellationToken: aCt)).ConfigureAwait(false);
+        return vRow is null ? throw new KeyNotFoundException($"No correction with id {aCorrectionId}.") : ToCorrection(vRow);
+    }
+
+    private static Task<int> SetStatusAsync(IDbConnection aConnection, IDbTransaction aTransaction, int aCorrectionId, string aStatus, CancellationToken aCt) =>
+        aConnection.ExecuteAsync(new CommandDefinition(
+            "UPDATE Correction SET Status = @aStatus WHERE CorrectionId = @aCorrectionId",
+            new { aCorrectionId, aStatus },
+            aTransaction,
+            cancellationToken: aCt));
+
+    /// <summary>
+    /// Writes one side of a correction over what its target holds now: a <c>rule:&lt;id&gt;</c>, a
+    /// <c>step:&lt;process&gt;/&lt;step&gt;</c>, or a role named by its bare code. Empty wording writes nothing.
+    /// </summary>
+    private static async Task PutWordingAsync(
+        IDbConnection aConnection, IDbTransaction aTransaction, string aTarget, string aWording, string aWhatChanged, CancellationToken aCt)
+    {
+        if (string.IsNullOrEmpty(aWording))
         {
-            await vConnection.ExecuteAsync(new CommandDefinition(
-                "UPDATE Rule SET Text = @Before, Version = Version + 1 WHERE RuleId = @vRuleId",
-                new { vCorrection.Before, vRuleId },
+            return;
+        }
+
+        if (aTarget.StartsWith(RulePrefix, StringComparison.Ordinal)
+            && int.TryParse(aTarget.AsSpan(RulePrefix.Length), out var vRuleId))
+        {
+            await aConnection.ExecuteAsync(new CommandDefinition(
+                "UPDATE Rule SET Text = @aWording, Version = Version + 1 WHERE RuleId = @vRuleId",
+                new { aWording, vRuleId },
+                aTransaction,
                 cancellationToken: aCt)).ConfigureAwait(false);
             return;
         }
 
-        if (vCorrection.Target.StartsWith(StepPrefix, StringComparison.Ordinal))
+        if (aTarget.StartsWith(StepPrefix, StringComparison.Ordinal))
         {
-            var vParts = vCorrection.Target[StepPrefix.Length..].Split('/', 2);
+            var vParts = aTarget[StepPrefix.Length..].Split('/', 2);
             if (vParts.Length == 2)
             {
-                await vConnection.ExecuteAsync(new CommandDefinition(
-                    "UPDATE ProcessStepText SET Text = @Before, Version = Version + 1 WHERE ProcessCode = @ProcessCode AND StepCode = @StepCode",
-                    new { vCorrection.Before, ProcessCode = vParts[0], StepCode = vParts[1] },
+                await aConnection.ExecuteAsync(new CommandDefinition(
+                    "UPDATE ProcessStepText SET Text = @aWording, Version = Version + 1 WHERE ProcessCode = @ProcessCode AND StepCode = @StepCode",
+                    new { aWording, ProcessCode = vParts[0], StepCode = vParts[1] },
+                    aTransaction,
                     cancellationToken: aCt)).ConfigureAwait(false);
             }
 
             return;
         }
 
-        var vRoleId = await vConnection.QuerySingleOrDefaultAsync<int?>(new CommandDefinition(
-            "SELECT RoleId FROM Role WHERE Code = @Target",
-            new { vCorrection.Target },
+        var vRole = await aConnection.QuerySingleOrDefaultAsync<RoleWordingRow>(new CommandDefinition(
+            "SELECT RoleId, Wording, Version FROM Role WHERE Code = @aTarget",
+            new { aTarget },
+            aTransaction,
             cancellationToken: aCt)).ConfigureAwait(false);
-        if (vRoleId is null)
+        if (vRole is null)
         {
             return;
         }
 
-        var vCurrentVersion = await vConnection.QuerySingleAsync<int>(new CommandDefinition(
-            "SELECT Version FROM Role WHERE RoleId = @vRoleId", new { vRoleId }, cancellationToken: aCt))
-            .ConfigureAwait(false);
-        var vNewVersion = vCurrentVersion + 1;
+        var vNewVersion = vRole.Version + 1;
         var vNowUtc = DateTime.UtcNow.ToString("O");
-
-        await vConnection.ExecuteAsync(new CommandDefinition(
-            "UPDATE Role SET Wording = @Before, Version = @vNewVersion, ValidFromUtc = @vNowUtc WHERE RoleId = @vRoleId",
-            new { vCorrection.Before, vNewVersion, vNowUtc, vRoleId },
+        await aConnection.ExecuteAsync(new CommandDefinition(
+            "UPDATE Role SET Wording = @aWording, Version = @vNewVersion, ValidFromUtc = @vNowUtc WHERE RoleId = @RoleId",
+            new { aWording, vNewVersion, vNowUtc, vRole.RoleId },
+            aTransaction,
             cancellationToken: aCt)).ConfigureAwait(false);
-
-        await vConnection.ExecuteAsync(new CommandDefinition(
+        await aConnection.ExecuteAsync(new CommandDefinition(
             """
             INSERT INTO RoleVersionHistory (RoleId, Version, Wording, ValidFromUtc, WhatChanged)
-            VALUES (@vRoleId, @vNewVersion, @Before, @vNowUtc, 'Correction undone.')
+            VALUES (@RoleId, @vNewVersion, @aWording, @vNowUtc, @aWhatChanged)
             """,
-            new { vRoleId, vNewVersion, vCorrection.Before, vNowUtc },
+            new { vRole.RoleId, vNewVersion, aWording, vNowUtc, aWhatChanged },
+            aTransaction,
             cancellationToken: aCt)).ConfigureAwait(false);
     }
 

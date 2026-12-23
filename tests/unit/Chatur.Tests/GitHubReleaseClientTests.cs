@@ -33,6 +33,18 @@ public sealed class GitHubReleaseClientTests
         Assert.Null(vRelease);
     }
 
+    /// <summary>
+    /// When the feed answers 200 with a page that is not a release list (a network's own sign-in page), then no release is
+    /// reported and nothing is thrown at Prerequisites (REQ-FN-013).
+    /// </summary>
+    [Fact]
+    public async Task LatestReleaseAsyncReturnsNullForAnAnswerThatIsNotJson()
+    {
+        var vClient = ClientReturning(HttpStatusCode.OK, "<html>Sign in to this network</html>");
+
+        Assert.Null(await vClient.LatestReleaseAsync());
+    }
+
     /// <summary>When a release exists, then its tag, commit, publish date and assets are all read out.</summary>
     [Fact]
     public async Task LatestReleaseAsyncParsesARealRelease()

@@ -4,8 +4,9 @@ using Dapper;
 namespace Chatur.Core.Guards;
 
 /// <summary>
-/// Refuses a tool request the acting role's rights do not allow (REQ-UI-030). Reads
-/// <c>RoleRight</c> rows and nothing else (Architecture §5 "Guards").
+/// Refuses a tool request the acting role's rights do not allow (REQ-UI-030), and a file write that
+/// marks a requirement verified unless the role holds "mark-verified" (REQ-FN-030). Decides from
+/// <c>RoleRight</c> rows (Architecture §5 "Guards").
 /// </summary>
 /// <remarks>
 /// Implemented by cluster O ahead of cluster K/L (REQ-NFR-005 needs a real rule to test against
@@ -18,6 +19,7 @@ public sealed class RoleRightsGuard : IToolGuard
 {
     private const string WriteTool = "edit-file";
     private const string DocsAction = "write-docs";
+    private const string MarkVerifiedAction = "mark-verified";
 
     private readonly IDbConnectionFactory objDb;
 
@@ -30,6 +32,56 @@ public sealed class RoleRightsGuard : IToolGuard
 
     /// <inheritdoc />
     public async Task<GuardResult> EvaluateAsync(ToolRequest aRequest, CancellationToken aCt = default)
+    {
+        var vResult = await EvaluateRightsAsync(aRequest, aCt).ConfigureAwait(false);
+        return vResult.Allowed && string.Equals(aRequest.ToolName, WriteTool, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(aRequest.FilePath)
+            ? await EvaluateVerifiedMarkAsync(aRequest, aRequest.FilePath, aCt).ConfigureAwait(false)
+            : vResult;
+    }
+
+    /// <summary>Refuses a checklist write that marks a requirement verified when the role may not mark one (REQ-FN-030).</summary>
+    private async Task<GuardResult> EvaluateVerifiedMarkAsync(ToolRequest aRequest, string aFilePath, CancellationToken aCt)
+    {
+        using var vConnection = objDb.OpenConnection();
+        var vProjectPath = await vConnection.QuerySingleOrDefaultAsync<string?>(new CommandDefinition(
+            "SELECT p.Path FROM Session s JOIN Project p ON p.ProjectId = s.ProjectId WHERE s.SessionId = @SessionId;",
+            new { aRequest.SessionId },
+            cancellationToken: aCt)).ConfigureAwait(false);
+        if (!VerifiedMarkRule.IsChecklist(aFilePath) && !VerifiedMarkRule.IsChecklist(TargetOf(vProjectPath, aFilePath)))
+        {
+            return GuardResult.Allow();
+        }
+
+        var vMarked = VerifiedMarkRule.NewlyVerified(aRequest.Before, aRequest.After);
+        if (vMarked.Count == 0)
+        {
+            return GuardResult.Allow();
+        }
+
+        var vMayMark = await vConnection.QuerySingleOrDefaultAsync<long?>(new CommandDefinition(
+            "SELECT rr.Allowed FROM RoleRight rr JOIN Session s ON s.RoleId = rr.RoleId WHERE s.SessionId = @SessionId AND rr.Action = @Action;",
+            new { aRequest.SessionId, Action = MarkVerifiedAction },
+            cancellationToken: aCt)).ConfigureAwait(false);
+        return vMayMark is not null && vMayMark.Value != 0
+            ? GuardResult.Allow()
+            : GuardResult.Refuse(
+                $"Only the Verifier may mark a requirement verified. This edit of \"{aFilePath}\" would mark {string.Join(", ", vMarked)} verified, so nothing was written.");
+    }
+
+    /// <summary>The file a path really names once links are followed, so a link cannot rename a checklist.</summary>
+    private static string TargetOf(string? aProjectPath, string aFilePath)
+    {
+        try
+        {
+            return string.IsNullOrEmpty(aProjectPath) ? aFilePath : ResolveLinks(Path.GetFullPath(Path.Combine(Path.GetFullPath(aProjectPath), aFilePath)));
+        }
+        catch (Exception vException) when (vException is ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return aFilePath;
+        }
+    }
+
+    private async Task<GuardResult> EvaluateRightsAsync(ToolRequest aRequest, CancellationToken aCt)
     {
         using var vConnection = objDb.OpenConnection();
         var vCommand = new CommandDefinition(

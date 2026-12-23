@@ -97,6 +97,16 @@ public partial class SettingsMeasurements
     private static IReadOnlyDictionary<string, object>? RowHooks(MeasurementStream aStream) =>
         new Dictionary<string, object> { ["data-testid"] = $"stream-{StreamKey(aStream.Name)}", ["class"] = "border-t" };
 
+    /// <summary>A stream's record count, or a dash when its file could not be read.</summary>
+    private static string CountText(int aCount) =>
+        aCount == Chatur.Core.Measurements.MeasurementActions.Unreadable ? "—" : aCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>The tile's line under the count: the newest record's time on this machine's clock, as the table says it.</summary>
+    private static string NewestText(MeasurementStream aStream) =>
+        aStream.RecordCount == Chatur.Core.Measurements.MeasurementActions.Unreadable ? "could not be read"
+        : aStream.NewestUtc is { } vNewest ? $"newest {vNewest.ToLocalTime():HH:mm}"
+        : "no records yet";
+
     private string FailedStreamsText()
     {
         var vNames = (objStreams ?? []).Where(aStream => aStream.LastWriteFailed).Select(aStream => aStream.Name).ToList();

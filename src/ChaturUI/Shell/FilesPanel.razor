@@ -28,7 +28,7 @@
         else
         {
             <CascadingValue Value="this" IsFixed="true">
-                <TreeView SelectedValue="@objSelectedPath" SelectedValueChanged="OnSelectedPathChangedAsync" AriaLabel="Files">
+                <TreeView @key="objLoadedForProjectId" SelectedValue="@objSelectedPath" SelectedValueChanged="OnSelectedPathChangedAsync" AriaLabel="Files">
                     <FileTreeBranch Nodes="@objTree" />
                 </TreeView>
             </CascadingValue>

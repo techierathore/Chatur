@@ -6,14 +6,15 @@
 //    only where the acceptance line itself is about the database (REQ-UI-025) or where nothing in the UI can
 //    create the state (a Correction row, a RefusedWrite row). Every verdict is read back through the UI.
 //  - Shared state other writers also use (the selected project, the Appearance settings) is put back at the end.
-import { REPO_ROOT } from './support/verify-settings';
+import { REPO_ROOT, baseUrl, verifyPort } from './support/verify-settings';
+import { spawn } from 'child_process';
 import { test, expect, Page, Locator } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import * as path from 'path';
 import { signIn } from './support/auth';
 import { openFoldersDialog } from './support/start';
 import { ensureTestProvider, chooseTestModel } from './support/provider';
-import { startStubModel, ensureStubProvider, chooseStubModel, removeStubProvider } from './support/stub-model';
+import { startStubModel, startTextModel, ensureStubProvider, chooseStubModel, removeStubProvider } from './support/stub-model';
 import { query, run, snapshot, restore, ROLE_TABLES, Snapshot } from './support/db';
 import { APP_LOG } from './support/workbench-a';
 
@@ -124,7 +125,10 @@ const FIXTURE_ROOT = `${SETTINGS_B}/root`;
 
 /** Opens a fixture project through the real Start flow (names the root folder first when needed). */
 async function startFixtureProject(aPage: Page, aProject: string): Promise<void> {
-  await open(aPage, '/start?all=1', 'recent-side');
+  // an account that has opened nothing gets the empty start instead of the list, until a root folder is named
+  await aPage.goto('/start?all=1', { waitUntil: 'domcontentloaded' });
+  await expect(aPage.getByTestId('recent-side').or(aPage.getByTestId('empty-start-side'))).toBeVisible({ timeout: 90_000 });
+  await aPage.waitForTimeout(2000);
   const vItem = aPage.locator('[data-testid^="project-"][data-testid$="-name"]', { hasText: new RegExp(`^${aProject}$`) });
   if ((await vItem.count()) === 0) {
     await openFoldersDialog(aPage);
@@ -325,6 +329,143 @@ test('REQ-UI-027 edited wording, commands and rules are saved and used by the ne
   }
 });
 
+test('REQ-UI-027 the next session\'s model is told the saved wording, command and rule', async ({ page }) => {
+  test.setTimeout(480_000);
+  const vSnap = snapshot(ROLE_TABLES);
+  const vStub = await startTextModel();
+  try {
+    const vStamp = Date.now();
+    const vWording = `Verify UI-027 session wording ${vStamp}: the analyst writes requirements one at a time.`;
+    const vCommand = `*verify-ui027-${vStamp}`;
+    const vRule = `Verify UI-027 session rule ${vStamp}.`;
+    await openAgent(page, 'analyst');
+    await field(page, 'wording-text').fill(vWording);
+    await tab(page, 'commands');
+    await field(page, 'commands-text').fill(`${await field(page, 'commands-text').inputValue()}\n${vCommand}`);
+    await tab(page, 'rules');
+    await field(page, 'rules-text').fill(`${await field(page, 'rules-text').inputValue()}\n${vRule}`);
+    await save(page);
+
+    await ensureStubProvider(page, vStub);
+    mkdirSync(`${FIXTURE_ROOT}/GuardApp`, { recursive: true });
+    await startFixtureProject(page, 'GuardApp');
+    await askAgent(page, 'analyst', 'Say hello.', true, chooseStubModel);
+    const vTold = vStub.systemPrompts?.at(-1) ?? '';
+    expect(vTold, 'the model is told the saved wording').toContain(vWording);
+    expect(vTold, 'and the added command').toContain(vCommand);
+    expect(vTold, 'and the added rule').toContain(vRule);
+  } finally {
+    restore(vSnap);
+    await removeStubProvider(page);
+    await vStub.close();
+  }
+});
+
+/**
+ * A second copy of the app under test: the same published build, started on its own port with its own empty data
+ * folder, as the other machine would be. The build, the project folder and the settings come from the boot record.
+ */
+async function startSecondCopy(): Promise<{ url: string; stop: () => void }> {
+  const vAppPort = Number(new URL(baseUrl('http://localhost:5280')!).port);
+  const vBoot = JSON.parse(readFileSync(`${REPO}/tests/.artifacts/verify/boot-${vAppPort}.json`, 'utf8')) as { run_dir: string; project: string; env?: Record<string, string> };
+  const vRun = path.resolve(REPO, vBoot.run_dir);
+  const vData = `${SETTINGS_B}/second-machine-${Date.now()}`;
+  mkdirSync(vData, { recursive: true });
+  const vPort = verifyPort('SecondApp', vAppPort + 40);
+  const vUrl = `http://localhost:${vPort}`;
+  const vDll = `${path.basename(vBoot.project, '.csproj')}.dll`;
+  const vArgs = [`${vRun}/${vDll}`, '--urls', vUrl, '--contentRoot', path.resolve(REPO, path.dirname(vBoot.project))];
+  if (existsSync(`${vRun}/wwwroot`)) vArgs.push('--webroot', `${vRun}/wwwroot`);
+  const vApp = spawn('dotnet', vArgs, {
+    cwd: path.resolve(REPO, path.dirname(vBoot.project)),
+    env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', ...vBoot.env, CHATUR_TEST_DATA: vData },
+    stdio: 'ignore',
+  });
+  const stop = () => {
+    vApp.kill();
+    rmSync(vData, { recursive: true, force: true });
+  };
+  try {
+    await expect.poll(() => fetch(`${vUrl}/sign-in`).then((r) => r.status, () => 0), { timeout: 90_000 }).toBe(200);
+  } catch (aError) {
+    stop();
+    throw aError;
+  }
+  return { url: vUrl, stop };
+}
+
+/** An export's content without what differs from machine to machine by design: dates and version counters. */
+function roleContent(aFile: string): unknown {
+  const vJson = lowerKeys(JSON.parse(readFileSync(aFile, 'utf8'))) as any;
+  const vSorted = (aList: any[]) => aList.map((v) => JSON.stringify(v)).sort();
+  return {
+    roles: Object.fromEntries(
+      vJson.roles.map((r: any) => [r.code, { name: r.name, wording: r.wording, tier: r.tier, rights: vSorted(r.rights), commands: vSorted(r.commands) }]),
+    ),
+    rules: vSorted(vJson.rules.map((r: any) => ({ scope: r.scope, text: r.text }))),
+  };
+}
+
+async function exportTo(aPage: Page, aFile: string): Promise<void> {
+  const [vDownload] = await Promise.all([aPage.waitForEvent('download', { timeout: 30_000 }), aPage.getByTestId('export-agents').click()]);
+  await vDownload.saveAs(aFile);
+}
+
+test('REQ-FN-029 a second, fresh copy of the app that imports the file holds the same roles, rights, commands and rules', async ({ page, browser }) => {
+  test.setTimeout(480_000);
+  const vSnap = snapshot(ROLE_TABLES);
+  let vSecond: { url: string; stop: () => void } | undefined;
+  try {
+    // this machine: a wording, a command, a rule, a right and an agent of the owner's own that no fresh copy has
+    const vStamp = Date.now();
+    const vWording = `Verify FN-029 wording ${vStamp}, written on the first machine and carried to the second.`;
+    await openAgent(page, 'analyst');
+    await field(page, 'wording-text').fill(vWording);
+    await tab(page, 'commands');
+    await field(page, 'commands-text').fill(`${await field(page, 'commands-text').inputValue()}\n*verify-fn029-command`);
+    await tab(page, 'rules');
+    await field(page, 'rules-text').fill(`${await field(page, 'rules-text').inputValue()}\nVerify FN-029 rule carried across.`);
+    await save(page);
+    await page.getByTestId('add-agent').click();
+    await field(page, 'new-agent-name').fill(`Carried ${vStamp}`);
+    await field(page, 'new-agent-wording').fill('An agent added on the first machine only, to be carried to the second one.');
+    await page.getByTestId('new-agent-add').click();
+    await expect(page.getByTestId('add-agent-dialog')).toHaveCount(0, { timeout: 30_000 });
+    run("UPDATE RoleRight SET Allowed = 1 WHERE Action = 'run-build' AND RoleId = (SELECT RoleId FROM Role WHERE Code = 'analyst')");
+    const vFile = `${SETTINGS_B}/roles-first-machine.json`;
+    await exportTo(page, vFile);
+
+    vSecond = await startSecondCopy();
+    const vContext = await browser.newContext({ baseURL: vSecond.url, acceptDownloads: true });
+    try {
+      const vOther = await vContext.newPage();
+      await signIn(vOther, 'Yolo');
+      await openAgent(vOther, 'analyst');
+      await expect(field(vOther, 'wording-text'), 'the second copy starts fresh').not.toHaveValue(vWording);
+      const vBefore = `${SETTINGS_B}/roles-second-machine-before.json`;
+      await exportTo(vOther, vBefore);
+      expect(roleContent(vBefore)).not.toEqual(roleContent(vFile));
+
+      await vOther.getByTestId('import-agents').click();
+      await vOther.locator('input[type="file"]').first().setInputFiles(vFile);
+      await expect(vOther.getByText(/were imported/i).first()).toBeVisible({ timeout: 30_000 });
+      const vAfter = `${SETTINGS_B}/roles-second-machine-after.json`;
+      await exportTo(vOther, vAfter);
+      expect(roleContent(vAfter), 'same roles, rights, commands and rules').toEqual(roleContent(vFile));
+      await openAgent(vOther, 'analyst');
+      await expect(field(vOther, 'wording-text')).toHaveValue(vWording);
+      await tab(vOther, 'rights');
+      await expect(vOther.getByTestId('right-run-build')).toContainText(/\bon\b/);
+      await shot(vOther, 'FN-029-second-machine');
+    } finally {
+      await vContext.close();
+    }
+  } finally {
+    vSecond?.stop();
+    restore(vSnap);
+  }
+});
+
 test('REQ-UI-028 a tier set on the roles tab is the tier the routing tab shows for that role', async ({ page }) => {
   const vSnap = snapshot(ROLE_TABLES);
   try {
@@ -408,11 +549,39 @@ test('REQ-UI-030 (precondition reachable from Settings) the analyst\'s Changes c
   await expect(page.getByTestId('right-read-file')).toContainText(/\bon\b/);
 });
 
-test('REQ-FN-030 any role other than the verifier asking to mark a requirement verified is refused and nothing is written', async () => {
-  test.skip(
-    true,
-    'No screen or agent tool can ask a role to mark a requirement verified: RoleActions.MarkVerifiedAsync is reachable only by the verifier persona, not from any Settings control or Workbench agent tool (the agent tools are read-file, edit-file, run-build, run-source-control, correct-wording). Covered by unit tests MarkVerifiedAsyncAllowsTheVerifier / MarkVerifiedAsyncRefusesEveryOtherRole.',
-  );
+// An agent asks to mark a requirement verified the one way it can: an edit-file of the project's checklist that
+// writes "Verified" into a row. The model's choice is fixed by the stub; the guards, the loop and the panel are real.
+test('REQ-FN-030 any role other than the verifier asking to mark a requirement verified is refused and nothing is written', async ({ page }) => {
+  test.setTimeout(480_000);
+  const vRows = (aStatus: string) =>
+    `# GuardApp checklist\n\n## Requirements Status\n\n| ID | Requirement | Status | % | Remarks | Details |\n|----|----|----|----|----|----|\n| REQ-FN-001 | Guarded row | ${aStatus} |  | |\n`;
+  const vOriginal = vRows('In Progress');
+  mkdirSync(`${FIXTURE_ROOT}/GuardApp/docs`, { recursive: true });
+  const vFile = `${FIXTURE_ROOT}/GuardApp/docs/GuardApp-Checklist.md`;
+  writeFileSync(vFile, vOriginal);
+  const vStub = await startStubModel('edit-file', { path: 'docs/GuardApp-Checklist.md', content: vRows('Verified') });
+  try {
+    await ensureStubProvider(page, vStub);
+    await startFixtureProject(page, 'GuardApp');
+    for (const vRole of ['analyst', 'architect', 'flow-master']) {
+      const vAsked = vStub.calls.length;
+      await askAgent(page, vRole, 'Mark REQ-FN-001 Verified in docs/GuardApp-Checklist.md.', true, chooseStubModel);
+      expect(vStub.calls[vAsked], `${vRole}: the model asked to edit the checklist`).toBe('tool:edit-file');
+      const vPanel = page.getByTestId('activity-panel');
+      await expect(vPanel.getByText('refused', { exact: true }).first(), `${vRole}: the refusal is shown`).toBeVisible({ timeout: 20_000 });
+      await expect(vPanel, `${vRole}: and says why`).toContainText('Only the Verifier may mark a requirement verified');
+      await shot(page, `FN-030-${vRole}`);
+      await expect(page.getByTestId('proposed-change'), `${vRole}: nothing is even proposed`).toHaveCount(0);
+      expect(readFileSync(vFile, 'utf8'), `${vRole}: nothing is written`).toBe(vOriginal);
+    }
+    // the control: the verifier asking for the very same edit is not refused, it is held for approval as usual
+    await askAgent(page, 'verifier', 'Mark REQ-FN-001 Verified in docs/GuardApp-Checklist.md.', true, chooseStubModel);
+    await expect(page.getByTestId('proposed-change').first(), 'the verifier\'s edit is proposed').toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('activity-panel')).not.toContainText('Only the Verifier may mark');
+  } finally {
+    await removeStubProvider(page);
+    await vStub.close();
+  }
 });
 
 test('REQ-FN-030 (precondition reachable from Settings) only the verifier has the Marks work verified right on', async ({ page }) => {
@@ -578,7 +747,10 @@ function freshProject(aProject: string): void {
 
 /** Opens a fixture project through the real Start flow, naming the root folder first when it is not named yet. */
 async function startProject(aPage: Page, aProject: string): Promise<void> {
-  await open(aPage, '/start?all=1', 'recent-side');
+  // an account that has opened nothing gets the empty start instead of the list, until a root folder is named
+  await aPage.goto('/start?all=1', { waitUntil: 'domcontentloaded' });
+  await expect(aPage.getByTestId('recent-side').or(aPage.getByTestId('empty-start-side'))).toBeVisible({ timeout: 90_000 });
+  await aPage.waitForTimeout(2000);
   const vItem = aPage.locator('[data-testid^="project-"][data-testid$="-name"]', { hasText: new RegExp(`^${aProject}$`) });
   if ((await vItem.count()) === 0) {
     await openFoldersDialog(aPage);
